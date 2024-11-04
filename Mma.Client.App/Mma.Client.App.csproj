@@ -27,4 +27,8 @@
     <ProjectReference Include="..\Mma.Client.Presentations\Mma.Client.Presentations.csproj" />
     <ProjectReference Include="..\Mma.Client.Views\Mma.Client.Views.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Resources\" />
+  </ItemGroup>
 </Project>
