@@ -1,0 +1,119 @@
+﻿using Mma.Client.Domains.entities;
+using Mma.Client.Domains.Services;
+
+namespace Mma.Client.Domains;
+
+public class ReservationRequest
+{
+    private readonly IAllUsers _allUsers;
+    private readonly IAllRooms _allRooms;
+    private readonly ICalendar _calendar;
+    private readonly ICalendarRepository _calendarRepository;
+    private readonly IEventDto _mapper;
+
+    public ReservationRequest(ICalendarRepository repository, IAllUsers allUsers, IAllRooms allRooms, ICalendar calendar, IEventDto mapper)
+    {
+        _calendarRepository = repository;
+        _allUsers = allUsers;
+        _allRooms = allRooms;
+        _calendar = calendar;
+        _mapper = mapper;
+    }
+
+    public bool IsValidReservation(Reservation reservation)
+    {
+        if (IsExistingUser(reservation) && IsExistingRoom(reservation)
+                                        && IsCapacitySufficient(reservation.IdRoom, reservation.NbParticipants)
+                                        && IsRoomAvailable(reservation))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool IsRoomAvailable(Reservation reservation)
+    {
+        var calendarMap = _calendar.BuildCalendar(reservation.Date, _allRooms.GetRooms());
+        if (calendarMap.TryGetValue(reservation.IdRoom, out var roomEvents))
+        {
+            return CheckRoomAvailabilityForReservation(roomEvents, reservation.Slot);
+        }
+
+        return true;
+    }
+
+    private bool CheckRoomAvailabilityForReservation(IDictionary<Slot, bool> slots, Slot reservationSlot)
+    {
+        var reservationStartTime = reservationSlot.Start;
+        var reservationEndTime = reservationSlot.End;
+
+        foreach (var slot in slots)
+        {
+            if (IsSlotOverlapping(slot.Key, reservationStartTime, reservationEndTime))
+            {
+                if (!slot.Value && !IsConsecutiveSlot(slot.Key, reservationStartTime))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private bool IsSlotOverlapping(Slot slot, TimeOnly start, TimeOnly end)
+    {
+        return !(slot.End < start || slot.Start > end);
+    }
+
+    private bool IsConsecutiveSlot(Slot slot, TimeOnly reservationStartTime)
+    {
+        return slot.End.Equals(reservationStartTime);
+    }
+
+    private bool IsExistingUser(Reservation reservation)
+    {
+        foreach (User user in _allUsers.GetUsers())
+        {
+            if (user.Matricule.Equals(reservation.Matricule))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool IsExistingRoom(Reservation reservation)
+    {
+        foreach (Room room in _allRooms.GetRooms())
+        {
+            if (room.IdRoom.Equals(reservation.IdRoom))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public bool IsCapacitySufficient(string idRoom, int nbPersonnes)
+    {
+        Room room = _allRooms.GetRoomById(idRoom);
+        if (room.Capacity >= nbPersonnes)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    public void AddReservation(Reservation reservation)
+    {
+        //User user = _allUsers.GetUserByMatricule(reservation.Matricule);
+        Event eventToAdd = _mapper.ReservationToEvent(reservation);
+
+        _calendarRepository.AddEvent(eventToAdd);
+    }
+}

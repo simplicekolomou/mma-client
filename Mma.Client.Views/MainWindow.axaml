@@ -5,5 +5,23 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Mma.Client.Views.MainWindow"
         Title="Stub UE36-AI">
-    Bienvenue dans ce stub pour l'AI
+    <Grid ColumnDefinitions="Auto, *" Background="LightGray">
+        <StackPanel Grid.Column="0" MinWidth="450" Margin="16" Spacing="8" Orientation="Horizontal">
+            <Button VerticalAlignment="Top" HorizontalAlignment="Center" Margin="2,10,5,0" Foreground="Black">Occupation actuelle</Button>
+            <Button VerticalAlignment="Top" HorizontalAlignment="Center" Margin="5,10,0,0" Foreground="Black">Demande de réservation</Button>
+        </StackPanel>
+        <StackPanel Grid.Column="1" HorizontalAlignment="Right" Width="300" Background="LightGray">
+            <DatePicker Name="DatePicker" SelectedDate="2024-11-05" VerticalAlignment="Top" Width="250" Margin="0, 0, 0, 2" Background="Gainsboro" BorderThickness="1" BorderBrush="Bisque" Foreground="Gray"/>
+            <ListBox Name="ItemsView" Width="250" VerticalAlignment="Bottom" Background="LightGray">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="3">
+                            <TextBox Name="Slot">10:00</TextBox>
+                            <TextBlock Name="Availability" VerticalAlignment="Center"></TextBlock>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </StackPanel>
+    </Grid>
 </Window>

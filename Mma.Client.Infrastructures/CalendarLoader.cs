@@ -1,0 +1,50 @@
+﻿using Ical.Net;
+using Ical.Net.Serialization;
+using Mma.Client.Infrastructures.exceptions;
+using Serilog;
+
+namespace Mma.Client.Infrastructures;
+
+public class CalendarLoader : ICalendarLoader
+{
+    private readonly ILogger _logger;
+
+    public CalendarLoader(ILogger logger)
+    {
+        _logger = logger;
+    }
+
+    public Calendar Load(string filePath)
+    {
+        try
+        {
+            using (var reader = new StreamReader(filePath))
+            {
+                var content = reader.ReadToEnd();
+                return Calendar.Load(content);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Error($"Erreur lors du chargement du fichier calendrier : {ex.Message}");
+            throw new InvalidFilePathException("Erreur de chargement du calendrier" + ex);
+        }
+    }
+
+    public void Save(string filePath, Calendar calendar)
+    {
+        try
+        {
+            using (var writer = new StreamWriter(filePath))
+            {
+                var serializer = new CalendarSerializer();
+                writer.Write(serializer.SerializeToString(calendar));
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Error($"Erreur lors de la sauvegarde du calendrier : {ex.Message}");
+            throw new IOException("Erreur de sauvegarde du fichier calendrier", ex);
+        }
+    }
+}

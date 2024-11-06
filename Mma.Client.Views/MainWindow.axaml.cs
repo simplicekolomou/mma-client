@@ -16,4 +16,9 @@ public partial class MainWindow : Window
     {
         Logger?.Information("Hello de la vue");
     }
+
+    public void DisplaySomething(string arg)
+    {
+        Logger?.Information(arg);
+    }
 }
