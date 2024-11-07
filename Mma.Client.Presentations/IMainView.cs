@@ -7,6 +7,7 @@ public interface IMainView
     MainPresenter? Presenter { get; set; }
 
     string Matricule { get; set; }
+    string IdRoom { get; set; }
 
     DateOnly Date { get; set; }
 
@@ -15,5 +16,9 @@ public interface IMainView
     int NbPersonnes { get; set; }
 
     string Description { get; set; }
-    IReadOnlyList<EventViewModel> Items { get; set; }
+    IReadOnlyList<EventViewModel> EventItems { get; set; }
+    IReadOnlyList<SlotViewModel> SlotViewModel { get; set; }
+
+    event EventHandler<EventArgs>? ActualOccupationDisplayed;
+    event EventHandler<EventArgs>? ReservationDisplayed;
 }

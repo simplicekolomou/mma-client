@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
@@ -26,9 +27,5 @@
     <ProjectReference Include="..\Mma.Client.Infrastructures\Mma.Client.Infrastructures.csproj" />
     <ProjectReference Include="..\Mma.Client.Presentations\Mma.Client.Presentations.csproj" />
     <ProjectReference Include="..\Mma.Client.Views\Mma.Client.Views.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Resources\" />
   </ItemGroup>
 </Project>

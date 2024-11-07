@@ -1,3 +1,5 @@
-﻿namespace Mma.Client.Domains;
+﻿using Mma.Client.Domains.entities;
 
-public record ReservationInfos(string Room, int Capacity, string UserName, string Mamtricule, string Email, string Description, DateOnly Date, Slot Slot);
+namespace Mma.Client.Domains;
+
+public record ReservationInfos(string IdRoom, User User, string Description, DateOnly Date, Slot Slot);

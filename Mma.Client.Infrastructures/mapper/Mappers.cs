@@ -31,10 +31,7 @@ public class Mappers : IEventDto
         var room = _allRooms.GetRoomById(eventToConvert.IdRoom);
         return new ReservationInfos(
             eventToConvert.IdRoom,
-            room.Capacity,
-            eventToConvert.User.Name,
-            eventToConvert.User.Matricule,
-            eventToConvert.User.Email,
+            new User(eventToConvert.User.Matricule, eventToConvert.User.Name, eventToConvert.User.Email),
             eventToConvert.Description,
             eventToConvert.Date,
             new Slot(eventToConvert.Slot.Start, eventToConvert.Slot.End));

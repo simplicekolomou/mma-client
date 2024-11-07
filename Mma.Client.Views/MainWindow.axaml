@@ -3,16 +3,51 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        Width="800" Height="450"
         x:Class="Mma.Client.Views.MainWindow"
         Title="Stub UE36-AI">
     <Grid ColumnDefinitions="Auto, *" Background="LightGray">
-        <StackPanel Grid.Column="0" MinWidth="450" Margin="16" Spacing="8" Orientation="Horizontal">
-            <Button VerticalAlignment="Top" HorizontalAlignment="Center" Margin="2,10,5,0" Foreground="Black">Occupation actuelle</Button>
-            <Button VerticalAlignment="Top" HorizontalAlignment="Center" Margin="5,10,0,0" Foreground="Black">Demande de réservation</Button>
-        </StackPanel>
+        <TabControl Background="LightGray">
+            <TabItem Header="Occupation actuelle" Foreground="Black" FontSize="15">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="10" Height="25" Background="Tomato" Margin="0, 0, 5, 0"/>
+                        <Label Name="RoomIdLabel" Content="Id room ici" FontSize="20" Foreground="Black" Margin="0, 5, 0, 0"/>
+                        <Label Content=" - " FontSize="20" Foreground="Black" VerticalAlignment="Bottom"/>
+                        <Label Name="RoomNameLabel" Content="Nom room ici" FontSize="20" Foreground="Black" Margin="0, 5, 0, 0"/>
+                    </StackPanel>
+                    <TextBlock FontSize="10" FontStyle="Italic" Foreground="Black" Margin="0, 5, 0, 20">lundi 9 novembre, crénau de 10h30</TextBlock>
+                    <TextBlock Name="ReservationTitleTextBlock" FontSize="15" Foreground="Tomato" Margin="0, 0, 0, 5">Titre de la reservation ici</TextBlock>
+                    <TextBlock Name="CurrentSlotTextBlock" FontSize="10" FontStyle="Italic" Foreground="Tomato" Margin="0, 0, 0, 20">le crénau de la reservation courante ici</TextBlock>
+                    <TextBlock FontSize="20" Foreground="Black" >Prochaine occupation</TextBlock>
+                    <TextBlock Name="NextOccupationTextBlock" FontSize="10" FontStyle="Italic" Foreground="Black" Margin="0, 5, 0, 0">le crénau de la prochaine reservation ici</TextBlock>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Demande de réservation" Foreground="Black" FontSize="15">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <Label FontSize="20" Foreground="Black" Margin="0, 5, 0, 0">Demande de réservation pour la : Nom salle ici</Label>
+                    <Label FontSize="15" Foreground="Black" Margin="0, 5, 0, 0">Votre matricule</Label>
+                    <TextBox Name="MatriculeTextBox" Background="LightGray" Foreground="Black" Watermark="A123456"/>
+                    <Label FontSize="15" Foreground="Black" Margin="0, 5, 0, 0">Date</Label>
+                    <DatePicker Name="ReservationDatePicker" VerticalAlignment="Top" Background="LightGray" BorderThickness="1" BorderBrush="Bisque" Foreground="Gray"/>
+                    <Label FontSize="15" Foreground="Black" Margin="0, 5, 0, 0">Période</Label>
+                    <StackPanel Orientation="Horizontal">
+                        <Label FontSize="15" Foreground="Black" Margin="0, 5, 0, 0">De</Label>
+                        <TimePicker Name="StartTimePicker" ClockIdentifier="24HourClock" MinuteIncrement="30" Background="LightGray" Foreground="Gray"/>
+                        <Label FontSize="15" Foreground="Black" Margin="0, 5, 0, 0">à</Label>
+                        <TimePicker Name="EndTimePicker" ClockIdentifier="24HourClock" MinuteIncrement="30" Background="LightGray" Foreground="Gray"/>
+                    </StackPanel>
+                    <TextBlock FontSize="15" Foreground="Black" Margin="0, 5, 0, 0">Personnes attendus</TextBlock>
+                    <NumericUpDown Name="NbPersonneNumericUpDown" Value="0" Increment="1" Width="200" HorizontalAlignment="Left" Margin="0" Background="LightGray"/>
+                    <Label FontSize="15" Foreground="Black" Margin="0, 5, 0, 0">Description</Label>
+                    <TextBox Name="DescriptionTextBox" Background="LightGray" Foreground="Black" Watermark="La description de l'événement"/>
+                    <Button Name="ReservationButton" Background="Navy" Margin="0, 10, 0, 0" Width="300" Height="30" HorizontalAlignment="Center" Content="Reserver" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsHitTestVisible="False"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
         <StackPanel Grid.Column="1" HorizontalAlignment="Right" Width="300" Background="LightGray">
-            <DatePicker Name="DatePicker" SelectedDate="2024-11-05" VerticalAlignment="Top" Width="250" Margin="0, 0, 0, 2" Background="Gainsboro" BorderThickness="1" BorderBrush="Bisque" Foreground="Gray"/>
-            <ListBox Name="ItemsView" Width="250" VerticalAlignment="Bottom" Background="LightGray">
+            <DatePicker Name="OccupationDatePicker" VerticalAlignment="Top" Width="250" Margin="0, 15, 0, 2" Background="Gainsboro" BorderThickness="1" BorderBrush="Bisque" Foreground="Gray"/>
+            <ListBox Name="TodayOccupationListBox" ItemsSource="{Binding EventItems}" Width="250" VerticalAlignment="Bottom" Background="LightGray">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Orientation="Horizontal" Spacing="3">

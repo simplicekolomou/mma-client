@@ -8,8 +8,8 @@ namespace Mma.Client.Infrastructures.Tests;
 [TestOf(typeof(RoomRepository))]
 public class RoomRepositoryTest
 {
-    private readonly string _path = Path.Combine("../../../", "resources", "rooms.csv");
-    private readonly string _temporalPath = Path.Combine("../../../", "resources", "temporalRooms.csv");
+    private readonly string _path = Path.Combine("Resources", "rooms.csv");
+    private readonly string _temporalPath = Path.Combine("Resources", "temporalRooms.csv");
     private ICsvRepository<Room> _roomRepository;
 
     [SetUp]

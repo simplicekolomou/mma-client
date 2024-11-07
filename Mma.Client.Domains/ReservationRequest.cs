@@ -1,4 +1,5 @@
 ﻿using Mma.Client.Domains.entities;
+using Mma.Client.Domains.Exceptions;
 using Mma.Client.Domains.Services;
 
 namespace Mma.Client.Domains;
@@ -29,7 +30,8 @@ public class ReservationRequest
             return true;
         }
 
-        return false;
+        throw new NotFoundUserException("Matricule inconn");
+
     }
 
     private bool IsRoomAvailable(Reservation reservation)
@@ -95,7 +97,7 @@ public class ReservationRequest
             }
         }
 
-        return false;
+        throw new NotFoundRoomException("Salle inconnu");
     }
 
     public bool IsCapacitySufficient(string idRoom, int nbPersonnes)
@@ -106,7 +108,7 @@ public class ReservationRequest
             return true;
         }
 
-        return false;
+        throw new OutOfCapacityException("Capacité insuffisante");
     }
 
     public void AddReservation(Reservation reservation)

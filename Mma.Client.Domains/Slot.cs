@@ -23,4 +23,5 @@ public record Slot(TimeOnly Start, TimeOnly End)
     }
 
     public override int GetHashCode() => HashCode.Combine(Start, End);
+    public override string ToString() => $"{Start}:{End}";
 }

@@ -1,10 +1,37 @@
-﻿using CommandLine;
+﻿using System;
+using System.IO;
+using CommandLine;
+using Mma.Client.App.Exceptions;
 
 namespace Mma.Client.App;
 
 public class Options
 {
-    //TODO: déclarer des arguments reçus au lancement
-    [Option('a', "arg", Required = true, HelpText = "Un argument quelconque.")]
-    public string Arg { get; set; } = string.Empty;
+    [Option('f', "filePath", Required = true, HelpText = "Chemin du fichier .ics.")]
+    public string FilePath { get; set; } = string.Empty;
+
+    [Option('r', "idRoom", Required = true, HelpText = "Identifiant de la salle.")]
+    public string IdRoom { get; set; } = string.Empty;
+
+    public void ValidateOptions()
+    {
+        if (string.IsNullOrWhiteSpace(FilePath)|| string.IsNullOrWhiteSpace(IdRoom))
+        {
+            throw new InvalidArgumentsException("Chemin du fichier et/ou identifiant salle incorrect.");
+        }
+    }
+
+    public void CreateCalendarFile(string filePath)
+    {
+        if (!File.Exists(filePath))
+        {
+            try
+            {
+                File.Create(filePath).Dispose();
+            }catch(Exception e)
+            {
+                Console.WriteLine(e.Message);
+            }
+        }
+    }
 }

@@ -38,7 +38,7 @@ namespace Mma.Client.Infrastructures
             _calendar = _calendarLoader.Load(_filePath);
         }
 
-        public IEnumerable<Event> LoadEventsForRoom(string idRoom)
+        public IEnumerable<Event> LoadEventsForRoom(string idRoom, DateOnly date)
         {
             LoadCalendar();
             if (_calendar == null)
@@ -48,15 +48,15 @@ namespace Mma.Client.Infrastructures
             }
 
             var events = new List<Event>();
-            SearchForRoomEvents(idRoom, events);
+            SearchForRoomEvents(idRoom, events, date);
             return events;
         }
 
-        private void SearchForRoomEvents(string idRoom, IList<Event> events)
+        private void SearchForRoomEvents(string idRoom, IList<Event> events, DateOnly date)
         {
             foreach (var calendarEvent in _calendar!.Events)
             {
-                if (calendarEvent.Location == idRoom)
+                if (calendarEvent.Location == idRoom && DateOnly.FromDateTime(calendarEvent.DtStart.Date) == date)
                 {
                     var dateOnly = DateOnly.FromDateTime(calendarEvent.Start.AsSystemLocal.ToLocalTime());
                     var startTimeOnly = TimeOnly.FromDateTime(calendarEvent.Start.AsSystemLocal);

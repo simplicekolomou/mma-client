@@ -7,16 +7,16 @@ namespace Mma.Client.Infrastructures.Tests;
 
 public class CalendarRepositoryTest
 {
-    private readonly string _path = Path.Combine("../../../", "resources", "calendar.ics");
-    private readonly string _temporalPath = Path.Combine("../../../", "resources", "temporalCalendar.ics");
+    private readonly string _path = Path.Combine("Resources", "calendar.ics");
+    private readonly string _temporalPath = Path.Combine("Resources", "temporalCalendar.ics");
     private ICalendarRepository _calendarRepository;
-    private Event _myEvent;
+    private DateOnly _date;
 
     [SetUp]
     public void Setup()
     {
+        _date = DateOnly.FromDateTime(DateTime.Now);
         _calendarRepository = new CalendarRepository(_temporalPath);
-            _myEvent = new Event("LC3", new DateOnly(2024, 11, 05), new Slot(new TimeOnly(10, 00), new TimeOnly(11, 00)), "description", new User("AF0001", "name", "email"));
         // Copie du fichier source vers le fichier temporaire
         File.Copy(_path, _temporalPath, true);
     }
@@ -40,7 +40,8 @@ public class CalendarRepositoryTest
 
     [Test]
     public void should_throw_InvalidFileException_when_file_path_is_empty(){
-        Assert.Throws<InvalidFilePathException>(() => {
+        Assert.Throws<InvalidFilePathException>(() =>
+        {
             new CalendarRepository("");
         }, "chemin inexistant");
     }
@@ -60,31 +61,33 @@ public class CalendarRepositoryTest
     [Test]
     public void should_return_events_for_room()
     {
-        var events = _calendarRepository.LoadEventsForRoom("LC1");
-        Assert.That(events.Count() == 2);
-        Assert.That(events.First().Slot == new Slot(new TimeOnly(9, 00), new TimeOnly(10, 00)));
+        var myEvent = new Event("LC1", _date, new Slot(new TimeOnly(9, 00), new TimeOnly(10, 00)), "description", new User("AF0001", "name", "email"));
+        _calendarRepository.AddEvent(myEvent);
+        var events = _calendarRepository.LoadEventsForRoom("LC1", _date);
+        Assert.That(events.Count() == 1);
+        Assert.That(events.First().Slot == myEvent.Slot);
     }
 
     [Test]
     public void should_return_empty_list_when_no_events_for_room()
     {
-        var events = _calendarRepository.LoadEventsForRoom("LC4");
+        var events = _calendarRepository.LoadEventsForRoom("LC4", _date);
         Assert.That(events.Count() == 0);
     }
 
     [Test]
     public void should_return_empty_list_when_room_not_found()
     {
-        var events = _calendarRepository.LoadEventsForRoom("LC10");
+        var events = _calendarRepository.LoadEventsForRoom("LC10", _date);
         Assert.That(events.Count() == 0);
     }
 
     [Test]
     public void should_add_event_to_calendar()
     {
-        var newEvent = new Event("R001", new DateOnly(2024, 11, 05), new Slot(new TimeOnly(10, 00), new TimeOnly(11, 00)), "description", new User("AF0001", "name", "email"));
+        var newEvent = new Event("R001", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(10, 00), new TimeOnly(11, 00)), "description", new User("AF0001", "name", "email"));
         _calendarRepository.AddEvent(newEvent);
-        var events = _calendarRepository.LoadEventsForRoom("R001");
+        var events = _calendarRepository.LoadEventsForRoom("R001", _date);
         Assert.That(events.Count() == 1);
         Assert.That(events.First().Slot == new Slot(new TimeOnly(10, 00), new TimeOnly(11, 00)));
     }
