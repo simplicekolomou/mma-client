@@ -14,13 +14,17 @@ public class CalendarLoader : ICalendarLoader
         _logger = logger;
     }
 
-    public Calendar Load(string filePath)
+    public Calendar? Load(string filePath)
     {
         try
         {
             using (var reader = new StreamReader(filePath))
             {
                 var content = reader.ReadToEnd();
+                if (string.IsNullOrWhiteSpace(content))
+                {
+                    return null;
+                }
                 return Calendar.Load(content);
             }
         }

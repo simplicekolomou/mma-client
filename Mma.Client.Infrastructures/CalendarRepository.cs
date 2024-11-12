@@ -41,16 +41,15 @@ namespace Mma.Client.Infrastructures
         public IEnumerable<Event> LoadEventsForRoom(string idRoom, DateOnly date)
         {
             LoadCalendar();
+            var events = new List<Event>();
             if (_calendar == null)
             {
-                Logger.Information("Calendrier non chargé");
-                throw new InvalidFilePathException("Calendrier non chargé.");
+                return events;
             }
-
-            var events = new List<Event>();
             SearchForRoomEvents(idRoom, events, date);
             return events;
         }
+
 
         private void SearchForRoomEvents(string idRoom, IList<Event> events, DateOnly date)
         {

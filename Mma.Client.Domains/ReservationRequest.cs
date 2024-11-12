@@ -4,15 +4,15 @@ using Mma.Client.Domains.Services;
 
 namespace Mma.Client.Domains;
 
-public class ReservationRequest
+public class ReservationRequest : IReservationRequest
 {
     private readonly IAllUsers _allUsers;
     private readonly IAllRooms _allRooms;
-    private readonly ICalendar _calendar;
+    private readonly IMyCalendar _calendar;
     private readonly ICalendarRepository _calendarRepository;
     private readonly IEventDto _mapper;
 
-    public ReservationRequest(ICalendarRepository repository, IAllUsers allUsers, IAllRooms allRooms, ICalendar calendar, IEventDto mapper)
+    public ReservationRequest(ICalendarRepository repository, IAllUsers allUsers, IAllRooms allRooms, IMyCalendar calendar, IEventDto mapper)
     {
         _calendarRepository = repository;
         _allUsers = allUsers;
@@ -31,15 +31,17 @@ public class ReservationRequest
         }
 
         throw new NotFoundUserException("Matricule inconn");
-
     }
 
     private bool IsRoomAvailable(Reservation reservation)
     {
-        var calendarMap = _calendar.BuildCalendar(reservation.Date, _allRooms.GetRooms());
-        if (calendarMap.TryGetValue(reservation.IdRoom, out var roomEvents))
+        var calendarMap = _calendar.BuildCalendar(reservation.IdRoom, reservation.Date);
+        foreach (var myEvent in calendarMap)
         {
-            return CheckRoomAvailabilityForReservation(roomEvents, reservation.Slot);
+            if (myEvent.Key .Equals(reservation.Slot))
+            {
+                return false;
+            }
         }
 
         return true;

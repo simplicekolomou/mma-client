@@ -127,3 +127,5 @@
 2024-11-06 23:32:35.595 +01:00 [INF] Chemin du fichier et/ou identifiant salle incorrect.
 2024-11-06 23:32:40.599 +01:00 [INF] Chemin du fichier et/ou identifiant salle incorrect.
 2024-11-06 23:33:11.525 +01:00 [INF] Chemin du fichier et/ou identifiant salle incorrect.
+2024-11-09 12:21:24.518 +01:00 [ERR] Errors in command-line args detected
+2024-11-09 12:22:27.048 +01:00 [ERR] Errors in command-line args detected

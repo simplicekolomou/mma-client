@@ -31,7 +31,7 @@ public class MyCalendarTest
         var calendar = _myCalendar.BuildCalendar("R001", date);
 
         Assert.That(calendar.Count == 1);
-        Assert.That(calendar[_slot] == false);
+        Assert.That(calendar[_slot] == Availability.Occupied);
         Assert.That(calendar.ContainsKey(_slot));
     }
 
@@ -61,17 +61,15 @@ public class MyCalendarTest
     public void should_return_reservationInfos_and_nextOccupation()
     {
         var date = DateOnly.FromDateTime(DateTime.Now);
-        var newEvent1 = new Event("R002", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(17, 0), new TimeOnly(17, 30)), "description", new User("A00001", "John Doe", "example@gmail.com"));
-        var newEvent2 = new Event("R002", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(18, 0), new TimeOnly(19, 0)), "description", new User("A00001", "John Doe", "example@gmail.com"));
-        _calendarRepository.AddEvent(newEvent1);
-        _calendarRepository.AddEvent(newEvent2);
-        _calendarRepository.LoadEventsForRoom("R002", date).Returns(new List<Event> {newEvent1, newEvent2 });
+        var newEvent1 = new Event("R002", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(8, 0), new TimeOnly(10, 30)), "description", new User("A00001", "John Doe", "example@gmail.com"));
+        var newEvent2 = new Event("R002", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(15, 0), new TimeOnly(16, 0)), "description", new User("A00001", "John Doe", "example@gmail.com"));
+        _calendarRepository.LoadEventsForRoom("R002", date).Returns(new List<Event> { newEvent1, newEvent2 });
 
-        var (reservationInfos, nextOccupation) = _myCalendar.VerifyAvailability("R002", date);
+        var reservationInfos = _myCalendar.VerifyAvailability("R002", date, newEvent1.Slot);
 
+        Assert.That(reservationInfos, Is.Not.Null);
         Assert.That(reservationInfos?.IdRoom == "R002");
-        Assert.That(reservationInfos.User.Name == "John Doe");
-        Assert.That(reservationInfos.Description == "description");
-        Assert.That(reservationInfos.Slot == _slot);
+        Assert.That(reservationInfos?.User.Name == "John Doe");
+        Assert.That(reservationInfos?.Slot.Start == new TimeOnly(8, 0));
     }
 }

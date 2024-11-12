@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -11,6 +9,8 @@ using Mma.Client.Domains;
 using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Services;
 using Mma.Client.Infrastructures;
+using Mma.Client.Infrastructures.mapper;
+using Mma.Client.Presentations;
 using Mma.Client.Views;
 using Serilog;
 
@@ -23,7 +23,6 @@ public partial class App : Application
         .Console()
         .WriteTo.File("log.txt")
         .CreateLogger();
-    private MainWindow? _mainWindow;
 
     public override void Initialize()
     {
@@ -43,6 +42,7 @@ public partial class App : Application
                 })
                 .WithParsed(options =>
                 {
+                    var desktopMainWindow = new MainWindow();
                     try
                     {
                         options.ValidateOptions();
@@ -55,7 +55,7 @@ public partial class App : Application
                     //Les options sont valides
                     string idRoom = options.IdRoom;
                     string filePath = options.FilePath+"/calendar.ics";
-
+                    Console.WriteLine(filePath);
                     //Création du fichier de calendrier
                     options.CreateCalendarFile(filePath);
 
@@ -67,10 +67,17 @@ public partial class App : Application
                     ICsvRepository<User> userRepository = new UserRepository("Resources/users.csv");
                     IAllRooms allRooms = new AllRooms(roomRepository);
                     IAllUsers allUsers = new AllUsers(userRepository);
+                    IEventDto mappers = new Mappers(allUsers, allRooms);
+                    ReservationRequest reservationRequest = new ReservationRequest(calendarRepository, allUsers, allRooms, myCalendar, mappers);
 
-                    //Initialisation des vues
-                    _mainWindow = new MainWindow();
-                    desktop.MainWindow = _mainWindow;
+                    //Initialisation des présentateurs
+                    var presenter = new MainPresenter(desktopMainWindow, myCalendar, allRooms, reservationRequest, idRoom);
+
+                    desktop.MainWindow = desktopMainWindow;
+                    desktop.MainWindow.DataContext = desktop.MainWindow;
+                    desktopMainWindow.MainPresenter = presenter;
+
+                    desktop.MainWindow.Opened += (sender, args) => presenter.Launch();
                 });
 
         }

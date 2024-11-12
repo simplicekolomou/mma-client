@@ -1,6 +1,6 @@
 ﻿using Mma.Client.Domains;
-using Mma.Client.Domains.Exceptions;
 using Mma.Client.Domains.Services;
+using Mma.Client.Presentations.ViewModels;
 using Serilog;
 
 namespace Mma.Client.Presentations;
@@ -8,66 +8,85 @@ namespace Mma.Client.Presentations;
 public class MainPresenter
 {
     private readonly IMainView _view;
-    private readonly IEventList _eventList;
-    private ReservationRequest _reservationRequest;
+    private readonly string _idRoom;
+    private readonly IMyCalendar _myCalendar;
+    private readonly IAllRooms _allRooms;
+    private IReservationRequest _reservationRequest;
     private static readonly ILogger Logger = Log.ForContext<MainPresenter>();
 
-    public MainPresenter(IMainView view, IEventList eventList, ReservationRequest reservationRequest)
+    public MainPresenter(IMainView view, IMyCalendar myCalendar, IAllRooms allRooms, IReservationRequest request, string idRoom)
     {
-        view.Presenter = this;
-        _eventList = eventList;
-        view.Date = DateOnly.FromDateTime(DateTime.Now);
-        _reservationRequest = reservationRequest;
         _view = view;
-
-        _eventList = eventList;
-        _view.EventItems = _eventList
-            .Select(item => new EventViewModel(item))
-            .ToList();
+        _myCalendar = myCalendar;
+        _allRooms = allRooms;
+        _reservationRequest = request;
+        _idRoom = idRoom;
     }
 
-    public void OnAddReservation()
+    public void Launch()
     {
-        var reservation = new Reservation(_view.IdRoom, _view.Matricule, _view.Date, _view.Slot,  _view.Description, _view.NbPersonnes);
+        //abonnement aux evenements
+        _view.LoadCalendar += (sender, eventArgs)=>LoadCalendar(_idRoom, _view.Date);
+        _view.LoadActualEvent += (sender, eventArgs)=>LoadActualEvent(_idRoom, _view.Date, ActualSlot());
+        //initialisation des valeurs
+        var room = _allRooms.GetRoomById(_idRoom);
+        var roomViewModel = new RoomViewModel(room.IdRoom, room.Name);
 
-        _reservationRequest.AddReservation(reservation);
+        _view.RoomViewModel = roomViewModel;
+        var myEvent = _myCalendar.VerifyAvailability(_idRoom, _view.Date, ActualSlot());
+        var eventsViewModel = new EventViewModel(myEvent?.Description ?? "Libre", ActualSlot().ToString());
+        _view.EventViewModel = eventsViewModel;
+        Console.WriteLine("Affichage de l'event : " +_view.EventViewModel.Description);
+        _view.Description = eventsViewModel.Description;
+        _view.Slot = ActualSlot();
+        _view.Date = DateOnly.FromDateTime(DateTime.Now);
+        _view.Slot = ActualSlot();
     }
 
-    private void processReservation(Reservation reservation)
+    public void LoadCalendar(string idRoom, DateOnly date)
     {
-        try
+        Console.WriteLine("LoadCalendar");
+        var todaysOccupationViewModel = new TodaysOccupationViewModel(idRoom, _myCalendar.BuildCalendar);
+        todaysOccupationViewModel.SelectedDate = date;
+        _view.TodaysOccupations = new List<TodaysOccupationViewModel> { todaysOccupationViewModel };
+    }
+
+    public void LoadActualEvent(string idRoom, DateOnly date, Slot slot)
+    {
+        Console.WriteLine("LoadActualEvent");
+        var room = _allRooms.GetRoomById(idRoom);
+        var currentEvent = _myCalendar.VerifyAvailability(idRoom, date, slot);
+        if (currentEvent != null)
         {
-            if (_reservationRequest.IsValidReservation(reservation))
+            var nextEventSlot = _myCalendar.NextOccupationSlot(idRoom, date, currentEvent.Slot);
+            if (nextEventSlot != null)
             {
-                _reservationRequest.AddReservation(reservation);
+                _view.ActualRoomOccupation = new ActualRoomOccupationViewModel(room, currentEvent, nextEventSlot, currentEvent.Date);
             }else
             {
-                Logger.Information("La réservation n'est pas valide");
+                _view.ActualRoomOccupation = new ActualRoomOccupationViewModel(room, currentEvent, "Libre", currentEvent.Date);
             }
         }
-        catch (NotFoundUserException e)
+        else
         {
-            Logger.Information(e.Message);
-        }
-        catch (NotFoundRoomException e)
-        {
-            Logger.Information(e.Message);
-        }
-        catch (OutOfCapacityException e)
-        {
-            Logger.Information(e.Message);
-        }
-        catch (OccupiedException e)
-        {
-            Logger.Information(e.Message);
+            var nextEventSlot = _myCalendar.NextOccupationSlot(idRoom, date, slot);
+            if (nextEventSlot != null)
+            {
+                _view.ActualRoomOccupation = new ActualRoomOccupationViewModel(room, null, nextEventSlot, date);
+            }else
+            {
+                Console.WriteLine(_view);
+                _view.ActualRoomOccupation = new ActualRoomOccupationViewModel(room, null, "Libre", date);
+            }
         }
     }
 
-    public void OnAddReservation(Reservation reservation)
+    private Slot ActualSlot()
     {
-        //_eventList.Add(reservation);
-        _view.EventItems = _eventList
-            .Select(item => new EventViewModel(item))
-            .ToList();
+        var startTime = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now));
+        var endTime = startTime.AddMinutes(30);
+        return new Slot(startTime, endTime);
     }
+
+    private TimeOnly AdaptSlot(TimeOnly time) => time.Minute < 30 ? new TimeOnly(time.Hour, 0) : new TimeOnly(time.Hour, 30);
 }

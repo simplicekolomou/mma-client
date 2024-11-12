@@ -1,4 +1,5 @@
-﻿using Mma.Client.Domains.Services;
+﻿using Mma.Client.Domains.entities;
+using Mma.Client.Domains.Services;
 
 namespace Mma.Client.Domains;
 
@@ -13,12 +14,12 @@ public class MyCalendar : IMyCalendar
         _workingDaySlot = workingDaySlot;
     }
 
-    public IDictionary<Slot, bool> BuildCalendar(string idRoom, DateOnly date)
+    public IDictionary<Slot, Availability> BuildCalendar(string idRoom, DateOnly date)
     {
         var roomEvents = _calendarRepository.LoadEventsForRoom(idRoom, date);
         var workingDaySlot = _workingDaySlot.GenerateSlots();
 
-        var result = new Dictionary<Slot, bool>();
+        var result = new Dictionary<Slot, Availability>();
 
         foreach (var slot in workingDaySlot)
         {
@@ -26,11 +27,11 @@ public class MyCalendar : IMyCalendar
             {
                 if(slot.Equals(myEvent.Slot))
                 {
-                    result.Add(slot, false);
+                    result.Add(slot, Availability.Occupied);
                 }
                 else
                 {
-                    result.Add(slot, true);
+                    result.Add(slot, Availability.Available);
                 }
             }
         }
@@ -38,28 +39,21 @@ public class MyCalendar : IMyCalendar
         return result;
     }
 
-    public (ReservationInfos?, string?) VerifyAvailability(string idRoom, DateOnly date)
+    public Event VerifyAvailability(string idRoom, DateOnly date, Slot slot)
     {
-        var startTime = AdaptSlots(TimeOnly.FromDateTime(DateTime.Now));
-        var endTime = startTime.AddMinutes(30);
-
-        var slot = new Slot(startTime, endTime);
         var roomEvents = _calendarRepository.LoadEventsForRoom(idRoom, date);
-        ReservationInfos? actualAvailability = null;
         foreach (var myEvent in roomEvents)
         {
             if (slot.Equals(myEvent.Slot))
             {
-                actualAvailability = new ReservationInfos(myEvent.IdRoom, myEvent.User, myEvent.Description, myEvent.Date, myEvent.Slot);
-                break;
+                return new Event(myEvent.IdRoom, myEvent.Date, myEvent.Slot, myEvent.Description, myEvent.User);
             }
         }
 
-        string nextOccupation = NextOccupation(idRoom, actualAvailability?.Slot ?? null, date);
-        return (actualAvailability, nextOccupation);
+        return null;
     }
 
-    private string NextOccupation(string idRoom, Slot? previousSlot, DateOnly date)
+    public string? NextOccupationSlot(string idRoom, DateOnly date, Slot? previousSlot)
     {
         if (previousSlot != null)
         {
@@ -73,10 +67,9 @@ public class MyCalendar : IMyCalendar
             }
         }
 
-        return string.Empty;
+        return null;
     }
 
-    private TimeOnly AdaptSlots(TimeOnly time) => time.Minute < 30 ? new TimeOnly(time.Hour, 0) : new TimeOnly(time.Hour, 30);
 
     public bool IsRoomAvailable(string idRoom, Slot slot, DateOnly date)
     {
