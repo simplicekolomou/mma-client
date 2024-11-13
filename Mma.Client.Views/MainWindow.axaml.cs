@@ -9,14 +9,13 @@ using Serilog;
 
 namespace Mma.Client.Views;
 
+#pragma warning disable HE0003 // Too Many Fields
 public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 {
     private readonly ILogger? Logger = Log.ForContext<MainWindow>();
-    private readonly ObservableCollection<TodaysOccupationViewModel> _todaysOccupationViewModels = new();
     private string _hexColor = "";
     private EventViewModel _eventViewModel = null;
     private RoomViewModel _roomViewModel = null;
-    private string _idRoom = "";
     public string TodayOccupationHexColor
     {
         get => _hexColor;
@@ -30,38 +29,36 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     public EventViewModel EventViewModel
     {
         get => _eventViewModel;
-        set =>_eventViewModel = value;
+        set
+        {
+            _eventViewModel = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EventViewModel)));
+        }
     }
 
     public RoomViewModel RoomViewModel
     {
         get => _roomViewModel;
-        set => _roomViewModel = value;
-    }
-    public IReadOnlyList<TodaysOccupationViewModel> TodaysOccupationViewModels
-    {
-        get => _todaysOccupationViewModels;
         set
         {
-            _todaysOccupationViewModels.Clear();
-            foreach(var result in value)
-            {
-                _todaysOccupationViewModels.Add(result);
-            }
+            _roomViewModel = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RoomViewModel)));
         }
     }
-
 
     public MainWindow()
     {
         InitializeComponent();
+
         OccupationDatePicker.SelectedDate = DateTime.Now;
         StartTimePicker.SelectedTime = DateTime.Now.TimeOfDay;
         EndTimePicker.SelectedTime = DateTime.Now.TimeOfDay.Add(TimeSpan.FromMinutes(30));
         ReservationDatePicker.SelectedDate = DateTime.Now;
-        RoomIdLabel.Text = IdRoom;
-        RoomNameLabel.Text = NameRoom;
+
+        TodayTextBlock.Text = DateTime.Now.ToString("dddd dd MMMM", new System.Globalization.CultureInfo("fr-FR"))+", ";
+        ActualSlotTextBlock.Text = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now)).ToString("HH:mm");
     }
+    private TimeOnly AdaptSlot(TimeOnly time) => time.Minute < 30 ? new TimeOnly(time.Hour, 0) : new TimeOnly(time.Hour, 30);
 
     public MainPresenter? MainPresenter
     {
@@ -78,7 +75,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     public string IdRoom
     {
         get => RoomIdLabel.Text;
-        set=> RoomIdLabel.Text = value;
+        set => RoomIdLabel.Text = value;
     }
 
     public string NameRoom
@@ -93,9 +90,43 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         set => OccupationDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue);
     }
 
-    public IReadOnlyList<TodaysOccupationViewModel> TodaysOccupations { get; set; }
-    public TodaysOccupationViewModel TodayOccupation { get; set; }
-    public ActualRoomOccupationViewModel ActualRoomOccupation { get; set; }
+    public Slot ActualSlot
+    {
+        get;
+        set;
+    }
+
+    public DateOnly Today
+    {
+        get;
+        set;
+    }
+
+    private ObservableCollection<TimeSlotViewModel> _timeSlotViewModel = new ObservableCollection<TimeSlotViewModel>();
+    private ObservableCollection<SlotViewModel> _slotViewModel = new ObservableCollection<SlotViewModel>();
+
+    public IList<TimeSlotViewModel> TimeSlotViewModels
+    {
+        get => _timeSlotViewModel;
+        set
+        {
+            _timeSlotViewModel.Clear();
+            foreach (var viewModel in value)
+            {
+                _timeSlotViewModel.Add(viewModel);
+            }
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TimeSlotViewModels)));
+        }
+    }
+
+    public string NextEventSlot
+    {
+        get => NextEventSlotTextBlock.Text;
+        set
+        {
+            NextEventSlotTextBlock.Text = value;
+        }
+    }
 
     public Slot Slot
     {

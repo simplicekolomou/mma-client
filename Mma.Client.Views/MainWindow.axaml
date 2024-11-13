@@ -2,10 +2,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:presenters="clr-namespace:Mma.Client.Presentations;assembly=Mma.Client.Presentations"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-        Width="800" Height="450"
+        Width="700" Height="600"
         x:Class="Mma.Client.Views.MainWindow"
+        xmlns:presenters="clr-namespace:Mma.Client.Presentations;assembly=Mma.Client.Presentations"
+        xmlns:viewModels="clr-namespace:Mma.Client.Presentations.ViewModels;assembly=Mma.Client.Presentations"
         x:DataType="presenters:IMainView"
         DataContext="{Binding $self}"
         Title="Stub UE36-AI">
@@ -14,20 +15,20 @@
             <TabItem Header="Occupation actuelle" Foreground="Black" FontSize="15">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="10" Height="25" Background="Tomato" Margin="0, 0, 5, 0"/>
-                        <TextBlock Name="RoomIdLabel" Text="{Binding RoomViewModel.NameRoom}" FontSize="20" Foreground="Black" Margin="0, 5, 0, 0"/>
+                        <Border Width="10" Height="25" Background="#f905a3" Margin="0, 0, 5, 0"/>
+                        <TextBlock Name="RoomIdLabel" Text="{Binding RoomViewModel.IdRoom}" FontSize="20" Foreground="Black" Margin="0, 5, 0, 0"/>
                         <Label Content=" - " FontSize="20" Foreground="Black" VerticalAlignment="Bottom"/>
                         <TextBlock Name="RoomNameLabel" Text="{Binding RoomViewModel.NameRoom}" FontSize="20" Foreground="Black" Margin="0, 5, 0, 0"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Name="ActualOccupationDate" FontSize="10" Text="{Binding Date}" FontStyle="Italic" Foreground="Black" Margin="0, 5, 0, 20"/>
-                        <TextBlock Name="ActualOccupationSlot" FontSize="10" Text="{Binding Slot}" FontStyle="Italic" Foreground="Black" Margin="0, 5, 0, 20"/>
+                        <TextBlock Name="TodayTextBlock" FontSize="10" Text="{Binding Today}" FontStyle="Italic" FontWeight="Bold" Foreground="Black" Margin="0, 5, 0, 20"/>
+                        <TextBlock Name="ActualSlotTextBlock" FontSize="10" Text="{Binding ActualSlot}" FontStyle="Italic" FontWeight="Bold" Foreground="Black" Margin="0, 5, 0, 20"/>
 
                     </StackPanel>
-                    <TextBlock Name="CurrentEventDescriptionTextBlock" Text="{Binding EventViewModel.Description}" FontSize="15" Foreground="Tomato" Margin="0, 0, 0, 5"/>
-                    <TextBlock Name="CurrentEventSlotTextBlock" Text="{Binding EventViewModel.Slot}" FontSize="10" FontStyle="Italic" Foreground="Tomato" Margin="0, 0, 0, 20"/>
+                    <TextBlock Name="CurrentEventDescriptionTextBlock" Text="{Binding EventViewModel.Description}" FontWeight="Bold" FontSize="15" Foreground="#f905a3" Margin="0, 0, 0, 5"/>
+                    <TextBlock Name="CurrentEventSlotTextBlock" Text="{Binding EventViewModel.Slot}" FontSize="10" FontWeight="Bold" FontStyle="Italic" Foreground="#f905a3" Margin="0, 0, 0, 20"/>
                     <TextBlock FontSize="20" Foreground="Black" >Prochaine occupation</TextBlock>
-                    <TextBlock Name="NextEventTextBlock" FontSize="10" FontStyle="Italic" Foreground="Black" Margin="0, 5, 0, 0">le crénau de la prochaine reservation ici</TextBlock>
+                    <TextBlock Name="NextEventSlotTextBlock" Text="{Binding EventViewModel.NextEventSlot}" FontSize="10" FontStyle="Italic" Foreground="Black" Margin="0, 5, 0, 0"/>
                 </StackPanel>
             </TabItem>
             <TabItem Header="Demande de réservation" Foreground="Black" FontSize="15">
@@ -54,12 +55,13 @@
         </TabControl>
         <StackPanel Grid.Column="1" HorizontalAlignment="Right" Width="300" Background="LightGray">
             <DatePicker Name="OccupationDatePicker" VerticalAlignment="Top" Width="250" Margin="0, 15, 0, 2" Background="Gainsboro" BorderThickness="1" BorderBrush="Bisque" Foreground="Gray"/>
-            <ListBox Name="TodayOccupationListBox" ItemsSource="" Width="250" VerticalAlignment="Bottom" Background="LightGray">
+            <ListBox Name="TodayOccupationListBox" ItemsSource="{Binding TimeSlotViewModels}" Width="250" VerticalAlignment="Bottom" Background="LightGray">
                 <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Orientation="Horizontal" Spacing="3">
-                            <TextBox Name="Slot">10:00</TextBox>
-                            <TextBlock Name="Availability" VerticalAlignment="Center"></TextBlock>
+                    <DataTemplate x:DataType="viewModels:TimeSlotViewModel">
+                        <StackPanel Orientation="Horizontal" Height="6" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Slot}" FontSize="8" Foreground="Black" VerticalAlignment="Center" Margin="0" LineSpacing="0"/>
+                            <Border BorderThickness="5" Width="200" CornerRadius="4" BorderBrush="{Binding Color}">
+                            </Border>
                         </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>

@@ -6,18 +6,32 @@ namespace Mma.Client.Presentations;
 public interface IMainView
 {
     string IdRoom { get; set; }
-    string NameRoom { get; set; }
-    string Description { get; set; }
-    Slot Slot { get; set; }
-    DateOnly Date { get; set; }
-    IReadOnlyList<TodaysOccupationViewModel> TodaysOccupations { get; set; }
-    RoomViewModel RoomViewModel { get; set; }
-    EventViewModel EventViewModel { get; set; }
-    ActualRoomOccupationViewModel ActualRoomOccupation { get; set; }
 
+    string NameRoom { get; set; }
+
+    string Description { get; set; }
+
+    Slot Slot { get; set; }
+
+    DateOnly Date { get; set; }
+
+    Slot ActualSlot { get; set; }
+
+    DateOnly Today { get; set; }
+
+    string NextEventSlot { get; set; }
+
+    RoomViewModel RoomViewModel { get; set; }
+
+    EventViewModel EventViewModel { get; set; }
+
+    IList<TimeSlotViewModel> TimeSlotViewModels { get; set; }
+    //IList<SlotViewModel> SlotViewModels { get; set; }
 
     //les evenements
     event EventHandler<EventArgs> LoadCalendar;
+
     event EventHandler<EventArgs> LoadActualEvent;
+
     event EventHandler<EventArgs> AddEvent;
 }

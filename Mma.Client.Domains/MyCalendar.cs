@@ -53,7 +53,7 @@ public class MyCalendar : IMyCalendar
         return null;
     }
 
-    public string? NextOccupationSlot(string idRoom, DateOnly date, Slot? previousSlot)
+    public Slot? NextOccupationSlot(string idRoom, DateOnly date, Slot? previousSlot)
     {
         if (previousSlot != null)
         {
@@ -62,7 +62,7 @@ public class MyCalendar : IMyCalendar
             {
                 if (previousSlot.End < myEvent.Slot.Start)
                 {
-                    return myEvent.Slot.ToString();
+                    return myEvent.Slot;
                 }
             }
         }

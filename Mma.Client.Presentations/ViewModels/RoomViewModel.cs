@@ -4,16 +4,34 @@ namespace Mma.Client.Presentations.ViewModels;
 
 public class RoomViewModel : INotifyPropertyChanged
 {
-    private readonly string _idRoom;
-    private readonly string _nameRoom;
+    private string _idRoom;
+    private string _nameRoom;
 
     public string IdRoom
     {
         get => _idRoom;
-        set => IdRoom = value;
+        set
+        {
+            if (_idRoom != value)
+            {
+                _idRoom = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IdRoom)));
+            }
+        }
     }
 
-    public string NameRoom => _nameRoom;
+    public string NameRoom
+    {
+        get => _nameRoom;
+        private set
+        {
+            if (_nameRoom != value)
+            {
+                _nameRoom = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NameRoom)));
+            }
+        }
+    }
 
     public RoomViewModel(string idRoom, string nameRoom)
     {

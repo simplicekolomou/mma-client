@@ -4,13 +4,16 @@ public class EventViewModel
 {
     private readonly string _description;
     private readonly string _slot;
+    private readonly string _nextEventSlot;
 
     public string Description => _description;
     public string Slot => _slot;
+    public string NextEventSlot => _nextEventSlot;
 
-    public EventViewModel(string description, string slot)
+    public EventViewModel(string description, string slot, string nextEventSlot)
     {
         _description = description;
         _slot = slot;
+        _nextEventSlot = nextEventSlot;
     }
 }

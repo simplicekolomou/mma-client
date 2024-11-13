@@ -55,7 +55,8 @@ public partial class App : Application
                     //Les options sont valides
                     string idRoom = options.IdRoom;
                     string filePath = options.FilePath+"/calendar.ics";
-                    Console.WriteLine(filePath);
+                    Console.WriteLine("Affichage du chemin du fichier : " + filePath);
+                    Console.WriteLine("Affichage de l'id de la salle : " + idRoom);
                     //Création du fichier de calendrier
                     options.CreateCalendarFile(filePath);
 
@@ -71,13 +72,13 @@ public partial class App : Application
                     ReservationRequest reservationRequest = new ReservationRequest(calendarRepository, allUsers, allRooms, myCalendar, mappers);
 
                     //Initialisation des présentateurs
-                    var presenter = new MainPresenter(desktopMainWindow, myCalendar, allRooms, reservationRequest, idRoom);
+                    var presenter = new MainPresenter(desktopMainWindow, myCalendar, allRooms, reservationRequest, workingDaySlot, idRoom);
 
+                    // Configurer la fenêtre principale
                     desktop.MainWindow = desktopMainWindow;
-                    desktop.MainWindow.DataContext = desktop.MainWindow;
-                    desktopMainWindow.MainPresenter = presenter;
 
-                    desktop.MainWindow.Opened += (sender, args) => presenter.Launch();
+                    // Lancer le presenter après l'ouverture de la fenêtre
+                    desktopMainWindow.Opened += (sender, args) => presenter.Launch();
                 });
 
         }
