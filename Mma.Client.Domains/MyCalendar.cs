@@ -54,18 +54,29 @@ public class MyCalendar : IMyCalendar
         return null;
     }
 
-    public Slot? NextOccupationSlot(string idRoom, DateOnly date, Slot? previousSlot)
+    public string? NextOccupationSlot(string idRoom, DateOnly date, Slot? previousSlot)
     {
-        if (previousSlot != null)
+        if (previousSlot == null)
         {
-            var roomEvents = _calendarRepository.LoadEventsForRoom(idRoom, date);
-            foreach (var myEvent in roomEvents)
+            return null;
+        }
+
+        var roomEvents = _calendarRepository.LoadEventsForRoom(idRoom, date);
+        foreach (var myEvent in roomEvents)
+        {
+            if (previousSlot.End < myEvent.Slot.Start)
             {
-                if (previousSlot.End < myEvent.Slot.Start)
-                {
-                    return myEvent.Slot;
-                }
+                return myEvent.Slot.ToString();
             }
+        }
+
+        TimeOnly startTime = new TimeOnly(8, 0);
+        TimeOnly endTime = new TimeOnly(17, 0);
+
+        var currentEvent = VerifyAvailability(idRoom, date, previousSlot);
+        if ((previousSlot.End >= endTime || previousSlot.Start < startTime) || (currentEvent != null && (currentEvent.Slot.End >= endTime || currentEvent.Slot.Start < startTime)))
+        {
+            return "Fin de la journée";
         }
 
         return null;

@@ -56,7 +56,7 @@
                 </StackPanel>
             </TabItem>
         </TabControl>
-        <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center">
+        <StackPanel Grid.Column="0" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0, 0, 0, 50">
             <TextBlock Name="Error" Text="{Binding MyError}" FontSize="15" Foreground="Red" FontWeight="Bold"></TextBlock>
         </StackPanel>
         <StackPanel Grid.Column="1" HorizontalAlignment="Right" Width="300" Background="LightGray">

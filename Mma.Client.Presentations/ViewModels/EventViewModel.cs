@@ -17,9 +17,4 @@ public class EventViewModel
         _slot = slot;
         _nextEventSlot = nextEventSlot;
     }
-    public DateOnly Date
-    {
-        get => _date;
-        set => _date = value;
-    }
 }

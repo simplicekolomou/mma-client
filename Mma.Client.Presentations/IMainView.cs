@@ -5,10 +5,6 @@ namespace Mma.Client.Presentations;
 
 public interface IMainView
 {
-    string? IdRoom { get; set; }
-
-    string? NameRoom { get; set; }
-
     string Matricule { get; set; }
 
     string Description { get; set; }

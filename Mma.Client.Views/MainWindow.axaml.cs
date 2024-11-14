@@ -77,34 +77,16 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     }
     private TimeOnly AdaptSlot(TimeOnly time) => time.Minute < 30 ? new TimeOnly(time.Hour, 0) : new TimeOnly(time.Hour, 30);
 
-    public MainPresenter? MainPresenter
-    {
-        get => DataContext as MainPresenter;
-        set => DataContext = value;
-    }
-
     public string Matricule
     {
         get => MatriculeTextBox.Text ?? string.Empty;
         set => MatriculeTextBox.Text = value;
     }
 
-    public string? IdRoom
-    {
-        get => RoomIdLabel?.Text;
-        set => RoomIdLabel.Text = value;
-    }
-
-    public string? NameRoom
-    {
-        get => RoomNameLabel.Text;
-        set => RoomNameLabel.Text = value;
-    }
-
     public DateOnly Date
     {
-        get => DateOnly.FromDateTime(TimeSlotForTodayDatePicker.SelectedDate?.DateTime ?? DateTime.Now);
-        set => TimeSlotForTodayDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue).Date;
+        get;// => DateOnly.FromDateTime(TimeSlotForTodayDatePicker.SelectedDate?.DateTime ?? DateTime.Now);
+        set;// => TimeSlotForTodayDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue).Date;
     }
 
     public DateOnly ReservationDate
@@ -113,17 +95,9 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         set => ReservationDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue).Date;
     }
 
-    public Slot ActualSlot
-    {
-        get;
-        set;
-    }
+    public Slot ActualSlot { get; set; }
 
-    public DateOnly Today
-    {
-        get;
-        set;
-    }
+    public DateOnly Today { get; set; }
 
     public string? NextEventSlot
     {

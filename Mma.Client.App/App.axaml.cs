@@ -82,8 +82,8 @@ public partial class App : Application
                     var presenter = new MainPresenter(desktopMainWindow, myCalendar, allRooms, reservationRequest, idRoom);
                     // Configurer la fenêtre principale
                     desktop.MainWindow = desktopMainWindow;
-                    //RefreshView refreshView = new RefreshView(desktopMainWindow, presenter);
-                    //refreshView.StartRefreshing();
+                    RefreshView refreshView = new RefreshView(desktopMainWindow, presenter);
+                    refreshView.StartRefreshing();
 
                     // Lancer le presenter après l'ouverture de la fenêtre
                     desktopMainWindow.Opened += (sender, args) => presenter.Launch();

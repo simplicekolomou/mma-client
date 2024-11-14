@@ -1,4 +1,5 @@
-﻿using Mma.Client.Presentations;
+﻿using Avalonia.Threading;
+using Mma.Client.Presentations;
 using Mma.Client.Presentations.ViewModels;
 using Timer = System.Threading.Timer;
 
@@ -27,7 +28,9 @@ public class RefreshView
 
     public void Refresh()
     {
-        Console.WriteLine("Refreshing...");
-        _presenter?.Launch();
+        Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            _presenter?.LoadTimeSlotViewModelsForDate(_view.Date);
+        });
     }
 }

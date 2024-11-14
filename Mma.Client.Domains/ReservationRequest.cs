@@ -23,6 +23,7 @@ public class ReservationRequest : IReservationRequest
 
     public bool IsValidReservation(Reservation reservation)
     {
+        var calendarMap = _calendar.BuildCalendar(reservation.IdRoom, reservation.Date);
         if (!IsExistingUser(reservation))
         {
             throw new NotFoundUserException("Matricule inconnu");
@@ -38,7 +39,7 @@ public class ReservationRequest : IReservationRequest
             throw new OutOfCapacityException("Capacité insuffisante");
         }
 
-        if (!IsRoomAvailable(reservation))
+        if (!CheckRoomAvailabilityForReservation(calendarMap, reservation.Slot))
         {
             throw new OccupiedException("Salle occupée");
         }
@@ -53,6 +54,7 @@ public class ReservationRequest : IReservationRequest
         {
             if (myEvent.Key.Equals(reservation.Slot))
             {
+                Console.WriteLine("Slot already reserved"+myEvent.Key);
                 return false;
             }
         }
@@ -60,7 +62,7 @@ public class ReservationRequest : IReservationRequest
         return true;
     }
 
-    /*private bool CheckRoomAvailabilityForReservation(IDictionary<Slot, bool> slots, Slot reservationSlot)
+    private bool CheckRoomAvailabilityForReservation(IDictionary<Slot, Availability> slots, Slot reservationSlot)
     {
         var reservationStartTime = reservationSlot.Start;
         var reservationEndTime = reservationSlot.End;
@@ -69,7 +71,7 @@ public class ReservationRequest : IReservationRequest
         {
             if (IsSlotOverlapping(slot.Key, reservationStartTime, reservationEndTime))
             {
-                if (!slot.Value && !IsConsecutiveSlot(slot.Key, reservationStartTime))
+                if (slot.Value != Availability.Available && !IsConsecutiveSlot(slot.Key, reservationStartTime))
                 {
                     return false;
                 }
@@ -77,17 +79,17 @@ public class ReservationRequest : IReservationRequest
         }
 
         return true;
-    }*/
+    }
 
-    /*private bool IsSlotOverlapping(Slot slot, TimeOnly start, TimeOnly end)
+    private bool IsSlotOverlapping(Slot slot, TimeOnly start, TimeOnly end)
     {
         return !(slot.End < start || slot.Start > end);
-    }*/
+    }
 
-    /*private bool IsConsecutiveSlot(Slot slot, TimeOnly reservationStartTime)
+    private bool IsConsecutiveSlot(Slot slot, TimeOnly reservationStartTime)
     {
         return slot.End.Equals(reservationStartTime);
-    }*/
+    }
 
     private bool IsExistingUser(Reservation reservation)
     {

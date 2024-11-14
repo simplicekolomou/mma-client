@@ -3,7 +3,6 @@ using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Exceptions;
 using Mma.Client.Domains.Services;
 using Mma.Client.Presentations.ViewModels;
-using Serilog;
 
 namespace Mma.Client.Presentations;
 
@@ -14,7 +13,6 @@ public class MainPresenter
     private readonly IMyCalendar _myCalendar;
     private readonly IAllRooms _allRooms;
     private IReservationRequest _reservationRequest;
-    private static readonly ILogger Logger = Log.ForContext<MainPresenter>();
 
     public MainPresenter(IMainView view, IMyCalendar myCalendar, IAllRooms allRooms, IReservationRequest request, string idRoom)
     {
@@ -41,7 +39,6 @@ public class MainPresenter
         Room room = _allRooms.GetRoomById(_idRoom);
         if (room == null)
         {
-            Logger.Error("Room with ID {RoomId} does not exist.", _idRoom);
             throw new RoomNotFoundException($"Room with ID {_idRoom} does not exist.");
         }
 
@@ -83,9 +80,9 @@ public class MainPresenter
         }
 
         _view.MyError = string.Empty;
-        if (_view.IdRoom != null)
+        if (_idRoom != null)
         {
-            Reservation reservation = new Reservation(_view.IdRoom, _view.Matricule, _view.Date, _view.Slot, _view.Description, _view.NbPerson);
+            Reservation reservation = new Reservation(_idRoom, _view.Matricule, _view.ReservationDate, _view.Slot, _view.Description, _view.NbPerson);
             ProcessReservation(reservation);
         }
 
@@ -107,26 +104,22 @@ public class MainPresenter
             {
                 _reservationRequest.AddReservation(reservation);
             }
-            else
-            {
-                Logger.Information("La reservation est invalide!");
-            }
         }
         catch (Exception e) when (e is NotFoundUserException or NotFoundRoomException or OutOfCapacityException or OccupiedException)
         {
             _view.MyError = e.Message;
-            Logger.Error(e.Message);
         }
     }
 
     public void InitializeEventViewModel()
     {
         Event? myEvent = _myCalendar.VerifyAvailability(_idRoom, _view.Date, ActualSlot());
-        Slot nextEventSlot = _myCalendar.NextOccupationSlot(myEvent?.IdRoom ?? _idRoom, myEvent?.Date ?? DateOnly.FromDateTime(DateTime.Now), myEvent?.Slot ?? ActualSlot());
-        var nextEventSlotString = nextEventSlot == null ? "Disponible pour le reste de la journée" : "de " + nextEventSlot.Start.ToString("HH:mm") + " à " + nextEventSlot.End.ToString("HH:mm");
-        var eventsViewModel = new EventViewModel(
-            myEvent?.Description ?? "Disponible",
-            "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotString);
+        string? nextEventSlot = _myCalendar.NextOccupationSlot(myEvent?.IdRoom ?? _idRoom, myEvent?.Date ?? DateOnly.FromDateTime(DateTime.Now), myEvent?.Slot ?? ActualSlot());
+        var nextEventSlotFormatted = nextEventSlot == null ? "Disponible pour le reste de la journée" : nextEventSlot == "Fin de la journée" ? "Fin de journée" : "de " + nextEventSlot.Split(':')[0] + " à " + nextEventSlot.Split(':')[1];
+        EventViewModel eventsViewModel;
+        eventsViewModel = myEvent == null
+            ? new EventViewModel("Fermé", "Ouverture à partir de 8 : 00", "Fin de journée")
+            : new EventViewModel(myEvent?.Description ?? "Disponible", "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotFormatted);
         _view.EventViewModel = eventsViewModel;
         _view.Description = eventsViewModel.Description;
         _view.Slot = ActualSlot();
