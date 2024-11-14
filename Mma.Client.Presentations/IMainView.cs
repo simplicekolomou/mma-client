@@ -15,6 +15,7 @@ public interface IMainView
     Slot Slot { get; set; }
 
     DateOnly Date { get; set; }
+    DateOnly ReservationDate { get; set; }
     int NbPerson { get; set; }
 
     Slot ActualSlot { get; set; }

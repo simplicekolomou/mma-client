@@ -25,7 +25,17 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
-    public string MyError { get; set; }
+    private string _myError;
+
+    public string MyError
+    {
+        get => _myError;
+        set
+        {
+            _myError = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(MyError)));
+        }
+    }
 
     public RoomViewModel RoomViewModel
     {
@@ -64,7 +74,6 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         MyError = "";
         TodayTextBlock.Text = DateTime.Now.ToString("dddd dd MMMM", new System.Globalization.CultureInfo("fr-FR"))+", ";
         ActualSlotTextBlock.Text = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now)).ToString("HH:mm");
-        //ReLoadTimeSlots += (sender, e) => MainPresenter?.LoadTimeSlotViewModelsForDate(DateOnly.FromDateTime(e.NewDate.Value.Date));
     }
     private TimeOnly AdaptSlot(TimeOnly time) => time.Minute < 30 ? new TimeOnly(time.Hour, 0) : new TimeOnly(time.Hour, 30);
 
@@ -96,6 +105,12 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     {
         get => DateOnly.FromDateTime(TimeSlotForTodayDatePicker.SelectedDate?.DateTime ?? DateTime.Now);
         set => TimeSlotForTodayDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue).Date;
+    }
+
+    public DateOnly ReservationDate
+    {
+        get => DateOnly.FromDateTime(ReservationDatePicker.SelectedDate?.DateTime ?? DateTime.Now);
+        set => ReservationDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue).Date;
     }
 
     public Slot ActualSlot
@@ -156,10 +171,5 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     private void OnTimeSlotForTodayDatePicker_Changed(object? sender, DatePickerSelectedValueChangedEventArgs e)
     {
         DateForTimeSlotViewModelsChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void OnReservationDatePicker(object? sender, DatePickerSelectedValueChangedEventArgs e)
-    {
-
     }
 }

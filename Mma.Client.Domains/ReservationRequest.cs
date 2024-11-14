@@ -23,32 +23,26 @@ public class ReservationRequest : IReservationRequest
 
     public bool IsValidReservation(Reservation reservation)
     {
-        Console.WriteLine("ReservationRequest.IsValidReservation");
 
         if (!IsExistingUser(reservation))
         {
-            Console.WriteLine("Matricule inconnu");
             throw new NotFoundUserException("Matricule inconnu");
         }
 
         if (!IsExistingRoom(reservation))
         {
-            Console.WriteLine("Salle inconnue");
             throw new NotFoundRoomException("Salle inconnue");
         }
 
         if (!IsCapacitySufficient(reservation.IdRoom, reservation.NbParticipants))
         {
-            Console.WriteLine("Capacité insuffisante");
             throw new OutOfCapacityException("Capacité insuffisante");
         }
 
         if (!IsRoomAvailable(reservation))
         {
-            Console.WriteLine("Salle occupée");
             throw new OccupiedException("Salle occupée");
         }
-        Console.WriteLine("Reservation validée");
         return true;
     }
 
@@ -57,7 +51,7 @@ public class ReservationRequest : IReservationRequest
         var calendarMap = _calendar.BuildCalendar(reservation.IdRoom, reservation.Date);
         foreach (var myEvent in calendarMap)
         {
-            if (myEvent.Key .Equals(reservation.Slot))
+            if (myEvent.Key.Equals(reservation.Slot))
             {
                 return false;
             }
@@ -66,7 +60,7 @@ public class ReservationRequest : IReservationRequest
         return true;
     }
 
-    private bool CheckRoomAvailabilityForReservation(IDictionary<Slot, bool> slots, Slot reservationSlot)
+    /*private bool CheckRoomAvailabilityForReservation(IDictionary<Slot, bool> slots, Slot reservationSlot)
     {
         var reservationStartTime = reservationSlot.Start;
         var reservationEndTime = reservationSlot.End;
@@ -83,7 +77,7 @@ public class ReservationRequest : IReservationRequest
         }
 
         return true;
-    }
+    }*/
 
     private bool IsSlotOverlapping(Slot slot, TimeOnly start, TimeOnly end)
     {
@@ -134,7 +128,6 @@ public class ReservationRequest : IReservationRequest
 
     public void AddReservation(Reservation reservation)
     {
-        //User user = _allUsers.GetUserByMatricule(reservation.Matricule);
         Event eventToAdd = _mapper.ReservationToEvent(reservation);
 
         _calendarRepository.AddEvent(eventToAdd);

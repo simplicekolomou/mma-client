@@ -40,7 +40,7 @@
                     <Label FontSize="15" Foreground="Black" Margin="0, 5, 0, 0">Votre matricule</Label>
                     <TextBox Name="MatriculeTextBox" Background="LightGray" Foreground="Black" Watermark="A123456" BorderThickness="0.5"/>
                     <Label FontSize="15" Foreground="Black" Margin="0, 5, 0, 0">Date</Label>
-                    <DatePicker Name="ReservationDatePicker" SelectedDateChanged="OnReservationDatePicker" VerticalAlignment="Top" Background="LightGray" BorderThickness="0.5" BorderBrush="Bisque" Foreground="Gray"/>
+                    <DatePicker Name="ReservationDatePicker" VerticalAlignment="Top" Background="LightGray" BorderThickness="0.5" BorderBrush="Bisque" Foreground="Gray"/>
                     <Label FontSize="15" Foreground="Black" Margin="0, 5, 0, 0">Période</Label>
                     <StackPanel Orientation="Horizontal">
                         <Label FontSize="15" Foreground="Black" Margin="0, 5, 0, 0">De</Label>
@@ -56,6 +56,9 @@
                 </StackPanel>
             </TabItem>
         </TabControl>
+        <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0, 0, 0, 10">
+            <TextBlock Name="Error" Text="{Binding MyError}" FontSize="15" Foreground="Red" FontWeight="Bold"></TextBlock>
+        </StackPanel>
         <StackPanel Grid.Column="1" HorizontalAlignment="Right" Width="300" Background="LightGray">
             <DatePicker Name="TimeSlotForTodayDatePicker" SelectedDateChanged="OnTimeSlotForTodayDatePicker_Changed" VerticalAlignment="Top" Width="250" Margin="0, 15, 0, 2" Background="Gainsboro" BorderThickness="0.5" BorderBrush="Bisque" Foreground="Gray" />
             <ItemsControl Name="TodayOccupationListBox" ItemsSource="{Binding TimeSlotViewModels}" Padding="1" Width="250" VerticalAlignment="Bottom" Background="LightGray">
@@ -68,9 +71,6 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </StackPanel>
-        <StackPanel>
-            <TextBlock Name="Error" Text="{Binding MyError}" FontSize="15" Foreground="Red"></TextBlock>
         </StackPanel>
     </Grid>
 </Window>

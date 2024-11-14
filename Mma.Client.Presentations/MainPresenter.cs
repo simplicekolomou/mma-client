@@ -1,5 +1,4 @@
-﻿using System.Collections.ObjectModel;
-using Mma.Client.Domains;
+﻿using Mma.Client.Domains;
 using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Exceptions;
 using Mma.Client.Domains.Services;
@@ -27,7 +26,7 @@ public class MainPresenter
         _workingDaySlot = workingDaySlot;
         _idRoom = idRoom;
         _view.TimeSlotViewModels = new List<TimeSlotViewModel>();
-        _view.AddReservation += (sender, eventArgs) => OnAddEvent();
+        _view.AddReservation += OnAddEvent;
         _view.DateForTimeSlotViewModelsChanged += OnDateForTimeSlotViewModelsChanged;
     }
 
@@ -78,15 +77,29 @@ public class MainPresenter
         LoadTimeSlotViewModelsForDate(_view.Date);
     }
 
-    public void OnAddEvent()
+    public void OnAddEvent(object sender, EventArgs e)
     {
+        if(IsWeekend(_view.ReservationDate))
+        {
+            _view.MyError = "Impossible de réserver un week-end";
+            return;
+        }
+
+        _view.MyError = string.Empty;
         Reservation reservation = new Reservation(_view.IdRoom, _view.Matricule, _view.Date, _view.Slot, _view.Description, _view.NbPerson);
         ProcessReservation(reservation);
+        ClearView();
+    }
+
+    private void ClearView()
+    {
+        _view.Description = string.Empty;
+        _view.NbPerson = 1;
+        _view.Matricule = string.Empty;
     }
 
     private void ProcessReservation(Reservation reservation)
     {
-        Console.WriteLine("Validation de la reservagion : ProcessReservation");
         try
         {
             if (_reservationRequest.IsValidReservation(reservation))
@@ -106,8 +119,8 @@ public class MainPresenter
 
     private void InitializeEventViewModel()
     {
-        var myEvent = _myCalendar.VerifyAvailability(_idRoom, _view.Date, ActualSlot());
-        var nextEventSlot = _myCalendar.NextOccupationSlot(myEvent?.IdRoom ?? _idRoom, myEvent?.Date ?? DateOnly.FromDateTime(DateTime.Now), myEvent?.Slot ?? ActualSlot());
+        Event? myEvent = _myCalendar.VerifyAvailability(_idRoom, _view.Date, ActualSlot());
+        Slot nextEventSlot = _myCalendar.NextOccupationSlot(myEvent?.IdRoom ?? _idRoom, myEvent?.Date ?? DateOnly.FromDateTime(DateTime.Now), myEvent?.Slot ?? ActualSlot());
         var nextEventSlotString = nextEventSlot == null ? "Disponible pour le reste de la journée" : "de " + nextEventSlot?.Start.ToString("HH:mm") + " à " + nextEventSlot?.End.ToString("HH:mm");
         var eventsViewModel = new EventViewModel(
             myEvent?.Description ?? "Disponible",
@@ -122,6 +135,7 @@ public class MainPresenter
 
     public bool IsWeekend(DateOnly date)
     {
+        Console.WriteLine("La date selectionnée est : " + date);
         return date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday;
     }
 
@@ -132,6 +146,7 @@ public class MainPresenter
             _view.MyError = "Impossible de réserver un week-end";
             return;
         }
+        _view.MyError = "";
         var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, date);
         _view.TimeSlotViewModels.Clear();
         foreach (var slot in slotsAvailabilities)
@@ -140,14 +155,14 @@ public class MainPresenter
         }
     }
 
-    private IEnumerable<TimeSlotViewModel> GetTimeSlotViewModelsForDate(DateTime date)
+    /*private IEnumerable<TimeSlotViewModel> GetTimeSlotViewModelsForDate(DateTime date)
     {
         Console.WriteLine("Rechargement des créneaux pour la date : " + date);
         var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, DateOnly.FromDateTime(date));
         return slotsAvailabilities.Select(slot => new TimeSlotViewModel(
             slot.Key.Start.ToString("HH:mm") + " - " + slot.Key.End.ToString("HH:mm"),
             slot.Value)).ToList();
-    }
+    }*/
 
     private Slot ActualSlot()
     {
