@@ -2,6 +2,8 @@
 using System.IO;
 using CommandLine;
 using Mma.Client.App.Exceptions;
+using Mma.Client.Domains.Services;
+using Mma.Client.Presentations;
 
 namespace Mma.Client.App;
 
@@ -20,6 +22,15 @@ public class Options
             throw new InvalidArgumentsException("Chemin du fichier et/ou identifiant salle incorrect.");
         }
     }
+
+    public void RoomValidator(IAllRooms allRooms, string idRoom)
+    {
+        if (allRooms.GetRoomById(idRoom) == null)
+        {
+            throw new RoomNotFoundException($"La salle avec l'identifiant {idRoom} n'existe pas.");
+        }
+    }
+
 
     public void CreateCalendarFile(string filePath)
     {

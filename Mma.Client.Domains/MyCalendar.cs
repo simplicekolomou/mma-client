@@ -18,21 +18,22 @@ public class MyCalendar : IMyCalendar
     {
         var roomEvents = _calendarRepository.LoadEventsForRoom(idRoom, date);
         var workingDaySlot = _workingDaySlot.GenerateSlots();
-
         var result = new Dictionary<Slot, Availability>();
-
         foreach (var slot in workingDaySlot)
         {
+            var isOccupied = false;
             foreach (var myEvent in roomEvents)
             {
-                if(slot.Equals(myEvent.Slot))
+                if (slot.IsOverlapping(myEvent.Slot))
                 {
                     result.Add(slot, Availability.Occupied);
+                    isOccupied = true;
+                    break;
                 }
-                else
-                {
-                    result.Add(slot, Availability.Available);
-                }
+            }
+            if (!isOccupied)
+            {
+                result.Add(slot, Availability.Available);
             }
         }
 
@@ -44,7 +45,7 @@ public class MyCalendar : IMyCalendar
         var roomEvents = _calendarRepository.LoadEventsForRoom(idRoom, date);
         foreach (var myEvent in roomEvents)
         {
-            if (slot.Equals(myEvent.Slot))
+            if (slot.IsOverlapping(myEvent.Slot))
             {
                 return new Event(myEvent.IdRoom, myEvent.Date, myEvent.Slot, myEvent.Description, myEvent.User);
             }

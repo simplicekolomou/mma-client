@@ -23,14 +23,33 @@ public class ReservationRequest : IReservationRequest
 
     public bool IsValidReservation(Reservation reservation)
     {
-        if (IsExistingUser(reservation) && IsExistingRoom(reservation)
-                                        && IsCapacitySufficient(reservation.IdRoom, reservation.NbParticipants)
-                                        && IsRoomAvailable(reservation))
+        Console.WriteLine("ReservationRequest.IsValidReservation");
+
+        if (!IsExistingUser(reservation))
         {
-            return true;
+            Console.WriteLine("Matricule inconnu");
+            throw new NotFoundUserException("Matricule inconnu");
         }
 
-        throw new NotFoundUserException("Matricule inconn");
+        if (!IsExistingRoom(reservation))
+        {
+            Console.WriteLine("Salle inconnue");
+            throw new NotFoundRoomException("Salle inconnue");
+        }
+
+        if (!IsCapacitySufficient(reservation.IdRoom, reservation.NbParticipants))
+        {
+            Console.WriteLine("Capacité insuffisante");
+            throw new OutOfCapacityException("Capacité insuffisante");
+        }
+
+        if (!IsRoomAvailable(reservation))
+        {
+            Console.WriteLine("Salle occupée");
+            throw new OccupiedException("Salle occupée");
+        }
+        Console.WriteLine("Reservation validée");
+        return true;
     }
 
     private bool IsRoomAvailable(Reservation reservation)

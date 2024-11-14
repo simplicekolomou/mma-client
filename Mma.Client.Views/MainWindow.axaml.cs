@@ -5,26 +5,15 @@ using Avalonia.Interactivity;
 using Mma.Client.Domains;
 using Mma.Client.Presentations;
 using Mma.Client.Presentations.ViewModels;
-using Serilog;
 
 namespace Mma.Client.Views;
 
 #pragma warning disable HE0003 // Too Many Fields
 public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 {
-    private readonly ILogger? Logger = Log.ForContext<MainWindow>();
-    private string _hexColor = "";
-    private EventViewModel _eventViewModel = null;
-    private RoomViewModel _roomViewModel = null;
-    public string TodayOccupationHexColor
-    {
-        get => _hexColor;
-        set
-        {
-            _hexColor = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TodayOccupationHexColor)));
-        }
-    }
+    //private readonly ILogger? Logger = Log.ForContext<MainWindow>();
+    private EventViewModel _eventViewModel;
+    private RoomViewModel _roomViewModel;
 
     public EventViewModel EventViewModel
     {
@@ -46,17 +35,34 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
+    private ObservableCollection<TimeSlotViewModel> _timeSlotViewModel = new ObservableCollection<TimeSlotViewModel>();
+    public IList<TimeSlotViewModel> TimeSlotViewModels
+    {
+        get => _timeSlotViewModel;
+        set
+        {
+            _timeSlotViewModel.Clear();
+            foreach (var viewModel in value)
+            {
+                _timeSlotViewModel.Add(viewModel);
+            }
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TimeSlotViewModels)));
+        }
+    }
+
+
     public MainWindow()
     {
         InitializeComponent();
 
-        OccupationDatePicker.SelectedDate = DateTime.Now;
+        TimeSlotForTodayDatePicker.SelectedDate = DateTime.Now;
         StartTimePicker.SelectedTime = DateTime.Now.TimeOfDay;
         EndTimePicker.SelectedTime = DateTime.Now.TimeOfDay.Add(TimeSpan.FromMinutes(30));
         ReservationDatePicker.SelectedDate = DateTime.Now;
 
         TodayTextBlock.Text = DateTime.Now.ToString("dddd dd MMMM", new System.Globalization.CultureInfo("fr-FR"))+", ";
         ActualSlotTextBlock.Text = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now)).ToString("HH:mm");
+        //ReLoadTimeSlots += (sender, e) => MainPresenter?.LoadTimeSlotViewModelsForDate(DateOnly.FromDateTime(e.NewDate.Value.Date));
     }
     private TimeOnly AdaptSlot(TimeOnly time) => time.Minute < 30 ? new TimeOnly(time.Hour, 0) : new TimeOnly(time.Hour, 30);
 
@@ -72,13 +78,13 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         set => MatriculeTextBox.Text = value;
     }
 
-    public string IdRoom
+    public string? IdRoom
     {
-        get => RoomIdLabel.Text;
+        get => RoomIdLabel?.Text;
         set => RoomIdLabel.Text = value;
     }
 
-    public string NameRoom
+    public string? NameRoom
     {
         get => RoomNameLabel.Text;
         set => RoomNameLabel.Text = value;
@@ -86,8 +92,8 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 
     public DateOnly Date
     {
-        get => DateOnly.FromDateTime(OccupationDatePicker.SelectedDate.GetValueOrDefault().Date);
-        set => OccupationDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue);
+        get;// => DateOnly.FromDateTime(TimeSlotForTodayDatePicker.SelectedDate?.DateTime ?? DateTime.Now);
+        set ;//=> TimeSlotForTodayDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue).Date;
     }
 
     public Slot ActualSlot
@@ -102,24 +108,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         set;
     }
 
-    private ObservableCollection<TimeSlotViewModel> _timeSlotViewModel = new ObservableCollection<TimeSlotViewModel>();
-    private ObservableCollection<SlotViewModel> _slotViewModel = new ObservableCollection<SlotViewModel>();
-
-    public IList<TimeSlotViewModel> TimeSlotViewModels
-    {
-        get => _timeSlotViewModel;
-        set
-        {
-            _timeSlotViewModel.Clear();
-            foreach (var viewModel in value)
-            {
-                _timeSlotViewModel.Add(viewModel);
-            }
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TimeSlotViewModels)));
-        }
-    }
-
-    public string NextEventSlot
+    public string? NextEventSlot
     {
         get => NextEventSlotTextBlock.Text;
         set
@@ -138,7 +127,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
-    public int NbPersonnes
+    public int NbPerson
     {
         get => (int)NbPersonneInput.Value;
         set => NbPersonneInput.Value = value;
@@ -153,10 +142,24 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     //Les événements
     public event EventHandler<EventArgs>? LoadCalendar;
     public event EventHandler<EventArgs>? LoadActualEvent;
-    public event EventHandler<EventArgs>? AddEvent;
-    private void OnReserver_Clicked(object? sender, RoutedEventArgs e)
-    {
-        AddEvent?.Invoke(this, EventArgs.Empty);
-    }
+    public event EventHandler<EventArgs>? AddReservation;
     public new event PropertyChangedEventHandler? PropertyChanged;
+
+    //Les actions
+    private void OnReservationButton_Clicked(object? sender, RoutedEventArgs e)
+    {
+        Console.WriteLine("Event Add button clicked");
+        AddReservation?.Invoke(this, EventArgs.Empty);
+    }
+    //public event EventHandler<DatePickerSelectedValueChangedEventArgs>? ReLoadTimeSlots;
+    private void OnTimeSlotForTodayDatePicker_Changed(object? sender, DatePickerSelectedValueChangedEventArgs e)
+    {
+        //ReLoadTimeSlots?.Invoke(this, e);
+        Console.WriteLine("Time slot Date changed");
+    }
+
+    private void OnReservationDatePicker(object? sender, DatePickerSelectedValueChangedEventArgs e)
+    {
+        Console.WriteLine("Event Date changed");
+    }
 }

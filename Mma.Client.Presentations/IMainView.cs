@@ -5,21 +5,23 @@ namespace Mma.Client.Presentations;
 
 public interface IMainView
 {
-    string IdRoom { get; set; }
+    string? IdRoom { get; set; }
 
-    string NameRoom { get; set; }
+    string? NameRoom { get; set; }
+    string Matricule { get; set; }
 
     string Description { get; set; }
 
     Slot Slot { get; set; }
 
     DateOnly Date { get; set; }
+    int NbPerson { get; set; }
 
     Slot ActualSlot { get; set; }
 
     DateOnly Today { get; set; }
 
-    string NextEventSlot { get; set; }
+    string? NextEventSlot { get; set; }
 
     RoomViewModel RoomViewModel { get; set; }
 
@@ -33,5 +35,5 @@ public interface IMainView
 
     event EventHandler<EventArgs> LoadActualEvent;
 
-    event EventHandler<EventArgs> AddEvent;
+    event EventHandler<EventArgs> AddReservation;
 }

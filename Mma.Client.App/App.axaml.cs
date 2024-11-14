@@ -52,11 +52,20 @@ public partial class App : Application
                         Environment.Exit(1);
                     }
 
+                    ICsvRepository<Room> roomRepository = new RoomRepository("Resources/rooms.csv");
+                    IAllRooms allRooms = new AllRooms(roomRepository);
+                    try
+                    {
+                        options.RoomValidator(allRooms, options.IdRoom);
+                    }catch(RoomNotFoundException e)
+                    {
+                        Logger.Error(e.Message);
+                        Environment.Exit(1);
+                    }
+
                     //Les options sont valides
                     string idRoom = options.IdRoom;
                     string filePath = options.FilePath+"/calendar.ics";
-                    Console.WriteLine("Affichage du chemin du fichier : " + filePath);
-                    Console.WriteLine("Affichage de l'id de la salle : " + idRoom);
                     //Création du fichier de calendrier
                     options.CreateCalendarFile(filePath);
 
@@ -64,23 +73,19 @@ public partial class App : Application
                     ICalendarRepository calendarRepository = new CalendarRepository(filePath);
                     IWorkingDaySlot workingDaySlot = new WorkingDaySlot();
                     IMyCalendar myCalendar = new MyCalendar(calendarRepository, workingDaySlot);
-                    ICsvRepository<Room> roomRepository = new RoomRepository("Resources/rooms.csv");
                     ICsvRepository<User> userRepository = new UserRepository("Resources/users.csv");
-                    IAllRooms allRooms = new AllRooms(roomRepository);
                     IAllUsers allUsers = new AllUsers(userRepository);
                     IEventDto mappers = new Mappers(allUsers, allRooms);
                     ReservationRequest reservationRequest = new ReservationRequest(calendarRepository, allUsers, allRooms, myCalendar, mappers);
 
                     //Initialisation des présentateurs
                     var presenter = new MainPresenter(desktopMainWindow, myCalendar, allRooms, reservationRequest, workingDaySlot, idRoom);
-
                     // Configurer la fenêtre principale
                     desktop.MainWindow = desktopMainWindow;
 
                     // Lancer le presenter après l'ouverture de la fenêtre
                     desktopMainWindow.Opened += (sender, args) => presenter.Launch();
                 });
-
         }
 
         base.OnFrameworkInitializationCompleted();

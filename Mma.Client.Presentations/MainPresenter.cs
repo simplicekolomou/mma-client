@@ -1,4 +1,6 @@
-﻿using Mma.Client.Domains;
+﻿using System.Collections.ObjectModel;
+using Mma.Client.Domains;
+using Mma.Client.Domains.Exceptions;
 using Mma.Client.Domains.Services;
 using Mma.Client.Presentations.ViewModels;
 using Serilog;
@@ -24,48 +26,88 @@ public class MainPresenter
         _workingDaySlot = workingDaySlot;
         _idRoom = idRoom;
         _view.TimeSlotViewModels = new List<TimeSlotViewModel>();
-        //_view.SlotViewModels = new List<SlotViewModel>();
+        _view.AddReservation += (sender, eventArgs) => OnAddEvent();
     }
 
     public void Launch()
     {
-        //abonnement aux evenements
-        _view.LoadCalendar += (sender, eventArgs)=>LoadCalendar(_idRoom, _view.Date);
-        _view.LoadActualEvent += (sender, eventArgs)=>LoadActualEvent(_idRoom, _view.Date, ActualSlot());
-        //initialisation des valeurs
-        var room = _allRooms.GetRoomById(_idRoom);
-        var slots = _workingDaySlot.GenerateSlots().ToList();
-        /*foreach (var slot in slots)
-        {
+        InitializeRoomViewModel();
+        InitializeEventViewModel();
+        IntializeTimeSlotViewModels();
+    }
 
-            _view.SlotViewModels.Add(new SlotViewModel(slot.Start.ToString("HH:mm")));
-        }*/
-        var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, _view.Date).ToList();
-        foreach (var slot in slots)
+    private void InitializeRoomViewModel()
+    {
+        var room = _allRooms.GetRoomById(_idRoom);
+        if (room == null)
         {
-            if (slotsAvailabilities.Any(sa => sa.Key == slot))
+            Logger.Error("Room with ID {RoomId} does not exist.", _idRoom);
+            throw new RoomNotFoundException($"Room with ID {_idRoom} does not exist.");
+        }
+        var slots = _workingDaySlot.GenerateSlots().ToList();
+        var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, _view.Date);
+        _view.RoomViewModel = new RoomViewModel(room.IdRoom, room.Name);
+    }
+
+    public void IntializeTimeSlotViewModels()
+    {
+        var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, _view.Date);
+        foreach (var slot in slotsAvailabilities)
+        {
+            if (slot.Value == Availability.Available)
             {
-                _view.TimeSlotViewModels.Add(new TimeSlotViewModel(slot.Start.ToString(), Availability.Occupied));
+                _view.TimeSlotViewModels.Add(new TimeSlotViewModel(slot.Key.Start.ToString(), Availability.Available));
             }
             else
             {
-                _view.TimeSlotViewModels.Add(new TimeSlotViewModel(slot.ToString(), Availability.Available));
+                _view.TimeSlotViewModels.Add(new TimeSlotViewModel(slot.Key.Start.ToString(), Availability.Occupied));
             }
         }
-        /*foreach (var timeSlotViewModel in _view.TimeSlotViewModels)
+    }
+
+    public void OnAddEvent()
+    {
+        Console.WriteLine("Ajout d'une réservation : OnAddEvent");
+        var reservation = new Reservation(_view.IdRoom, _view.Matricule, _view.Date, _view.Slot, _view.Description, _view.NbPerson);
+        ProcessReservation(reservation);
+    }
+
+    public bool IsNotWeekend(DateOnly date)
+    {
+        return date.DayOfWeek != DayOfWeek.Saturday && date.DayOfWeek != DayOfWeek.Sunday;
+    }
+
+    private void ProcessReservation(Reservation reservation)
+    {
+        Console.WriteLine("Validation de la reservagion : ProcessReservation");
+        try
         {
-            // Accédez aux propriétés de timeSlotViewModel ici
-            Console.WriteLine(timeSlotViewModel.Slot);
-            Console.WriteLine(timeSlotViewModel.Availability);
-        }*/
-        _view.RoomViewModel = new RoomViewModel(room.IdRoom, room.Name);
+            Console.WriteLine("Validation de la reservagion : ProcessReservation");
+            if (_reservationRequest.IsValidReservation(reservation))
+            {
+                _reservationRequest.AddReservation(reservation);
+                Console.WriteLine("La reservation est valide!");
+            }
+            else
+            {
+                Console.WriteLine("La reservation est invalide!");
+                Logger.Information("La reservation est invalide!");
+            }
+        }catch (Exception e) when (e is NotFoundUserException or NotFoundRoomException or OutOfCapacityException or OccupiedException)
+        {
+            Logger.Error(e.Message);
+        }
+    }
+
+    private void InitializeEventViewModel()
+    {
         var myEvent = _myCalendar.VerifyAvailability(_idRoom, _view.Date, ActualSlot());
-        var nextEventSlot = _myCalendar.NextOccupationSlot(myEvent?.IdRoom??_idRoom, myEvent?.Date ?? DateOnly.FromDateTime(DateTime.Now), myEvent?.Slot ?? ActualSlot());
+        var nextEventSlot = _myCalendar.NextOccupationSlot(myEvent?.IdRoom ?? _idRoom, myEvent?.Date ?? DateOnly.FromDateTime(DateTime.Now), myEvent?.Slot ?? ActualSlot());
+        var nextEventSlotString = nextEventSlot == null ? "Disponible pour le reste de la journée" : "de " + nextEventSlot?.Start.ToString("HH:mm") + " à " + nextEventSlot?.End.ToString("HH:mm");
         var eventsViewModel = new EventViewModel(
-            myEvent?.Description ?? "Libre",
-            "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"),
-            nextEventSlot != null ? "de " + nextEventSlot.Start.ToString("HH:mm") + " à " + nextEventSlot.End.ToString("HH:mm") : "Libre pour le reste de la journée"
-        );
+            myEvent?.Description ?? "Disponible",
+            "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotString
+            );
         _view.EventViewModel = eventsViewModel;
         _view.Description = eventsViewModel.Description;
         _view.Slot = ActualSlot();
@@ -73,39 +115,21 @@ public class MainPresenter
         _view.Slot = ActualSlot();
     }
 
-    public void LoadCalendar(string idRoom, DateOnly date)
+    public void LoadTimeSlotViewModelsForDate(DateOnly date)
     {
+        Console.WriteLine("Rechargement des créneaux pour la date : " + date);
+        IntializeTimeSlotViewModels();
+        //_view.TimeSlotViewModels = new ObservableCollection<TimeSlotViewModel>(updatedTimeSlotViewModels);
 
     }
 
-    public void LoadActualEvent(string idRoom, DateOnly date, Slot slot)
+    private IEnumerable<TimeSlotViewModel> GetTimeSlotViewModelsForDate(DateTime date)
     {
-        /*Console.WriteLine("LoadActualEvent");
-        var room = _allRooms.GetRoomById(idRoom);
-        var currentEvent = _myCalendar.VerifyAvailability(idRoom, date, slot);
-        if (currentEvent != null)
-        {
-            var nextEventSlot = _myCalendar.NextOccupationSlot(idRoom, date, currentEvent.Slot);
-            if (nextEventSlot != null)
-            {
-                _view.ActualRoomOccupation = new ActualRoomOccupationViewModel(room, currentEvent, nextEventSlot, currentEvent.Date);
-            }else
-            {
-                _view.ActualRoomOccupation = new ActualRoomOccupationViewModel(room, currentEvent, null, currentEvent.Date);
-            }
-        }
-        else
-        {
-            var nextEventSlot = _myCalendar.NextOccupationSlot(idRoom, date, slot);
-            if (nextEventSlot != null)
-            {
-                _view.ActualRoomOccupation = new ActualRoomOccupationViewModel(room, null, nextEventSlot, date);
-            }else
-            {
-                Console.WriteLine(_view);
-                _view.ActualRoomOccupation = new ActualRoomOccupationViewModel(room, null, null, date);
-            }
-        }*/
+        Console.WriteLine("Rechargement des créneaux pour la date : " + date);
+        var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, DateOnly.FromDateTime(date));
+        return slotsAvailabilities.Select(slot => new TimeSlotViewModel(
+            slot.Key.Start.ToString("HH:mm") + " - " + slot.Key.End.ToString("HH:mm"),
+            slot.Value)).ToList();
     }
 
     private Slot ActualSlot()

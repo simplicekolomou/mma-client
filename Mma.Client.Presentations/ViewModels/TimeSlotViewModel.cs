@@ -15,7 +15,7 @@ public class TimeSlotViewModel : INotifyPropertyChanged
         {
             if (_slotStart != value)
             {
-                Slot = value;
+                _slotStart = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Slot)));
             }
         }
@@ -43,7 +43,7 @@ public class TimeSlotViewModel : INotifyPropertyChanged
     public string Color => Availability switch
     {
         Availability.Available => "#08fca4",
-        Availability.Occupied => "#08fca4",
+        Availability.Occupied => "#f905a3",
         _ => "#000000"
     };
 
