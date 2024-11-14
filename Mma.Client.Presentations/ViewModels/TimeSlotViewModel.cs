@@ -7,6 +7,7 @@ public class TimeSlotViewModel : INotifyPropertyChanged
 {
     private string _slotStart;
     private Availability _availability;
+    private DateOnly _date;
 
     public string Slot
     {
@@ -30,6 +31,19 @@ public class TimeSlotViewModel : INotifyPropertyChanged
             {
                 _availability = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Availability)));
+            }
+        }
+    }
+
+    public DateOnly Date
+    {
+        get => _date;
+        set
+        {
+            if (_date != value)
+            {
+                _date = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Date)));
             }
         }
     }

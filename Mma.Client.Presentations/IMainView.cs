@@ -20,15 +20,12 @@ public interface IMainView
     Slot ActualSlot { get; set; }
 
     DateOnly Today { get; set; }
-
-    string? NextEventSlot { get; set; }
-
+    string MyError { get; set; }
     RoomViewModel RoomViewModel { get; set; }
 
     EventViewModel EventViewModel { get; set; }
 
     IList<TimeSlotViewModel> TimeSlotViewModels { get; set; }
-    //IList<SlotViewModel> SlotViewModels { get; set; }
 
     //les evenements
     event EventHandler<EventArgs> LoadCalendar;
@@ -36,4 +33,5 @@ public interface IMainView
     event EventHandler<EventArgs> LoadActualEvent;
 
     event EventHandler<EventArgs> AddReservation;
+    event EventHandler<EventArgs> DateForTimeSlotViewModelsChanged;
 }

@@ -25,6 +25,8 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
+    public string MyError { get; set; }
+
     public RoomViewModel RoomViewModel
     {
         get => _roomViewModel;
@@ -59,7 +61,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         StartTimePicker.SelectedTime = DateTime.Now.TimeOfDay;
         EndTimePicker.SelectedTime = DateTime.Now.TimeOfDay.Add(TimeSpan.FromMinutes(30));
         ReservationDatePicker.SelectedDate = DateTime.Now;
-
+        MyError = "";
         TodayTextBlock.Text = DateTime.Now.ToString("dddd dd MMMM", new System.Globalization.CultureInfo("fr-FR"))+", ";
         ActualSlotTextBlock.Text = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now)).ToString("HH:mm");
         //ReLoadTimeSlots += (sender, e) => MainPresenter?.LoadTimeSlotViewModelsForDate(DateOnly.FromDateTime(e.NewDate.Value.Date));
@@ -92,8 +94,8 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 
     public DateOnly Date
     {
-        get;// => DateOnly.FromDateTime(TimeSlotForTodayDatePicker.SelectedDate?.DateTime ?? DateTime.Now);
-        set ;//=> TimeSlotForTodayDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue).Date;
+        get => DateOnly.FromDateTime(TimeSlotForTodayDatePicker.SelectedDate?.DateTime ?? DateTime.Now);
+        set => TimeSlotForTodayDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue).Date;
     }
 
     public Slot ActualSlot
@@ -148,18 +150,16 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     //Les actions
     private void OnReservationButton_Clicked(object? sender, RoutedEventArgs e)
     {
-        Console.WriteLine("Event Add button clicked");
         AddReservation?.Invoke(this, EventArgs.Empty);
     }
-    //public event EventHandler<DatePickerSelectedValueChangedEventArgs>? ReLoadTimeSlots;
+    public event EventHandler<EventArgs>? DateForTimeSlotViewModelsChanged;
     private void OnTimeSlotForTodayDatePicker_Changed(object? sender, DatePickerSelectedValueChangedEventArgs e)
     {
-        //ReLoadTimeSlots?.Invoke(this, e);
-        Console.WriteLine("Time slot Date changed");
+        DateForTimeSlotViewModelsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnReservationDatePicker(object? sender, DatePickerSelectedValueChangedEventArgs e)
     {
-        Console.WriteLine("Event Date changed");
+
     }
 }

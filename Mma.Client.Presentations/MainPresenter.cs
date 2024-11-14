@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using Mma.Client.Domains;
+using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Exceptions;
 using Mma.Client.Domains.Services;
 using Mma.Client.Presentations.ViewModels;
@@ -27,6 +28,7 @@ public class MainPresenter
         _idRoom = idRoom;
         _view.TimeSlotViewModels = new List<TimeSlotViewModel>();
         _view.AddReservation += (sender, eventArgs) => OnAddEvent();
+        _view.DateForTimeSlotViewModelsChanged += OnDateForTimeSlotViewModelsChanged;
     }
 
     public void Launch()
@@ -34,11 +36,12 @@ public class MainPresenter
         InitializeRoomViewModel();
         InitializeEventViewModel();
         IntializeTimeSlotViewModels();
+        LoadTimeSlotViewModelsForDate(_view.Date);
     }
 
     private void InitializeRoomViewModel()
     {
-        var room = _allRooms.GetRoomById(_idRoom);
+        Room room = _allRooms.GetRoomById(_idRoom);
         if (room == null)
         {
             Logger.Error("Room with ID {RoomId} does not exist.", _idRoom);
@@ -51,6 +54,11 @@ public class MainPresenter
 
     public void IntializeTimeSlotViewModels()
     {
+        if(IsWeekend(_view.Date))
+        {
+            _view.MyError = "Impossible de réserver un week-end";
+        }
+
         var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, _view.Date);
         foreach (var slot in slotsAvailabilities)
         {
@@ -65,16 +73,15 @@ public class MainPresenter
         }
     }
 
-    public void OnAddEvent()
+    public void OnDateForTimeSlotViewModelsChanged(object sender, EventArgs e)
     {
-        Console.WriteLine("Ajout d'une réservation : OnAddEvent");
-        var reservation = new Reservation(_view.IdRoom, _view.Matricule, _view.Date, _view.Slot, _view.Description, _view.NbPerson);
-        ProcessReservation(reservation);
+        LoadTimeSlotViewModelsForDate(_view.Date);
     }
 
-    public bool IsNotWeekend(DateOnly date)
+    public void OnAddEvent()
     {
-        return date.DayOfWeek != DayOfWeek.Saturday && date.DayOfWeek != DayOfWeek.Sunday;
+        Reservation reservation = new Reservation(_view.IdRoom, _view.Matricule, _view.Date, _view.Slot, _view.Description, _view.NbPerson);
+        ProcessReservation(reservation);
     }
 
     private void ProcessReservation(Reservation reservation)
@@ -82,19 +89,17 @@ public class MainPresenter
         Console.WriteLine("Validation de la reservagion : ProcessReservation");
         try
         {
-            Console.WriteLine("Validation de la reservagion : ProcessReservation");
             if (_reservationRequest.IsValidReservation(reservation))
             {
                 _reservationRequest.AddReservation(reservation);
-                Console.WriteLine("La reservation est valide!");
             }
             else
             {
-                Console.WriteLine("La reservation est invalide!");
                 Logger.Information("La reservation est invalide!");
             }
         }catch (Exception e) when (e is NotFoundUserException or NotFoundRoomException or OutOfCapacityException or OccupiedException)
         {
+            _view.MyError = e.Message;
             Logger.Error(e.Message);
         }
     }
@@ -115,12 +120,24 @@ public class MainPresenter
         _view.Slot = ActualSlot();
     }
 
+    public bool IsWeekend(DateOnly date)
+    {
+        return date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday;
+    }
+
     public void LoadTimeSlotViewModelsForDate(DateOnly date)
     {
-        Console.WriteLine("Rechargement des créneaux pour la date : " + date);
-        IntializeTimeSlotViewModels();
-        //_view.TimeSlotViewModels = new ObservableCollection<TimeSlotViewModel>(updatedTimeSlotViewModels);
-
+        if (IsWeekend(date))
+        {
+            _view.MyError = "Impossible de réserver un week-end";
+            return;
+        }
+        var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, date);
+        _view.TimeSlotViewModels.Clear();
+        foreach (var slot in slotsAvailabilities)
+        {
+            _view.TimeSlotViewModels.Add(new TimeSlotViewModel(slot.Key.Start.ToString(), slot.Value));
+        }
     }
 
     private IEnumerable<TimeSlotViewModel> GetTimeSlotViewModelsForDate(DateTime date)

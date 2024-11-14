@@ -69,5 +69,8 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </StackPanel>
+        <StackPanel>
+            <TextBlock Name="Error" Text="{Binding MyError}" FontSize="15" Foreground="Red"></TextBlock>
+        </StackPanel>
     </Grid>
 </Window>
