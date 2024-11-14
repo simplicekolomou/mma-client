@@ -23,7 +23,6 @@ public class ReservationRequest : IReservationRequest
 
     public bool IsValidReservation(Reservation reservation)
     {
-
         if (!IsExistingUser(reservation))
         {
             throw new NotFoundUserException("Matricule inconnu");
@@ -43,6 +42,7 @@ public class ReservationRequest : IReservationRequest
         {
             throw new OccupiedException("Salle occupée");
         }
+
         return true;
     }
 
@@ -79,15 +79,15 @@ public class ReservationRequest : IReservationRequest
         return true;
     }*/
 
-    private bool IsSlotOverlapping(Slot slot, TimeOnly start, TimeOnly end)
+    /*private bool IsSlotOverlapping(Slot slot, TimeOnly start, TimeOnly end)
     {
         return !(slot.End < start || slot.Start > end);
-    }
+    }*/
 
-    private bool IsConsecutiveSlot(Slot slot, TimeOnly reservationStartTime)
+    /*private bool IsConsecutiveSlot(Slot slot, TimeOnly reservationStartTime)
     {
         return slot.End.Equals(reservationStartTime);
-    }
+    }*/
 
     private bool IsExistingUser(Reservation reservation)
     {

@@ -13,21 +13,19 @@ public class MainPresenter
     private readonly string _idRoom;
     private readonly IMyCalendar _myCalendar;
     private readonly IAllRooms _allRooms;
-    private readonly IWorkingDaySlot _workingDaySlot;
     private IReservationRequest _reservationRequest;
     private static readonly ILogger Logger = Log.ForContext<MainPresenter>();
 
-    public MainPresenter(IMainView view, IMyCalendar myCalendar, IAllRooms allRooms, IReservationRequest request, IWorkingDaySlot workingDaySlot, string idRoom)
+    public MainPresenter(IMainView view, IMyCalendar myCalendar, IAllRooms allRooms, IReservationRequest request, string idRoom)
     {
         _view = view;
         _myCalendar = myCalendar;
         _allRooms = allRooms;
         _reservationRequest = request;
-        _workingDaySlot = workingDaySlot;
         _idRoom = idRoom;
         _view.TimeSlotViewModels = new List<TimeSlotViewModel>();
-        _view.AddReservation += OnAddEvent;
-        _view.DateForTimeSlotViewModelsChanged += OnDateForTimeSlotViewModelsChanged;
+        _view.AddReservation += (sender, args) => OnAddEvent();
+        _view.DateForTimeSlotViewModelsChanged += (sender, args) => OnDateForTimeSlotViewModelsChanged();
     }
 
     public void Launch()
@@ -38,7 +36,7 @@ public class MainPresenter
         LoadTimeSlotViewModelsForDate(_view.Date);
     }
 
-    private void InitializeRoomViewModel()
+    public void InitializeRoomViewModel()
     {
         Room room = _allRooms.GetRoomById(_idRoom);
         if (room == null)
@@ -46,8 +44,7 @@ public class MainPresenter
             Logger.Error("Room with ID {RoomId} does not exist.", _idRoom);
             throw new RoomNotFoundException($"Room with ID {_idRoom} does not exist.");
         }
-        var slots = _workingDaySlot.GenerateSlots().ToList();
-        var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, _view.Date);
+
         _view.RoomViewModel = new RoomViewModel(room.IdRoom, room.Name);
     }
 
@@ -72,12 +69,12 @@ public class MainPresenter
         }
     }
 
-    public void OnDateForTimeSlotViewModelsChanged(object sender, EventArgs e)
+    public void OnDateForTimeSlotViewModelsChanged()
     {
         LoadTimeSlotViewModelsForDate(_view.Date);
     }
 
-    public void OnAddEvent(object sender, EventArgs e)
+    public void OnAddEvent()
     {
         if(IsWeekend(_view.ReservationDate))
         {
@@ -86,8 +83,12 @@ public class MainPresenter
         }
 
         _view.MyError = string.Empty;
-        Reservation reservation = new Reservation(_view.IdRoom, _view.Matricule, _view.Date, _view.Slot, _view.Description, _view.NbPerson);
-        ProcessReservation(reservation);
+        if (_view.IdRoom != null)
+        {
+            Reservation reservation = new Reservation(_view.IdRoom, _view.Matricule, _view.Date, _view.Slot, _view.Description, _view.NbPerson);
+            ProcessReservation(reservation);
+        }
+
         ClearView();
     }
 
@@ -110,22 +111,22 @@ public class MainPresenter
             {
                 Logger.Information("La reservation est invalide!");
             }
-        }catch (Exception e) when (e is NotFoundUserException or NotFoundRoomException or OutOfCapacityException or OccupiedException)
+        }
+        catch (Exception e) when (e is NotFoundUserException or NotFoundRoomException or OutOfCapacityException or OccupiedException)
         {
             _view.MyError = e.Message;
             Logger.Error(e.Message);
         }
     }
 
-    private void InitializeEventViewModel()
+    public void InitializeEventViewModel()
     {
         Event? myEvent = _myCalendar.VerifyAvailability(_idRoom, _view.Date, ActualSlot());
         Slot nextEventSlot = _myCalendar.NextOccupationSlot(myEvent?.IdRoom ?? _idRoom, myEvent?.Date ?? DateOnly.FromDateTime(DateTime.Now), myEvent?.Slot ?? ActualSlot());
-        var nextEventSlotString = nextEventSlot == null ? "Disponible pour le reste de la journée" : "de " + nextEventSlot?.Start.ToString("HH:mm") + " à " + nextEventSlot?.End.ToString("HH:mm");
+        var nextEventSlotString = nextEventSlot == null ? "Disponible pour le reste de la journée" : "de " + nextEventSlot.Start.ToString("HH:mm") + " à " + nextEventSlot.End.ToString("HH:mm");
         var eventsViewModel = new EventViewModel(
             myEvent?.Description ?? "Disponible",
-            "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotString
-            );
+            "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotString);
         _view.EventViewModel = eventsViewModel;
         _view.Description = eventsViewModel.Description;
         _view.Slot = ActualSlot();
@@ -135,7 +136,6 @@ public class MainPresenter
 
     public bool IsWeekend(DateOnly date)
     {
-        Console.WriteLine("La date selectionnée est : " + date);
         return date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday;
     }
 
@@ -146,7 +146,8 @@ public class MainPresenter
             _view.MyError = "Impossible de réserver un week-end";
             return;
         }
-        _view.MyError = "";
+
+        _view.MyError = string.Empty;
         var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, date);
         _view.TimeSlotViewModels.Clear();
         foreach (var slot in slotsAvailabilities)

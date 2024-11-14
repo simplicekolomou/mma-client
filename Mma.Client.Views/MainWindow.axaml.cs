@@ -157,8 +157,8 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     }
 
     //Les événements
-    public event EventHandler<EventArgs>? LoadCalendar;
-    public event EventHandler<EventArgs>? LoadActualEvent;
+    //public event EventHandler<EventArgs>? LoadCalendar;
+    //public event EventHandler<EventArgs>? LoadActualEvent;
     public event EventHandler<EventArgs>? AddReservation;
     public new event PropertyChangedEventHandler? PropertyChanged;
 
