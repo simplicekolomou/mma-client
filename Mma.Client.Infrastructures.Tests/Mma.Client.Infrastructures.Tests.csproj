@@ -47,6 +47,7 @@
     <Content Include="Resources\rooms.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <None Remove="Resources\test.ics" />
   </ItemGroup>
 
 </Project>

@@ -10,7 +10,7 @@ public class RoomRepositoryTest
 {
     private readonly string _path = Path.Combine("Resources", "rooms.csv");
     private readonly string _temporalPath = Path.Combine("Resources", "temporalRooms.csv");
-    private ICsvRepository<Room> _roomRepository;
+    private CsvRepository<Room> _roomRepository;
 
     [SetUp]
     public void Setup()
@@ -48,5 +48,39 @@ public class RoomRepositoryTest
         Assert.Throws<InvalidFilePathException>(() => {
             new RoomRepository(null);
         }, "chemin inexistant");
+    }
+
+    [Test]
+    public void should_throw_InvalidFileException_when_file_path_is_empty(){
+        Assert.Throws<InvalidFilePathException>(() =>
+        {
+            new RoomRepository("");
+        }, "chemin inexistant");
+    }
+
+    [Test]
+    public void should_throw_InvalidFileException_when_file_path_is_whitespace(){
+        Assert.Throws<InvalidFilePathException>(() => {
+            new RoomRepository(" ");
+        }, "chemin inexistant");
+    }
+
+    [Test]
+    public void should_create_instance_of_RoomRepository_when_path_is_correct(){
+        Assert.That(!_roomRepository.Equals(null));
+    }
+
+    [Test]
+    public void should_parse_line_to_user()
+    {
+        // Arrange
+        string line = "LC1,Learning center 1,20";
+        Room expectedRoom = new Room("LC1", "Learning center 1", 20);
+
+        //Act
+        Room room = _roomRepository.ParseLine(line);
+
+        //Assert
+        Assert.That(room, Is.EqualTo(expectedRoom));
     }
 }

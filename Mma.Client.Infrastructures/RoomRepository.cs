@@ -11,7 +11,7 @@ public class RoomRepository : CsvRepository<Room>
     {
     }
 
-    protected override Room ParseLine(string line)
+    public override Room ParseLine(string line)
     {
         string[] values = line.Split(',');
         if (values.Length != 3)

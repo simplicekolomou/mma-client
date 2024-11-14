@@ -31,7 +31,7 @@ public class CalendarLoader : ICalendarLoader
         catch (Exception ex)
         {
             _logger.Error($"Erreur lors du chargement du fichier calendrier : {ex.Message}");
-            throw new InvalidFilePathException("Erreur de chargement du calendrier" + ex);
+            throw new InvalidFilePathException("Erreur de chargement du calendrier"+ex);
         }
     }
 

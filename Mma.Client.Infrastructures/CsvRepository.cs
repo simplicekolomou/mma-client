@@ -37,5 +37,5 @@ public abstract class CsvRepository<T> : ICsvRepository<T>
         return elements;
     }
 
-    protected abstract T ParseLine(string line);
+    public abstract T ParseLine(string line);
 }

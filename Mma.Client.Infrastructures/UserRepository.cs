@@ -11,7 +11,7 @@ public class UserRepository : CsvRepository<User>
     {
     }
 
-    protected override User ParseLine(string line)
+    public override User ParseLine(string line)
     {
         string[] values = line.Split(',');
         if (values.Length != 3)

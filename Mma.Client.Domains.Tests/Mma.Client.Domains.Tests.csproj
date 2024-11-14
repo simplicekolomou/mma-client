@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Mma.Client.Domains\Mma.Client.Domains.csproj" />
+    <ProjectReference Include="..\Mma.Client.Infrastructures\Mma.Client.Infrastructures.csproj" />
   </ItemGroup>
 
 </Project>

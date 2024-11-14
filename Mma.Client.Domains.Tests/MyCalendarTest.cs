@@ -72,4 +72,18 @@ public class MyCalendarTest
         Assert.That(reservationInfos?.User.Name == "John Doe");
         Assert.That(reservationInfos?.Slot.Start == new TimeOnly(8, 0));
     }
+
+    [Test]
+    public void should_return_reservationInfos_and_nextOccupation_when_no_nextOccupation()
+    {
+        var date = DateOnly.FromDateTime(DateTime.Now);
+        var newEvent1 = new Event("R002", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(8, 0), new TimeOnly(10, 30)), "description", new User("A00001", "John Doe", ""));
+        var expectedEvent = new Event("R002", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(12, 0), new TimeOnly(14, 30)), "description", new User("A00001", "John Doe", ""));
+
+        _calendarRepository.LoadEventsForRoom("R002", date).Returns(new List<Event> { newEvent1, expectedEvent });
+        var nextEvent = _myCalendar.NextOccupationSlot("R002", date, newEvent1.Slot);
+
+        Assert.That(nextEvent, Is.Not.Null);
+        Assert.That(nextEvent == new Slot(new TimeOnly(12, 0), new TimeOnly(14, 30)).ToString());
+    }
 }
