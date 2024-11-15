@@ -5,10 +5,11 @@ public class EventViewModel
     private readonly string _description;
     private readonly string _slot;
     private readonly string _nextEventSlot;
-    private DateOnly _date;
 
     public string Description => _description;
+
     public string Slot => _slot;
+
     public string NextEventSlot => _nextEventSlot;
 
     public EventViewModel(string description, string slot, string nextEventSlot)

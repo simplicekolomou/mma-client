@@ -32,6 +32,7 @@
     <ItemGroup>
       <ProjectReference Include="..\Mma.Client.App\Mma.Client.App.csproj" />
       <ProjectReference Include="..\Mma.Client.Infrastructures\Mma.Client.Infrastructures.csproj" />
+      <ProjectReference Include="..\Mma.Client.Presentations\Mma.Client.Presentations.csproj" />
       <ProjectReference Include="..\Mma.Client.Views\Mma.Client.Views.csproj" />
     </ItemGroup>
 </Project>

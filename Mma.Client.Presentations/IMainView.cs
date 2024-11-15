@@ -29,11 +29,7 @@ public interface IMainView
 
     IList<TimeSlotViewModel> TimeSlotViewModels { get; set; }
 
-    //les evenements
-    //event EventHandler<EventArgs> LoadCalendar;
-
-    //event EventHandler<EventArgs> LoadActualEvent;
-
+    //Les événements
     event EventHandler<EventArgs> AddReservation;
 
     event EventHandler<EventArgs> DateForTimeSlotViewModelsChanged;
