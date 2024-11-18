@@ -20,7 +20,6 @@ public class AllUsersTest
 
         IAllUsers allUsers = new AllUsers(repository);
 
-        /// Vérifier que les salles ont été chargées correctement
         Assert.That(allUsers.GetUsers().Count, Is.EqualTo(2));
         Assert.That(allUsers.GetUsers(), Is.EqualTo(new List<User> { user1, user2 }).AsCollection);
     }

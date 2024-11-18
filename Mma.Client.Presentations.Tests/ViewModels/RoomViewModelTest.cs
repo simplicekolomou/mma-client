@@ -8,7 +8,7 @@ public class RoomViewModelTest
 {
 
     [Test]
-    public void Constructor_ShouldInitializeProperties()
+    public void Should_initialize_properties()
     {
         // Arrange
         var roomId = "R001";
@@ -20,5 +20,47 @@ public class RoomViewModelTest
         // Assert
         Assert.That(viewModel.IdRoom, Is.EqualTo(roomId));
         Assert.That(viewModel.NameRoom, Is.EqualTo(roomName));
+    }
+
+    [Test]
+    public void should_setProperty_raisesPropertyChangedEvent()
+    {
+        // Arrange
+        var viewModel = new RoomViewModel("1", "Room A");
+        bool eventRaised = false;
+        viewModel.PropertyChanged += (sender, args) =>
+        {
+            if (args.PropertyName == nameof(RoomViewModel.IdRoom))
+            {
+                eventRaised = true;
+            }
+        };
+
+        // Act
+        viewModel.IdRoom = "2";
+
+        // Assert
+        Assert.That(eventRaised);
+    }
+
+    [Test]
+    public void Should_setProperty_raisesPropertyChangedEvent()
+    {
+        // Arrange
+        var viewModel = new RoomViewModel("1", "Room A");
+        bool eventRaised = false;
+        viewModel.PropertyChanged += (sender, args) =>
+        {
+            if (args.PropertyName == nameof(RoomViewModel.NameRoom))
+            {
+                eventRaised = true;
+            }
+        };
+
+        // Act
+        viewModel.GetType().GetProperty(nameof(RoomViewModel.NameRoom))?.SetValue(viewModel, "Room B");
+
+        // Assert
+        Assert.That(eventRaised);
     }
 }

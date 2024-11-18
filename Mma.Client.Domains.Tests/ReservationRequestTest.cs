@@ -90,7 +90,7 @@ public class ReservationRequestTest
     }
 
     [Test]
-    public void AddReservation_ValidReservation_AddsEvent()
+    public void Should_call_addEvent_when_reservation_is_valid()
     {
         Reservation reservation = new Reservation("LC1", "A123456", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(9, 0), new TimeOnly(10, 0)), "Description", 3);
 
@@ -103,5 +103,4 @@ public class ReservationRequestTest
 
         _calendarRepository.Received(1).AddEvent(Arg.Any<Event>());
     }
-
 }

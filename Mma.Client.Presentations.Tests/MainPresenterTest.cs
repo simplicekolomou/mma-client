@@ -29,24 +29,15 @@ public class MainPresenterTest
         _presenter = new MainPresenter(_view, _myCalendar, _allRooms, _reservationRequest, "R001");
     }
 
-    /*[Test]
-    public void Launch_ShouldInitializeViewModels()
-    {
-        _presenter.Launch();
-        _view.Received().RoomViewModel = Arg.Any<RoomViewModel>();
-        _view.Received().EventViewModel = Arg.Any<EventViewModel>();
-        _view.Received().TimeSlotViewModels = Arg.Any<List<TimeSlotViewModel>>();
-    }*/
-
     [Test]
-    public void InitializeRoomViewModel_ShouldThrowException_WhenRoomNotFound()
+    public void Should_throw_exception_when_room_not_found()
     {
         _allRooms.GetRoomById("R001").Returns((Room)null);
         Assert.Throws<RoomNotFoundException>(() => _presenter.InitializeRoomViewModel());
     }
 
     [Test]
-    public void InitializeRoomViewModel_ShouldSetRoomViewModel_WhenRoomFound()
+    public void Should_setRoomViewModel_when_room_found()
     {
         var room = new Room("R001", "Room 1", 10);
         _allRooms.GetRoomById("R001").Returns(room);
@@ -55,7 +46,7 @@ public class MainPresenterTest
     }
 
     [Test]
-    public void IntializeTimeSlotViewModels_ShouldSetError_WhenWeekend()
+    public void Should_setError_when_weekend()
     {
         _view.Date.Returns(new DateOnly(2023, 10, 7)); // Saturday
         _presenter.IntializeTimeSlotViewModels();
@@ -63,7 +54,7 @@ public class MainPresenterTest
     }
 
     [Test]
-    public void IntializeTimeSlotViewModels_ShouldAddTimeSlotViewModels_WhenNotWeekend()
+    public void Should_add_timeSlotViewModels_when_not_weekend()
     {
         _view.Date.Returns(new DateOnly(2023, 10, 6)); // Friday
         var slots = new Dictionary<Slot, Availability>
@@ -79,7 +70,7 @@ public class MainPresenterTest
     }
 
     [Test]
-    public void OnAddEvent_ShouldSetError_WhenWeekend()
+    public void Should_setError_when_the_day_is_weekend()
     {
         _view.ReservationDate.Returns(new DateOnly(2023, 10, 7)); // Saturday
         _presenter.OnAddEvent();
@@ -87,7 +78,7 @@ public class MainPresenterTest
     }
 
     [Test]
-    public void OnAddEvent_ShouldProcessReservation_WhenNotWeekend()
+    public void Should_processReservation_when_not_weekend()
     {
         _view.ReservationDate.Returns(new DateOnly(2023, 10, 6)); // Friday
         _view.Matricule.Returns("12345");
@@ -100,14 +91,14 @@ public class MainPresenterTest
     }
 
     [Test]
-    public void LoadTimeSlotViewModelsForDate_ShouldSetError_WhenWeekend()
+    public void Should_setErrorMessage_when_weekend()
     {
         _presenter.LoadTimeSlotViewModelsForDate(new DateOnly(2023, 10, 7)); // Saturday
         Assert.That("Impossible de réserver un week-end" == _view.MyError);
     }
 
     [Test]
-    public void LoadTimeSlotViewModelsForDate_ShouldAddTimeSlotViewModels_WhenNotWeekend()
+    public void Should_add_timeSlotViewModels_when_the_day_is_not_weekend()
     {
         var date = new DateOnly(2023, 10, 6); // Friday
         var slots = new Dictionary<Slot, Availability>
@@ -123,7 +114,7 @@ public class MainPresenterTest
     }
 
     [Test]
-    public void OnAddEvent_IsWeekend_SetsErrorMessageAndReturns()
+    public void Should_set_errorMessage_when_isWeekend()
     {
         // Arrange
         _view.ReservationDate = new DateOnly(2024, 11, 10); // Assuming this is a weekend date
@@ -137,7 +128,7 @@ public class MainPresenterTest
     }
 
     [Test]
-    public void OnAddEvent_ValidReservation_CallsAddReservation()
+    public void Should_calls_AddReservation_when_validReservation()
     {
         // Arrange
         _view.ReservationDate = DateOnly.FromDateTime(DateTime.Now);
@@ -160,7 +151,7 @@ public class MainPresenterTest
     }
 
     [Test]
-    public void Launch_InitializesViewModels_CallsExpectedMethods()
+    public void Should_launch_initializesViewModels()
     {
         // Act
         _view.ReservationDate = DateOnly.FromDateTime(DateTime.Now);
@@ -181,7 +172,7 @@ public class MainPresenterTest
     }
 
     [Test]
-    public void OnAddEvent_InvalidReservation_ShowsErrorMessage()
+    public void Should_show_errorMessage_when_invalid_reservation()
     {
         // Arrange
         var reservation = new Reservation("R001", "12345", DateOnly.FromDateTime(DateTime.Now), new Slot(TimeOnly.FromDateTime(DateTime.Now), TimeOnly.FromDateTime(DateTime.Now).AddMinutes(30)), "Meeting", 5);
