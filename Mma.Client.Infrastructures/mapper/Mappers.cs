@@ -4,20 +4,30 @@ using Mma.Client.Domains.Services;
 
 namespace Mma.Client.Infrastructures.mapper;
 
+/// <summary>
+/// Classe Mappers pour convertir les objets Reservation en Event et vice versa.
+/// </summary>
 public class Mappers : IEventDto
 {
     private readonly IAllUsers _allUsers;
-    private readonly IAllRooms _allRooms;
 
-    public Mappers(IAllUsers allUsers, IAllRooms allRooms)
+    /// <summary>
+    /// Initialise une nouvelle instance de la classe <see cref="Mappers"/>.
+    /// </summary>
+    /// <param name="allUsers">La liste des utilisateurs du système.</param>
+    public Mappers(IAllUsers allUsers)
     {
         _allUsers = allUsers;
-        _allRooms = allRooms;
     }
 
+    /// <summary>
+    /// Convertit un objet Reservation en un objet Event.
+    /// </summary>
+    /// <param name="reservation">L'objet Reservation à convertir.</param>
+    /// <returns>L'objet Event converti.</returns>
     public Event ReservationToEvent(Reservation reservation)
     {
-        User user = _allUsers.GetUserByMatricule(reservation.Matricule);
+        User? user = _allUsers.GetUserByMatricule(reservation.Matricule);
         return new Event(
             reservation.IdRoom,
             reservation.Date,
@@ -26,9 +36,13 @@ public class Mappers : IEventDto
             user);
     }
 
+    /// <summary>
+    /// Convertit un objet Event en un objet ReservationInfos.
+    /// </summary>
+    /// <param name="eventToConvert">L'objet Event à convertir.</param>
+    /// <returns>L'objet ReservationInfos converti.</returns>
     public ReservationInfos EventToReservation(Event eventToConvert)
     {
-        var room = _allRooms.GetRoomById(eventToConvert.IdRoom);
         return new ReservationInfos(
             eventToConvert.IdRoom,
             new User(eventToConvert.User.Matricule, eventToConvert.User.Name, eventToConvert.User.Email),

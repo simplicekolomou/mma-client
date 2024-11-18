@@ -4,11 +4,19 @@ using Serilog;
 
 namespace Mma.Client.Infrastructures;
 
+/// <summary>
+/// Classe abstraite représentant un dépôt CSV générique.
+/// </summary>
 public abstract class CsvRepository<T> : ICsvRepository<T>
 {
     private static readonly ILogger Logger = Log.ForContext<CsvRepository<T>>();
     private readonly string _filePath;
 
+    /// <summary>
+    /// Initialise une nouvelle instance de la classe <see cref="CsvRepository{T}"/>.
+    /// </summary>
+    /// <param name="filePath">Le chemin du fichier CSV.</param>
+    /// <exception cref="InvalidFilePathException">Lancé si le chemin du fichier est invalide.</exception>
     public CsvRepository(string? filePath)
     {
         if(string.IsNullOrWhiteSpace(filePath))
@@ -20,13 +28,17 @@ public abstract class CsvRepository<T> : ICsvRepository<T>
         _filePath = filePath;
     }
 
+    /// <summary>
+    /// Charge les éléments à partir du fichier CSV.
+    /// </summary>
+    /// <returns>Une collection d'éléments de type <typeparamref name="T"/>.</returns>
     public IEnumerable<T> Load()
     {
         IList<T> elements = new List<T>();
         using (var reader = new StreamReader(_filePath))
         {
             reader.ReadLine();
-            string line = reader.ReadLine();
+            string? line = reader.ReadLine();
             while(line != null)
             {
                 elements.Add(ParseLine(line));
@@ -37,5 +49,10 @@ public abstract class CsvRepository<T> : ICsvRepository<T>
         return elements;
     }
 
+    /// <summary>
+    /// Analyse une ligne du fichier CSV.
+    /// </summary>
+    /// <param name="line">La ligne à analyser.</param>
+    /// <returns>L'élément de type <typeparamref name="T"/> correspondant à la ligne.</returns>
     public abstract T ParseLine(string line);
 }

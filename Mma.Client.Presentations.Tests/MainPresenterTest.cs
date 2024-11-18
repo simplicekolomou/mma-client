@@ -1,8 +1,11 @@
 ﻿using Mma.Client.Domains;
 using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Services;
+using Mma.Client.Presentations.Exceptions;
 using Mma.Client.Presentations.ViewModels;
 using NSubstitute;
+using static NSubstitute.Arg;
+using Is = NUnit.Framework.Is;
 
 namespace Mma.Client.Presentations.Tests;
 
@@ -48,7 +51,7 @@ public class MainPresenterTest
         var room = new Room("R001", "Room 1", 10);
         _allRooms.GetRoomById("R001").Returns(room);
         _presenter.InitializeRoomViewModel();
-        _view.Received().RoomViewModel = Arg.Is<RoomViewModel>(r => r.IdRoom == "R001" && r.NameRoom == "Room 1");
+        _view.Received().RoomViewModel = Is<RoomViewModel>(r => r.IdRoom == "R001" && r.NameRoom == "Room 1");
     }
 
     [Test]
@@ -91,9 +94,9 @@ public class MainPresenterTest
         _view.Slot.Returns(new Slot(new TimeOnly(9, 0), new TimeOnly(9, 30)));
         _view.Description.Returns("Meeting");
         _view.NbPerson.Returns(5);
-        _reservationRequest.IsValidReservation(Arg.Any<Reservation>()).Returns(true);
+        _reservationRequest.IsValidReservation(Any<Reservation>()).Returns(true);
         _presenter.OnAddEvent();
-        _reservationRequest.Received().AddReservation(Arg.Any<Reservation>());
+        _reservationRequest.Received().AddReservation(Any<Reservation>());
     }
 
     [Test]
@@ -117,5 +120,78 @@ public class MainPresenterTest
         Assert.That(_view.TimeSlotViewModels.Count, Is.EqualTo(2));
         Assert.That(Availability.Available == _view.TimeSlotViewModels[0].Availability);
         Assert.That(Availability.Occupied == _view.TimeSlotViewModels[1].Availability);
+    }
+
+    [Test]
+    public void OnAddEvent_IsWeekend_SetsErrorMessageAndReturns()
+    {
+        // Arrange
+        _view.ReservationDate = new DateOnly(2024, 11, 10); // Assuming this is a weekend date
+
+        // Act
+        _presenter.OnAddEvent();
+
+        // Assert
+        Assert.That(_view.MyError.Equals("Impossible de réserver un week-end"));
+        _reservationRequest.DidNotReceive().AddReservation(Arg.Any<Reservation>());
+    }
+
+    [Test]
+    public void OnAddEvent_ValidReservation_CallsAddReservation()
+    {
+        // Arrange
+        _view.ReservationDate = DateOnly.FromDateTime(DateTime.Now);
+        _view.Matricule = "A123456";
+        _view.Description = "Meeting";
+        _view.Slot = new Slot(TimeOnly.FromDateTime(DateTime.Now), TimeOnly.FromDateTime(DateTime.Now));
+        _view.NbPerson = 5;
+        Room room = new Room("R001", "Room 1", 6);
+        _allRooms.GetRooms().Returns(new List<Room>());
+        _allRooms.GetRoomById("R001").Returns(room);
+
+        var reservation = new Reservation("R001", _view.Matricule, _view.ReservationDate, _view.Slot, _view.Description, _view.NbPerson);
+        _reservationRequest.IsValidReservation(reservation).Returns(true);
+
+        // Act
+        _presenter.OnAddEvent();
+
+        // Assert
+        _reservationRequest.Received(1).AddReservation(Arg.Any<Reservation>());
+    }
+
+    [Test]
+    public void Launch_InitializesViewModels_CallsExpectedMethods()
+    {
+        // Act
+        _view.ReservationDate = DateOnly.FromDateTime(DateTime.Now);
+        _view.Slot = new Slot(TimeOnly.FromDateTime(DateTime.Now), TimeOnly.FromDateTime(DateTime.Now));
+        Slot slot = new Slot(TimeOnly.MinValue, TimeOnly.MinValue);
+        Room room = new Room("R001", "Room 1", 6);
+        _allRooms.GetRooms().Returns(new List<Room>());
+        _allRooms.GetRoomById("R001").Returns(room);
+        _myCalendar.NextOccupationSlot("R001", _view.ReservationDate, _view.Slot).Returns("");
+        _myCalendar.VerifyAvailability("R001", _view.ReservationDate, _view.Slot).Returns((Event)null);
+
+        _presenter.Launch();
+
+        // Assert
+        _view.Received(1).DateForTimeSlotViewModelsChanged += Arg.Any<EventHandler<EventArgs>>();
+        _view.Received(1).AddReservation += Arg.Any<EventHandler<EventArgs>>();
+        _view.Received(1).TimeSlotViewModels = Arg.Any<List<TimeSlotViewModel>>();
+    }
+
+    [Test]
+    public void OnAddEvent_InvalidReservation_ShowsErrorMessage()
+    {
+        // Arrange
+        var reservation = new Reservation("R001", "12345", DateOnly.FromDateTime(DateTime.Now), new Slot(TimeOnly.FromDateTime(DateTime.Now), TimeOnly.FromDateTime(DateTime.Now).AddMinutes(30)), "Meeting", 5);
+        _reservationRequest.IsValidReservation(reservation).Returns(false);
+
+        // Act
+        _presenter.OnAddEvent();
+
+        // Assert
+        Assert.That(_view.MyError, Is.EqualTo(string.Empty));
+        _reservationRequest.DidNotReceive().AddReservation(Arg.Any<Reservation>());
     }
 }

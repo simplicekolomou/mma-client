@@ -6,5 +6,5 @@ public interface IAllRooms
 {
     IEnumerable<Room> GetRooms();
 
-    Room GetRoomById(string idRoom);
+    Room? GetRoomById(string idRoom);
 }

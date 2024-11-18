@@ -13,7 +13,6 @@ public class MappersTest
     private readonly string _temporalUsers = Path.Combine("Resources", "temporalRooms.csv");
     private ICsvRepository<Room> _roomRepository;
     private ICsvRepository<User> _userRepository;
-    private IAllRooms _allRooms;
     private IAllUsers _allUsers;
     private Mappers mapper;
 
@@ -25,8 +24,7 @@ public class MappersTest
         _userRepository = new UserRepository(_temporalUsers);
         _roomRepository = new RoomRepository(_temporalRooms);
         _allUsers = new AllUsers(_userRepository);
-        _allRooms = new AllRooms(_roomRepository);
-        mapper = new Mappers(_allUsers, _allRooms);
+        mapper = new Mappers(_allUsers);
     }
 
     [TearDown]

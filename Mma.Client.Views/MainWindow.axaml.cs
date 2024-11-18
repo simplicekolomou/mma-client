@@ -8,13 +8,18 @@ using Mma.Client.Presentations.ViewModels;
 
 namespace Mma.Client.Views;
 
-#pragma warning disable HE0003 // Too Many Fields
+/// <summary>
+/// Fenêtre principale de l'application.
+/// </summary>
 public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 {
     //private readonly ILogger? Logger = Log.ForContext<MainWindow>();
     private EventViewModel _eventViewModel;
     private RoomViewModel _roomViewModel;
 
+    /// <summary>
+    /// Obtient ou définit le ViewModel de l'événement.
+    /// </summary>
     public EventViewModel EventViewModel
     {
         get => _eventViewModel;
@@ -25,8 +30,10 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Obtient ou définit le message d'erreur.
+    /// </summary>
     private string _myError;
-
     public string MyError
     {
         get => _myError;
@@ -37,6 +44,9 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Obtient ou définit le ViewModel de la salle.
+    /// </summary>
     public RoomViewModel RoomViewModel
     {
         get => _roomViewModel;
@@ -47,6 +57,9 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Obtient ou définit les ViewModels des créneaux horaires.
+    /// </summary>
     private ObservableCollection<TimeSlotViewModel> _timeSlotViewModel = new ObservableCollection<TimeSlotViewModel>();
     public IList<TimeSlotViewModel> TimeSlotViewModels
     {
@@ -62,7 +75,9 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
-
+    /// <summary>
+    /// Initialise une nouvelle instance de la classe <see cref="MainWindow"/>.
+    /// </summary>
     public MainWindow()
     {
         InitializeComponent();
@@ -77,37 +92,55 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     }
     private TimeOnly AdaptSlot(TimeOnly time) => time.Minute < 30 ? new TimeOnly(time.Hour, 0) : new TimeOnly(time.Hour, 30);
 
+    /// <summary>
+    /// Obtient ou définit le matricule.
+    /// </summary>
     public string Matricule
     {
         get => MatriculeTextBox.Text ?? string.Empty;
         set => MatriculeTextBox.Text = value;
     }
 
+    /// <summary>
+    /// Obtient ou définit la date.
+    /// </summary>
     public DateOnly Date
     {
-        get;// => DateOnly.FromDateTime(TimeSlotForTodayDatePicker.SelectedDate?.DateTime ?? DateTime.Now);
-        set;// => TimeSlotForTodayDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue).Date;
+        get => DateOnly.FromDateTime(TimeSlotForTodayDatePicker.SelectedDate?.DateTime ?? DateTime.Now);
+        set => TimeSlotForTodayDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue).Date;
     }
 
+    /// <summary>
+    /// Obtient ou définit la date de réservation.
+    /// </summary>
     public DateOnly ReservationDate
     {
         get => DateOnly.FromDateTime(ReservationDatePicker.SelectedDate?.DateTime ?? DateTime.Now);
         set => ReservationDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue).Date;
     }
 
+    /// <summary>
+    /// Obtient ou définit le créneau horaire actuel.
+    /// </summary>
     public Slot ActualSlot { get; set; }
 
+    /// <summary>
+    /// Obtient ou définit la date d'aujourd'hui.
+    /// </summary>
     public DateOnly Today { get; set; }
 
-    public string? NextEventSlot
+    /*public string? NextEventSlot
     {
         get => NextEventSlotTextBlock.Text;
         set
         {
             NextEventSlotTextBlock.Text = value;
         }
-    }
+    }*/
 
+    /// <summary>
+    /// Obtient ou définit le créneau horaire.
+    /// </summary>
     public Slot Slot
     {
         get => new Slot(TimeOnly.FromTimeSpan(StartTimePicker.SelectedTime.GetValueOrDefault()), TimeOnly.FromTimeSpan(EndTimePicker.SelectedTime.GetValueOrDefault()));
@@ -118,30 +151,47 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Obtient ou définit le nombre de personnes.
+    /// </summary>
     public int NbPerson
     {
         get => (int)NbPersonneInput.Value;
         set => NbPersonneInput.Value = value;
     }
 
-    public string Description
-    {
-        get => DescriptionTextBox.Text ?? string.Empty;
-        set => DescriptionTextBox.Text = value;
-    }
+    /// <summary>
+    /// Obtient ou définit la description.
+    /// </summary>
+    public string Description { get; set; }
 
     //Les événements
     //public event EventHandler<EventArgs>? LoadCalendar;
     //public event EventHandler<EventArgs>? LoadActualEvent;
+
+    /// <summary>
+    /// Se déclenche lors de l'ajout d'une réservation.
+    /// </summary>
     public event EventHandler<EventArgs>? AddReservation;
+
+    /// <summary>
+    /// Se déclenche lors du changement de date pour les ViewModels des créneaux horaires.
+    /// </summary>
+    public event EventHandler<EventArgs>? DateForTimeSlotViewModelsChanged;
     public new event PropertyChangedEventHandler? PropertyChanged;
 
     //Les actions
+    /// <summary>
+    /// Gère le clic sur le bouton de réservation.
+    /// </summary>
     private void OnReservationButton_Clicked(object? sender, RoutedEventArgs e)
     {
         AddReservation?.Invoke(this, EventArgs.Empty);
     }
-    public event EventHandler<EventArgs>? DateForTimeSlotViewModelsChanged;
+
+    /// <summary>
+    /// Gère le changement de date pour le DatePicker des créneaux horaires.
+    /// </summary>
     private void OnTimeSlotForTodayDatePicker_Changed(object? sender, DatePickerSelectedValueChangedEventArgs e)
     {
         DateForTimeSlotViewModelsChanged?.Invoke(this, EventArgs.Empty);

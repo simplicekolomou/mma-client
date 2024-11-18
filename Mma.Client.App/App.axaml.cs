@@ -11,11 +11,15 @@ using Mma.Client.Domains.Services;
 using Mma.Client.Infrastructures;
 using Mma.Client.Infrastructures.mapper;
 using Mma.Client.Presentations;
+using Mma.Client.Presentations.Exceptions;
 using Mma.Client.Views;
 using Serilog;
 
 namespace Mma.Client.App;
 
+/// <summary>
+/// Classe principale de l'application.
+/// </summary>
 public partial class App : Application
 {
     private static readonly ILogger Logger = new LoggerConfiguration()
@@ -24,11 +28,17 @@ public partial class App : Application
         .WriteTo.File("log.txt")
         .CreateLogger();
 
+    /// <summary>
+    /// Initialise l'application.
+    /// </summary>
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
     }
 
+    /// <summary>
+    /// Méthode appelée lorsque l'initialisation du framework est terminée.
+    /// </summary>
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -66,6 +76,7 @@ public partial class App : Application
                     //Les options sont valides
                     string idRoom = options.IdRoom;
                     string filePath = options.FilePath+"/calendar.ics";
+                    Console.WriteLine(filePath);
                     //Création du fichier de calendrier
                     options.CreateCalendarFile(filePath);
 
@@ -75,7 +86,7 @@ public partial class App : Application
                     IMyCalendar myCalendar = new MyCalendar(calendarRepository, workingDaySlot);
                     ICsvRepository<User> userRepository = new UserRepository("Resources/users.csv");
                     IAllUsers allUsers = new AllUsers(userRepository);
-                    IEventDto mappers = new Mappers(allUsers, allRooms);
+                    IEventDto mappers = new Mappers(allUsers);
                     ReservationRequest reservationRequest = new ReservationRequest(calendarRepository, allUsers, allRooms, myCalendar, mappers);
 
                     //Initialisation des présentateurs

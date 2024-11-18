@@ -3,14 +3,26 @@ using Serilog;
 
 namespace Mma.Client.Infrastructures;
 
+/// <summary>
+/// Repository for managing user data stored in a CSV file.
+/// </summary>
 public class UserRepository : CsvRepository<User>
 {
     private static readonly ILogger Logger = Log.ForContext<UserRepository>();
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="UserRepository"/> class.
+    /// </summary>
     public UserRepository(string filePath) : base(filePath)
     {
     }
 
+    /// <summary>
+    /// Parses a line from the CSV file into a <see cref="User"/> object.
+    /// </summary>
+    /// <param name="line">The line from the CSV file.</param>
+    /// <returns>A <see cref="User"/> object.</returns>
+    /// <exception cref="IndexOutOfRangeException">Thrown when the number of columns in the line is incorrect.</exception>
     public override User ParseLine(string line)
     {
         string[] values = line.Split(',');

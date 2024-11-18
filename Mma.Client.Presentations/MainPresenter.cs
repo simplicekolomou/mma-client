@@ -2,10 +2,14 @@
 using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Exceptions;
 using Mma.Client.Domains.Services;
+using Mma.Client.Presentations.Exceptions;
 using Mma.Client.Presentations.ViewModels;
 
 namespace Mma.Client.Presentations;
 
+/// <summary>
+/// Classe principale pour gérer les présentations.
+/// </summary>
 public class MainPresenter
 {
     private readonly IMainView _view;
@@ -14,6 +18,14 @@ public class MainPresenter
     private readonly IAllRooms _allRooms;
     private IReservationRequest _reservationRequest;
 
+    /// <summary>
+    /// Initialise une nouvelle instance de la classe <see cref="MainPresenter"/>.
+    /// </summary>
+    /// <param name="view">L'interface de la vue principale.</param>
+    /// <param name="myCalendar">Le calendrier utilisé pour les réservations.</param>
+    /// <param name="allRooms">Toutes les salles disponibles.</param>
+    /// <param name="request">La demande de réservation.</param>
+    /// <param name="idRoom">L'ID de la salle.</param>
     public MainPresenter(IMainView view, IMyCalendar myCalendar, IAllRooms allRooms, IReservationRequest request, string idRoom)
     {
         _view = view;
@@ -26,6 +38,9 @@ public class MainPresenter
         _view.DateForTimeSlotViewModelsChanged += (sender, args) => OnDateForTimeSlotViewModelsChanged();
     }
 
+    /// <summary>
+    /// Lance l'initialisation des ViewModels et charge les créneaux horaires pour la date actuelle.
+    /// </summary>
     public void Launch()
     {
         InitializeRoomViewModel();
@@ -34,9 +49,12 @@ public class MainPresenter
         LoadTimeSlotViewModelsForDate(_view.Date);
     }
 
+    /// <summary>
+    /// Initialise le ViewModel de la salle.
+    /// </summary>
     public void InitializeRoomViewModel()
     {
-        Room room = _allRooms.GetRoomById(_idRoom);
+        Room? room = _allRooms.GetRoomById(_idRoom);
         if (room == null)
         {
             throw new RoomNotFoundException($"Room with ID {_idRoom} does not exist.");
@@ -45,6 +63,9 @@ public class MainPresenter
         _view.RoomViewModel = new RoomViewModel(room.IdRoom, room.Name);
     }
 
+    /// <summary>
+    /// Initialise les ViewModels des créneaux horaires.
+    /// </summary>
     public void IntializeTimeSlotViewModels()
     {
         if(IsWeekend(_view.Date))
@@ -66,13 +87,20 @@ public class MainPresenter
         }
     }
 
+    /// <summary>
+    /// Gère le changement de date pour les ViewModels des créneaux horaires.
+    /// </summary>
     public void OnDateForTimeSlotViewModelsChanged()
     {
         LoadTimeSlotViewModelsForDate(_view.Date);
     }
 
+    /// <summary>
+    /// Gère l'ajout d'un événement.
+    /// </summary>
     public void OnAddEvent()
     {
+        Console.WriteLine("La date est : "+_view.ReservationDate);
         if(IsWeekend(_view.ReservationDate))
         {
             _view.MyError = "Impossible de réserver un week-end";
@@ -80,7 +108,6 @@ public class MainPresenter
         }
 
         _view.MyError = string.Empty;
-        if (_idRoom != null)
         {
             Reservation reservation = new Reservation(_idRoom, _view.Matricule, _view.ReservationDate, _view.Slot, _view.Description, _view.NbPerson);
             ProcessReservation(reservation);
@@ -89,6 +116,9 @@ public class MainPresenter
         ClearView();
     }
 
+    /// <summary>
+    /// Réinitialise les champs de la vue.
+    /// </summary>
     private void ClearView()
     {
         _view.Description = string.Empty;
@@ -96,6 +126,10 @@ public class MainPresenter
         _view.Matricule = string.Empty;
     }
 
+    /// <summary>
+    /// Traite la réservation.
+    /// </summary>
+    /// <param name="reservation">La réservation à traiter.</param>
     private void ProcessReservation(Reservation reservation)
     {
         try
@@ -111,15 +145,68 @@ public class MainPresenter
         }
     }
 
+    /// <summary>
+    /// Initialise le ViewModel de l'événement.
+    /// </summary>
     public void InitializeEventViewModel()
     {
         Event? myEvent = _myCalendar.VerifyAvailability(_idRoom, _view.Date, ActualSlot());
-        string? nextEventSlot = _myCalendar.NextOccupationSlot(myEvent?.IdRoom ?? _idRoom, myEvent?.Date ?? DateOnly.FromDateTime(DateTime.Now), myEvent?.Slot ?? ActualSlot());
-        var nextEventSlotFormatted = nextEventSlot == null ? "Disponible pour le reste de la journée" : nextEventSlot == "Fin de la journée" ? "Fin de journée" : "de " + nextEventSlot.Split(':')[0] + " à " + nextEventSlot.Split(':')[1];
-        EventViewModel eventsViewModel;
-        eventsViewModel = myEvent == null
+        string nextEventSlotFormatted = FormatNextEventSlot(myEvent);
+        EventViewModel eventsViewModel = CreateEventViewModel(myEvent, nextEventSlotFormatted);
+        UpdateViewModel(eventsViewModel);
+    }
+
+    /// <summary>
+    /// Formate le créneau horaire du prochain événement.
+    /// </summary>
+    /// <param name="myEvent">L'événement actuel.</param>
+    /// <returns>Le créneau horaire formaté.</returns>
+    private string FormatNextEventSlot(Event? myEvent)
+    {
+        string? nextEventSlot;
+        if (myEvent != null)
+        {
+            nextEventSlot = _myCalendar.NextOccupationSlot(myEvent.IdRoom, myEvent.Date, myEvent.Slot);
+        }
+        else
+        {
+            nextEventSlot = _myCalendar.NextOccupationSlot(_idRoom, DateOnly.FromDateTime(DateTime.Now), ActualSlot());
+        }
+
+        if (string.IsNullOrWhiteSpace(nextEventSlot))
+        {
+            return "Disponible pour le reste de la journée";
+        }
+
+        if (nextEventSlot.Equals("Fin de la journée"))
+        {
+            return "Fin de journée";
+        }
+
+        return "de " + nextEventSlot.Split(':')[0] + " à " + nextEventSlot.Split(':')[1];
+
+        //return nextEventSlot == null ? "Disponible pour le reste de la journée" : nextEventSlot == "Fin de la journée" ? "Fin de journée" : "de " + nextEventSlot.Split(':')[0] + " à " + nextEventSlot.Split(':')[1];
+    }
+
+    /// <summary>
+    /// Crée un ViewModel pour l'événement.
+    /// </summary>
+    /// <param name="myEvent">L'événement actuel.</param>
+    /// <param name="nextEventSlotFormatted">Le créneau horaire formaté du prochain événement.</param>
+    /// <returns>Le ViewModel de l'événement.</returns>
+    private EventViewModel CreateEventViewModel(Event? myEvent, string nextEventSlotFormatted)
+    {
+        return myEvent == null
             ? new EventViewModel("Fermé", "Ouverture à partir de 8 : 00", "Fin de journée")
-            : new EventViewModel(myEvent?.Description ?? "Disponible", "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotFormatted);
+            : new EventViewModel(myEvent.Description, "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotFormatted);
+    }
+
+    /// <summary>
+    /// Met à jour le ViewModel de l'événement.
+    /// </summary>
+    /// <param name="eventsViewModel">Le ViewModel de l'événement à mettre à jour.</param>
+    private void UpdateViewModel(EventViewModel eventsViewModel)
+    {
         _view.EventViewModel = eventsViewModel;
         _view.Description = eventsViewModel.Description;
         _view.Slot = ActualSlot();
@@ -127,11 +214,17 @@ public class MainPresenter
         _view.Slot = ActualSlot();
     }
 
-    public bool IsWeekend(DateOnly date)
-    {
-        return date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday;
-    }
+    /// <summary>
+    /// Vérifie si la date est un week-end.
+    /// </summary>
+    /// <param name="date">La date à vérifier.</param>
+    /// <returns>Vrai si la date est un week-end, sinon faux.</returns>
+    public bool IsWeekend(DateOnly date) => date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday;
 
+    /// <summary>
+    /// Charge les ViewModels des créneaux horaires pour une date donnée.
+    /// </summary>
+    /// <param name="date">La date pour laquelle charger les créneaux horaires.</param>
     public void LoadTimeSlotViewModelsForDate(DateOnly date)
     {
         if (IsWeekend(date))
@@ -158,6 +251,10 @@ public class MainPresenter
             slot.Value)).ToList();
     }*/
 
+    /// <summary>
+    /// Obtient le créneau horaire actuel.
+    /// </summary>
+    /// <returns>Le créneau horaire actuel.</returns>
     private Slot ActualSlot()
     {
         var startTime = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now));
@@ -165,5 +262,10 @@ public class MainPresenter
         return new Slot(startTime, endTime);
     }
 
+    /// <summary>
+    /// Adapte le créneau horaire en fonction de l'heure donnée.
+    /// </summary>
+    /// <param name="time">L'heure à adapter.</param>
+    /// <returns>L'heure adaptée.</returns>
     private TimeOnly AdaptSlot(TimeOnly time) => time.Minute < 30 ? new TimeOnly(time.Hour, 0) : new TimeOnly(time.Hour, 30);
 }

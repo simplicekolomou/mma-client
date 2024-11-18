@@ -9,6 +9,9 @@ using Serilog;
 
 namespace Mma.Client.Infrastructures
 {
+    /// <summary>
+    /// Classe responsable de la gestion des événements du calendrier.
+    /// </summary>
     public class CalendarRepository : ICalendarRepository
     {
         private static readonly ILogger Logger = Log.ForContext<CalendarRepository>();
@@ -16,6 +19,11 @@ namespace Mma.Client.Infrastructures
         private readonly ICalendarLoader _calendarLoader;
         private Calendar? _calendar;
 
+        /// <summary>
+        /// Initialise une nouvelle instance de la classe <see cref="CalendarRepository"/>.
+        /// </summary>
+        /// <param name="filePath">Le chemin du fichier de calendrier.</param>
+        /// <exception cref="InvalidFilePathException">Lancé si le chemin du fichier est invalide.</exception>
         public CalendarRepository(string filePath)
         {
             if (string.IsNullOrWhiteSpace(filePath))
@@ -28,32 +36,42 @@ namespace Mma.Client.Infrastructures
             _filePath = filePath;
         }
 
+        /// <summary>
+        /// Charge le calendrier à partir du fichier.
+        /// </summary>
         private void LoadCalendar()
         {
-            if (_calendar != null)
-            {
-                return;
-            }
-
             _calendar = _calendarLoader.Load(_filePath);
         }
 
+        /// <summary>
+        /// Charge les événements pour une salle donnée à une date spécifique.
+        /// </summary>
+        /// <param name="idRoom">L'identifiant de la salle.</param>
+        /// <param name="date">La date pour laquelle charger les événements.</param>
+        /// <returns>Une collection d'événements pour la salle et la date spécifiées.</returns>
         public IEnumerable<Event> LoadEventsForRoom(string idRoom, DateOnly date)
         {
             LoadCalendar();
             var events = new List<Event>();
-            if (_calendar == null)
-            {
-                return events;
-            }
             SearchForRoomEvents(idRoom, events, date);
             return events;
         }
 
-
+        /// <summary>
+        /// Recherche les événements pour une salle donnée et les ajoute à la liste d'événements.
+        /// </summary>
+        /// <param name="idRoom">L'identifiant de la salle.</param>
+        /// <param name="events">La liste des événements à laquelle ajouter les événements trouvés.</param>
+        /// <param name="date">La date pour laquelle rechercher les événements.</param>
         private void SearchForRoomEvents(string idRoom, IList<Event> events, DateOnly date)
         {
-            foreach (var calendarEvent in _calendar!.Events)
+            if(_calendar == null)
+            {
+                return;
+            }
+
+            foreach (var calendarEvent in _calendar.Events)
             {
                 if (calendarEvent.Location == idRoom && DateOnly.FromDateTime(calendarEvent.DtStart.Date) == date)
                 {
@@ -67,14 +85,13 @@ namespace Mma.Client.Infrastructures
             }
         }
 
+        /// <summary>
+        /// Ajoute un événement au calendrier.
+        /// </summary>
+        /// <param name="eventToAdd">L'événement à ajouter.</param>
         public void AddEvent(Event eventToAdd)
         {
             LoadCalendar();
-            if (_calendar == null)
-            {
-                throw new InvalidFilePathException("Calendrier non chargé.");
-            }
-
             var newEvent = new CalendarEvent
             {
                 Start = new CalDateTime(eventToAdd.Date.ToDateTime(eventToAdd.Slot.Start)),
@@ -84,18 +101,8 @@ namespace Mma.Client.Infrastructures
                 Organizer = new Organizer(eventToAdd.User.Email) { CommonName = eventToAdd.User.Name },
             };
 
-            _calendar.Events.Add(newEvent);
-            _calendarLoader.Save(_filePath, _calendar);
-        }
-
-        private void SaveCalendar()
-        {
-            if (_calendar == null)
-            {
-                throw new InvalidFilePathException("Calendrier non chargé.");
-            }
-
-            _calendarLoader.Save(_filePath, _calendar);
+            _calendar?.Events.Add(newEvent);
+            _calendarLoader.Save(_filePath, _calendar!);
         }
     }
 }

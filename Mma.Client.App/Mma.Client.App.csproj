@@ -30,16 +30,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="Resources\calendar.ics" />
-    <Content Include="Resources\calendar.ics">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <None Remove="Resources\users.csv" />
     <Content Include="Resources\users.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <None Remove="Resources\rooms.csv" />
     <Content Include="Resources\rooms.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Update="Resources\calendar.ics">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

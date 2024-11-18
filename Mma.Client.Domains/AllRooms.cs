@@ -3,24 +3,38 @@ using Mma.Client.Domains.Services;
 
 namespace Mma.Client.Domains;
 
+/// <summary>
+/// Cette classe représente une liste des salles de réunion dans le système.
+/// </summary>
 public class AllRooms : IAllRooms
 {
     private readonly IEnumerable<Room> _rooms;
-    private readonly ICsvRepository<Room> _repository;
 
+    /// <summary>
+    /// Initialise une nouvelle instance de la classe AllRoom avec le repository.
+    /// </summary>
+    /// <param name="repository">Le dépôt de données pour charger les utilisateurs.</param>
     public AllRooms(ICsvRepository<Room> repository)
     {
-        _repository = repository;
-        _rooms = _repository.Load();
+        _rooms = repository.Load();
     }
 
+    /// <summary>
+    /// Cette méthode retourne la liste des salles de réunion.
+    /// </summary>
+    /// <returns>la liste de toutes les salles de réunion.</returns>
     public IEnumerable<Room> GetRooms()
     {
         return _rooms;
     }
 
-    public Room GetRoomById(string id)
+    /// <summary>
+    /// Obtient une salle par son identifiant.
+    /// </summary>
+    /// <param name="id">Le matricule de l'utilisateur.</param>
+    /// <returns>La salle correspondant à l'id, ou null s'il n'est pas trouvé.</returns>
+    public Room? GetRoomById(string id)
     {
-        return _rooms.FirstOrDefault(r => r.IdRoom == id)!;
+        return _rooms.FirstOrDefault(r => r.IdRoom == id);
     }
 }

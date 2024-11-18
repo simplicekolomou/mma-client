@@ -18,6 +18,11 @@ public class CalendarLoader : ICalendarLoader
     {
         try
         {
+            if (!File.Exists(filePath) || new FileInfo(filePath).Length == 0)
+            {
+                return new Calendar();
+            }
+
             using (var reader = new StreamReader(filePath))
             {
                 var content = reader.ReadToEnd();
@@ -28,7 +33,7 @@ public class CalendarLoader : ICalendarLoader
                 return Calendar.Load(content);
             }
         }
-        catch (Exception ex)
+        catch (IOException ex)
         {
             _logger.Error($"Erreur lors du chargement du fichier calendrier : {ex.Message}");
             throw new InvalidFilePathException("Erreur de chargement du calendrier"+ex);

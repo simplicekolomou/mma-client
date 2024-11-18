@@ -2,6 +2,9 @@
 
 namespace Mma.Client.Presentations.ViewModels;
 
+/// <summary>
+/// ViewModel pour représenter un créneau horaire avec une heure de début.
+/// </summary>
 public class SlotViewModel : INotifyPropertyChanged
 {
     private string _startTime;
@@ -19,6 +22,10 @@ public class SlotViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Initialise une nouvelle instance de la classe <see cref="SlotViewMel"/>.
+    /// </summary>
+    /// <param name="startTime">L'heure de début.</param>
     public SlotViewModel(string startTime)
     {
         _startTime = startTime;

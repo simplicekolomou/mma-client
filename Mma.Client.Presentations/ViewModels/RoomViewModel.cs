@@ -2,6 +2,9 @@
 
 namespace Mma.Client.Presentations.ViewModels;
 
+/// <summary>
+/// Représente le ViewModel pour une salle.
+/// </summary>
 public class RoomViewModel : INotifyPropertyChanged
 {
     private string _idRoom;
@@ -33,6 +36,11 @@ public class RoomViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Initialise une nouvelle instance de la classe <see cref="RoomViewModel"/>.
+    /// </summary>
+    /// <param name="idRoom">L'ID de la salle.</param>
+    /// <param name="nameRoom">Le nom de la salle.</param>
     public RoomViewModel(string idRoom, string nameRoom)
     {
         _idRoom = idRoom;

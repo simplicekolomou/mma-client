@@ -89,7 +89,7 @@ public class ReservationRequestTest
         Assert.That(result, Is.True);
     }
 
-    /*[Test]
+    [Test]
     public void AddReservation_ValidReservation_AddsEvent()
     {
         Reservation reservation = new Reservation("LC1", "A123456", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(9, 0), new TimeOnly(10, 0)), "Description", 3);
@@ -99,8 +99,9 @@ public class ReservationRequestTest
         _calendar.BuildCalendar("LC1", reservation.Date).Returns(new Dictionary<Slot, Availability> { { new Slot(new TimeOnly(11, 0), new TimeOnly(12, 0)), Availability.Available } });
         _allRooms.GetRoomById("LC1").Returns(_room);
         _allUsers.GetUserByMatricule("A123457").Returns(_user);
-        var result = _reservationRequest.IsValidReservation(reservation);
+        _reservationRequest.AddReservation(reservation);// IsValidReservation(reservation);
 
         _calendarRepository.Received(1).AddEvent(Arg.Any<Event>());
-    }*/
+    }
+
 }

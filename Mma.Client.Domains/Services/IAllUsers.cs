@@ -5,6 +5,6 @@ namespace Mma.Client.Domains.Services;
 public interface IAllUsers
 {
     IEnumerable<User> GetUsers();
-    User GetUserByMatricule(string matricule);
 
+    User? GetUserByMatricule(string matricule);
 }

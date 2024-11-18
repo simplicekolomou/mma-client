@@ -1,5 +1,4 @@
 ﻿using Ical.Net;
-using Mma.Client.Infrastructures.exceptions;
 using Serilog;
 
 namespace Mma.Client.Infrastructures.Tests;
@@ -28,22 +27,13 @@ public class CalendarLoaderTest
         File.WriteAllText(_path, calendarContent);
 
         // Act
-        var result = _calendarLoader.Load(path);
+        _calendarLoader.Load(path);
 
         // Assert
-        Assert.That(result, Is.Null);
-    }
-
-    [Test]
-    public void Should_throw_invalidFilePathException_when_file_does_not_exist()
-    {
-        // Arrange
-        var filePath = "nonexistent.ics";
-
-        // Act & Assert
-        Assert.Throws<InvalidFilePathException>(() =>
-            _calendarLoader.Load(filePath
-            ), "Erreur de chargement du calendrier");
+        Assert.That(_calendarLoader, Is.Not.Null);
+        Assert.That(_calendarLoader.Load(_path).Calendar, Is.Not.Null);
+        Assert.That(_calendarLoader.Load(_path).Calendar.Events, Is.Not.Null);
+        Assert.That(_calendarLoader.Load(_path).Calendar.Events.Count, Is.EqualTo(0));
     }
 
     [Test]
