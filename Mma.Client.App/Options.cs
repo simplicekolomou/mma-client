@@ -31,7 +31,7 @@ public class Options
     /// </summary>
     public void ValidateOptions()
     {
-        if (string.IsNullOrWhiteSpace(FilePath)|| string.IsNullOrWhiteSpace(IdRoom))
+        if (string.IsNullOrWhiteSpace(FilePath) || string.IsNullOrWhiteSpace(IdRoom) || !Directory.Exists(FilePath))
         {
             throw new InvalidArgumentsException("Chemin du fichier et/ou identifiant salle incorrect.");
         }

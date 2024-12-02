@@ -30,6 +30,7 @@ public class CalendarLoader : ICalendarLoader
                 {
                     return null;
                 }
+
                 return Calendar.Load(content);
             }
         }

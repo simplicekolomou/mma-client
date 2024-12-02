@@ -102,7 +102,10 @@ namespace Mma.Client.Infrastructures
             };
 
             _calendar?.Events.Add(newEvent);
-            _calendarLoader.Save(_filePath, _calendar!);
+            if (_calendar != null)
+            {
+                _calendarLoader.Save(_filePath, _calendar);
+            }
         }
     }
 }
