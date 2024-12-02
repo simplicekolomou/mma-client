@@ -71,6 +71,7 @@ public class MainPresenter
         if(IsWeekend(_view.Date))
         {
             _view.MyError = "Impossible de réserver un week-end";
+            return;
         }
 
         var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, _view.Date);
@@ -100,7 +101,6 @@ public class MainPresenter
     /// </summary>
     public void OnAddEvent()
     {
-        Console.WriteLine("La date est : "+_view.ReservationDate);
         if(IsWeekend(_view.ReservationDate))
         {
             _view.MyError = "Impossible de réserver un week-end";
@@ -109,7 +109,7 @@ public class MainPresenter
 
         _view.MyError = string.Empty;
         {
-            Reservation reservation = new Reservation(_idRoom, _view.Matricule, _view.ReservationDate, _view.Slot, _view.Description, _view.NbPerson);
+            Reservation reservation = new Reservation(_idRoom, _view.Matricule, _view.ReservationDate, _view.Slot, _view.ReservationDescription, _view.NbPerson);
             ProcessReservation(reservation);
         }
 
@@ -121,7 +121,7 @@ public class MainPresenter
     /// </summary>
     private void ClearView()
     {
-        _view.Description = string.Empty;
+        _view.ReservationDescription = string.Empty;
         _view.NbPerson = 1;
         _view.Matricule = string.Empty;
     }
@@ -150,9 +150,22 @@ public class MainPresenter
     /// </summary>
     public void InitializeEventViewModel()
     {
-        Event? myEvent = _myCalendar.VerifyAvailability(_idRoom, _view.Date, ActualSlot());
-        string nextEventSlotFormatted = FormatNextEventSlot(myEvent);
-        EventViewModel eventsViewModel = CreateEventViewModel(myEvent, nextEventSlotFormatted);
+        EventViewModel eventsViewModel;
+        if (IsWeekend(_view.Date))
+        {
+            eventsViewModel = new EventViewModel("Fermé tous les week-end", "Ouverture à partir du lundi à 8 : 00", "Aucun");
+        }
+        else if (IsWorkingSlot(ActualSlot()))
+        {
+            Event? myEvent = _myCalendar.VerifyAvailability(_idRoom, _view.Date, ActualSlot());
+            string nextEventSlotFormatted = FormatNextEventSlot(myEvent);
+            eventsViewModel = CreateEventViewModel(myEvent, nextEventSlotFormatted);
+        }
+        else
+        {
+            eventsViewModel = new EventViewModel("Fermé", "Ouverture à partir de 8 : 00", "Fin de journée");
+        }
+
         UpdateViewModel(eventsViewModel);
     }
 
@@ -197,8 +210,13 @@ public class MainPresenter
     private EventViewModel CreateEventViewModel(Event? myEvent, string nextEventSlotFormatted)
     {
         return myEvent == null
-            ? new EventViewModel("Fermé", "Ouverture à partir de 8 : 00", "Fin de journée")
+            ? new EventViewModel("Libre", "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotFormatted)
             : new EventViewModel(myEvent.Description, "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotFormatted);
+    }
+
+    public bool IsWorkingSlot(Slot slot)
+    {
+        return slot.Start.Hour >= 8 && slot.End.Hour <= 17;
     }
 
     /// <summary>
@@ -211,7 +229,6 @@ public class MainPresenter
         _view.Description = eventsViewModel.Description;
         _view.Slot = ActualSlot();
         _view.Date = DateOnly.FromDateTime(DateTime.Now);
-        _view.Slot = ActualSlot();
     }
 
     /// <summary>

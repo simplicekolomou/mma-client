@@ -74,6 +74,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TimeSlotViewModels)));
         }
     }
+    public new event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>
     /// Initialise une nouvelle instance de la classe <see cref="MainWindow"/>.
@@ -87,6 +88,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         EndTimePicker.SelectedTime = DateTime.Now.TimeOfDay.Add(TimeSpan.FromMinutes(30));
         ReservationDatePicker.SelectedDate = DateTime.Now;
         MyError = "";
+        ReservationDescriptionTextBox.Text = "";
         TodayTextBlock.Text = DateTime.Now.ToString("dddd dd MMMM", new System.Globalization.CultureInfo("fr-FR"))+", ";
         ActualSlotTextBlock.Text = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now)).ToString("HH:mm");
     }
@@ -99,6 +101,15 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     {
         get => MatriculeTextBox.Text ?? string.Empty;
         set => MatriculeTextBox.Text = value;
+    }
+
+    /// <summary>
+    /// Obtient ou définit la description de la réservation.
+    /// </summary>
+    public string ReservationDescription
+    {
+        get => ReservationDescriptionTextBox.Text ?? string.Empty;
+        set => ReservationDescriptionTextBox.Text = value;
     }
 
     /// <summary>
@@ -178,7 +189,6 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     /// Se déclenche lors du changement de date pour les ViewModels des créneaux horaires.
     /// </summary>
     public event EventHandler<EventArgs>? DateForTimeSlotViewModelsChanged;
-    public new event PropertyChangedEventHandler? PropertyChanged;
 
     //Les actions
     /// <summary>

@@ -14,6 +14,7 @@ public interface IMainView
     DateOnly Date { get; set; }
 
     DateOnly ReservationDate { get; set; }
+    string ReservationDescription { get; set; }
 
     int NbPerson { get; set; }
 
