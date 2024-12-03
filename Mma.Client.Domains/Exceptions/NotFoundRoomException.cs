@@ -6,7 +6,7 @@
 public class NotFoundRoomException : Exception
 {
     /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="NotFoundRoomRoomException"/> avec un message d'erreur spécifié.
+    /// Initializes a new instance of the <see cref="NotFoundRoomException"/> class.
     /// </summary>
     /// <param name="message">Le message qui décrit l'erreur.</param>
     public NotFoundRoomException(string message) : base(message)

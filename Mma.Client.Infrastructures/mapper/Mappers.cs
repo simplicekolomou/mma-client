@@ -27,7 +27,7 @@ public class Mappers : IEventDto
     /// <returns>L'objet Event converti.</returns>
     public Event ReservationToEvent(Reservation reservation)
     {
-        User? user = _allUsers.GetUserByMatricule(reservation.Matricule);
+        User user = _allUsers.GetUserByMatricule(reservation.Matricule)!;
         return new Event(
             reservation.IdRoom,
             reservation.Date,

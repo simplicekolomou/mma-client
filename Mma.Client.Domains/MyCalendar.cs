@@ -36,7 +36,7 @@ public class MyCalendar : IMyCalendar
         foreach (var slot in workingDaySlot)
         {
             var isOccupied = false;
-            foreach (var myEvent in roomEvents)
+            foreach (var myEvent in roomEvents?? Enumerable.Empty<Event>())
             {
                 if (slot.IsOverlapping(myEvent.Slot))
                 {
@@ -90,25 +90,42 @@ public class MyCalendar : IMyCalendar
             return null;
         }
 
-        var roomEvents = _calendarRepository.LoadEventsForRoom(idRoom, date);
-        foreach (var myEvent in roomEvents)
+        var nextSlot = GetNextAvailableSlot(idRoom, date, previousSlot);
+        if (nextSlot != null)
         {
-            if (previousSlot.End < myEvent.Slot.Start)
-            {
-                return myEvent.Slot.ToString();
-            }
+            return nextSlot.ToString();
         }
 
-        TimeOnly startTime = new TimeOnly(8, 0);
-        TimeOnly endTime = new TimeOnly(17, 0);
-
-        var currentEvent = VerifyAvailability(idRoom, date, previousSlot);
-        if ((previousSlot.End >= endTime || previousSlot.Start < startTime) || (currentEvent != null && (currentEvent.Slot.End >= endTime || currentEvent.Slot.Start < startTime)))
+        if (IsEndOfDay(idRoom, date, previousSlot))
         {
             return "Fin de la journée";
         }
 
         return null;
+    }
+
+    private Slot? GetNextAvailableSlot(string idRoom, DateOnly date, Slot previousSlot)
+    {
+        var roomEvents = _calendarRepository.LoadEventsForRoom(idRoom, date);
+        foreach (var myEvent in roomEvents)
+        {
+            if (previousSlot.End < myEvent.Slot.Start)
+            {
+                return myEvent.Slot;
+            }
+        }
+
+        return null;
+    }
+
+    private bool IsEndOfDay(string idRoom, DateOnly date, Slot slot)
+    {
+        TimeOnly startTime = new TimeOnly(8, 0);
+        TimeOnly endTime = new TimeOnly(17, 0);
+
+        var currentEvent = VerifyAvailability(idRoom, date, slot);
+        return (slot.End >= endTime || slot.Start < startTime) ||
+               (currentEvent != null && (currentEvent.Slot.End >= endTime || currentEvent.Slot.Start < startTime));
     }
 
     /// <summary>

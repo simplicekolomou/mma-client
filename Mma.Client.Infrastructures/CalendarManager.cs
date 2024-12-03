@@ -5,22 +5,22 @@ using Serilog;
 
 namespace Mma.Client.Infrastructures;
 
-public class CalendarLoader : ICalendarLoader
+public class CalendarManager
 {
     private readonly ILogger _logger;
 
-    public CalendarLoader(ILogger logger)
+    public CalendarManager(ILogger logger)
     {
         _logger = logger;
     }
 
-    public Calendar? Load(string filePath)
+    public ICalendar? LoadCalendar(string filePath)
     {
         try
         {
             if (!File.Exists(filePath) || new FileInfo(filePath).Length == 0)
             {
-                return new Calendar();
+                return new AbstractCalendar(new Calendar());
             }
 
             using (var reader = new StreamReader(filePath))
@@ -31,24 +31,24 @@ public class CalendarLoader : ICalendarLoader
                     return null;
                 }
 
-                return Calendar.Load(content);
+                return new AbstractCalendar(Calendar.Load(content));
             }
         }
         catch (IOException ex)
         {
             _logger.Error($"Erreur lors du chargement du fichier calendrier : {ex.Message}");
-            throw new InvalidFilePathException("Erreur de chargement du calendrier"+ex);
+            throw new InvalidFilePathException("Erreur de chargement du calendrier" + ex);
         }
     }
 
-    public void Save(string filePath, Calendar calendar)
+    public void SaveCalendar(string filePath, ICalendar calendar)
     {
         try
         {
             using (var writer = new StreamWriter(filePath))
             {
                 var serializer = new CalendarSerializer();
-                writer.Write(serializer.SerializeToString(calendar));
+                writer.Write(serializer.SerializeToString(((AbstractCalendar)calendar).GetCalendar()));
             }
         }
         catch (Exception ex)

@@ -13,6 +13,7 @@ public class UserRepository : CsvRepository<User>
     /// <summary>
     /// Initializes a new instance of the <see cref="UserRepository"/> class.
     /// </summary>
+    /// <param name="filePath"> The path to the CSV file.</param>
     public UserRepository(string filePath) : base(filePath)
     {
     }

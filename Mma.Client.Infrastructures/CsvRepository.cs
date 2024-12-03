@@ -7,6 +7,7 @@ namespace Mma.Client.Infrastructures;
 /// <summary>
 /// Classe abstraite représentant un dépôt CSV générique.
 /// </summary>
+/// /// <typeparam name="T">The type of elements managed by the repository.</typeparam>
 public abstract class CsvRepository<T> : ICsvRepository<T>
 {
     private static readonly ILogger Logger = Log.ForContext<CsvRepository<T>>();

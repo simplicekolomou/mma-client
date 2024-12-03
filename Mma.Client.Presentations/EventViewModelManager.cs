@@ -1,0 +1,88 @@
+﻿using Mma.Client.Domains;
+using Mma.Client.Domains.entities;
+using Mma.Client.Domains.Services;
+using Mma.Client.Presentations.ViewModels;
+
+namespace Mma.Client.Presentations;
+
+public class EventViewModelManager
+{
+    private readonly IMyCalendar _myCalendar;
+    private readonly MainPresenterServices _mainPresenterServices;
+
+    public EventViewModelManager(IMyCalendar myCalendar, MainPresenterServices mainPresenterServices)
+    {
+        _myCalendar = myCalendar;
+        _mainPresenterServices = mainPresenterServices;
+    }
+
+    public void InitializeEventViewModel()
+    {
+        EventViewModel eventsViewModel;
+        if (_mainPresenterServices.ReservationManager.IsWeekend(_mainPresenterServices.View.Date))
+        {
+            eventsViewModel = new EventViewModel("Fermé tous les week-end", "Ouverture à partir du lundi à 8 : 00", "Aucun");
+        }
+        else if (_mainPresenterServices.ReservationManager.IsWorkingSlot(ActualSlot()))
+        {
+            Event? myEvent = _myCalendar.VerifyAvailability(_mainPresenterServices.IdRoom, _mainPresenterServices.View.Date, ActualSlot());
+            string nextEventSlotFormatted = FormatNextEventSlot(myEvent);
+            eventsViewModel = CreateEventViewModel(myEvent, nextEventSlotFormatted);
+        }
+        else
+        {
+            eventsViewModel = new EventViewModel("Fermé", "Ouverture à partir de 8 : 00", "Fin de journée");
+        }
+
+        UpdateViewModel(eventsViewModel);
+    }
+
+    private void UpdateViewModel(EventViewModel eventsViewModel)
+    {
+        _mainPresenterServices.View.EventViewModel = eventsViewModel;
+        _mainPresenterServices.View.Description = eventsViewModel.Description;
+        _mainPresenterServices.View.Slot = ActualSlot();
+        _mainPresenterServices.View.Date = DateOnly.FromDateTime(DateTime.Now);
+    }
+
+    private EventViewModel CreateEventViewModel(Event? myEvent, string nextEventSlotFormatted)
+    {
+        return myEvent == null
+            ? new EventViewModel("Libre", "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotFormatted)
+            : new EventViewModel(myEvent.Description, "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotFormatted);
+    }
+
+    private string FormatNextEventSlot(Event? myEvent)
+    {
+        string? nextEventSlot;
+        if (myEvent != null)
+        {
+            nextEventSlot = _myCalendar.NextOccupationSlot(myEvent.IdRoom, myEvent.Date, myEvent.Slot);
+        }
+        else
+        {
+            nextEventSlot = _myCalendar.NextOccupationSlot(_mainPresenterServices.IdRoom, DateOnly.FromDateTime(DateTime.Now), ActualSlot());
+        }
+
+        if (string.IsNullOrWhiteSpace(nextEventSlot))
+        {
+            return "Disponible pour le reste de la journée";
+        }
+
+        if (nextEventSlot.Equals("Fin de la journée"))
+        {
+            return "Fin de journée";
+        }
+
+        return "de " + nextEventSlot.Split(':')[0] + " à " + nextEventSlot.Split(':')[1];
+    }
+
+    private Slot ActualSlot()
+    {
+        var startTime = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now));
+        var endTime = startTime.AddMinutes(30);
+        return new Slot(startTime, endTime);
+    }
+
+    private TimeOnly AdaptSlot(TimeOnly time) => time.Minute < 30 ? new TimeOnly(time.Hour, 0) : new TimeOnly(time.Hour, 30);
+}

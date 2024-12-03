@@ -1,6 +1,5 @@
 ﻿using Avalonia.Threading;
 using Mma.Client.Presentations;
-using Mma.Client.Presentations.ViewModels;
 using Timer = System.Threading.Timer;
 
 namespace Mma.Client.Views;
@@ -12,17 +11,17 @@ public class RefreshView
 {
     private IMainView _view;
     private Timer _timer;
-    private MainPresenter? _presenter;
+    private TimeSlotManager? _timeSlotManager;
 
     /// <summary>
     /// Initialise une nouvelle instance de la classe <see cref="RefreshView"/>.
     /// </summary>
     /// <param name="view">L'interface de la vue principale.</param>
     /// <param name="presenter">Le présentateur principal.</param>
-    public RefreshView(IMainView view, MainPresenter? presenter)
+    public RefreshView(IMainView view, TimeSlotManager? timeSlotManager)
     {
         _view = view;
-        _presenter = presenter;
+        _timeSlotManager = timeSlotManager;
     }
 
     /// <summary>
@@ -43,10 +42,9 @@ public class RefreshView
     /// </summary>
     public void Refresh()
     {
-        Console.WriteLine("Refreshing...");
         Dispatcher.UIThread.InvokeAsync(() =>
         {
-            _presenter?.LoadTimeSlotViewModelsForDate(_view.Date);
+            _timeSlotManager?.LoadTimeSlotViewModelsForDate(_view.Date);
         });
     }
 }

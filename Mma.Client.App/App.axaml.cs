@@ -87,13 +87,23 @@ public partial class App : Application
                     ICsvRepository<User> userRepository = new UserRepository("Resources/users.csv");
                     IAllUsers allUsers = new AllUsers(userRepository);
                     IEventDto mappers = new Mappers(allUsers);
-                    ReservationRequest reservationRequest = new ReservationRequest(calendarRepository, allUsers, allRooms, myCalendar, mappers);
+                    UserValidator userValidator = new UserValidator(allUsers);
+                    RoomValidator roomValidator = new RoomValidator(allRooms);
+                    CapacityValidator capacityValidator = new CapacityValidator(allRooms);
+                    AvailabilityValidator availabilityValidator = new AvailabilityValidator(myCalendar);
+                    ReservationValidator validator = new ReservationValidator(userValidator, roomValidator, capacityValidator, availabilityValidator);
+                    EventService eventService = new EventService(calendarRepository, mappers);
+                    ReservationRequest request = new ReservationRequest(validator, eventService);
+
+                    ReservationManager reservationManager = new ReservationManager(request, desktopMainWindow, idRoom);
+                    MainPresenterServices services = new MainPresenterServices(desktopMainWindow, allRooms, idRoom, reservationManager);
 
                     //Initialisation des présentateurs
-                    var presenter = new MainPresenter(desktopMainWindow, myCalendar, allRooms, reservationRequest, idRoom);
+                    var presenter = new MainPresenter(myCalendar, services);
+                    TimeSlotManager timeSlotManager = new TimeSlotManager(myCalendar, desktopMainWindow, idRoom);
                     // Configurer la fenêtre principale
                     desktop.MainWindow = desktopMainWindow;
-                    RefreshView refreshView = new RefreshView(desktopMainWindow, presenter);
+                    RefreshView refreshView = new RefreshView(desktopMainWindow, timeSlotManager);
                     refreshView.StartRefreshing();
 
                     // Lancer le presenter après l'ouverture de la fenêtre

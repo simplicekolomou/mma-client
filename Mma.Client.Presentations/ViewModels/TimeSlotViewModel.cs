@@ -11,10 +11,8 @@ public class TimeSlotViewModel : INotifyPropertyChanged
     private string _slotStart;
     private Availability _availability;
     private DateOnly _date;
-
-    /// <summary>
-    /// Obtient ou définit l'heure de début du créneau.
-    /// </summary>
+    
+    // Obtient ou définit l'heure de début du créneau.
     public string Slot
     {
         get => _slotStart;
@@ -28,9 +26,7 @@ public class TimeSlotViewModel : INotifyPropertyChanged
         }
     }
 
-    /// <summary>
-    /// Obtient ou définit la disponibilité du créneau.
-    /// </summary>
+    // Obtient ou définit la disponibilité du créneau.
     public Availability Availability
     {
         get => _availability;
@@ -44,9 +40,7 @@ public class TimeSlotViewModel : INotifyPropertyChanged
         }
     }
 
-    /// <summary>
-    /// Obtient ou définit la date du créneau.
-    /// </summary>
+    // Obtient ou définit la date du créneau.
     public DateOnly Date
     {
         get => _date;
@@ -71,9 +65,7 @@ public class TimeSlotViewModel : INotifyPropertyChanged
         _availability = availability;
     }
 
-    /// <summary>
-    /// Obtient la couleur associée à la disponibilité du créneau.
-    /// </summary>
+    // Obtient la couleur associée à la disponibilité du créneau.
     public string Color => Availability switch
     {
         Availability.Available => "#08fca4",

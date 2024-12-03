@@ -5,7 +5,6 @@
 /// </summary>
 public class OccupiedException : Exception
 {
-
     /// <summary>
     /// Initialise une nouvelle instance de la classe <see cref="OccupiedException"/> avec un message d'erreur spécifié.
     /// </summary>
