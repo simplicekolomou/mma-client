@@ -13,9 +13,25 @@ namespace Mma.Client.Views;
 /// </summary>
 public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 {
-    //private readonly ILogger? Logger = Log.ForContext<MainWindow>();
     private EventViewModel _eventViewModel;
     private RoomViewModel _roomViewModel;
+
+    /// <summary>
+    /// Initialise une nouvelle instance de la classe <see cref="MainWindow"/>.
+    /// </summary>
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        TimeSlotForTodayDatePicker.SelectedDate = DateTime.Now;
+        StartTimePicker.SelectedTime = DateTime.Now.TimeOfDay;
+        EndTimePicker.SelectedTime = DateTime.Now.TimeOfDay.Add(TimeSpan.FromMinutes(30));
+        ReservationDatePicker.SelectedDate = DateTime.Now;
+        MyError = "";
+        ReservationDescriptionTextBox.Text = "";
+        TodayTextBlock.Text = DateTime.Now.ToString("dddd dd MMMM", new System.Globalization.CultureInfo("fr-FR"))+", ";
+        ActualSlotTextBlock.Text = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now)).ToString("HH:mm");
+    }
 
     /// <summary>
     /// Obtient ou définit le ViewModel de l'événement.
@@ -76,22 +92,6 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     }
     public new event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="MainWindow"/>.
-    /// </summary>
-    public MainWindow()
-    {
-        InitializeComponent();
-
-        TimeSlotForTodayDatePicker.SelectedDate = DateTime.Now;
-        StartTimePicker.SelectedTime = DateTime.Now.TimeOfDay;
-        EndTimePicker.SelectedTime = DateTime.Now.TimeOfDay.Add(TimeSpan.FromMinutes(30));
-        ReservationDatePicker.SelectedDate = DateTime.Now;
-        MyError = "";
-        ReservationDescriptionTextBox.Text = "";
-        TodayTextBlock.Text = DateTime.Now.ToString("dddd dd MMMM", new System.Globalization.CultureInfo("fr-FR"))+", ";
-        ActualSlotTextBlock.Text = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now)).ToString("HH:mm");
-    }
     private TimeOnly AdaptSlot(TimeOnly time) => time.Minute < 30 ? new TimeOnly(time.Hour, 0) : new TimeOnly(time.Hour, 30);
 
     /// <summary>
@@ -135,19 +135,8 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     /// </summary>
     public Slot ActualSlot { get; set; }
 
-    /// <summary>
-    /// Obtient ou définit la date d'aujourd'hui.
-    /// </summary>
+    // Obtient ou définit la date d'aujourd'hui.
     public DateOnly Today { get; set; }
-
-    /*public string? NextEventSlot
-    {
-        get => NextEventSlotTextBlock.Text;
-        set
-        {
-            NextEventSlotTextBlock.Text = value;
-        }
-    }*/
 
     /// <summary>
     /// Obtient ou définit le créneau horaire.
@@ -167,7 +156,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     /// </summary>
     public int NbPerson
     {
-        get => (int)NbPersonneInput.Value;
+        get => (int)(NbPersonneInput.Value ?? 1);
         set => NbPersonneInput.Value = value;
     }
 
@@ -177,9 +166,6 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     public string Description { get; set; }
 
     //Les événements
-    //public event EventHandler<EventArgs>? LoadCalendar;
-    //public event EventHandler<EventArgs>? LoadActualEvent;
-
     /// <summary>
     /// Se déclenche lors de l'ajout d'une réservation.
     /// </summary>

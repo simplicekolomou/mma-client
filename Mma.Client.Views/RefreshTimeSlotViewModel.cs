@@ -7,18 +7,19 @@ namespace Mma.Client.Views;
 /// <summary>
 /// Classe responsable de la vue de rafraîchissement.
 /// </summary>
-public class RefreshView
+public class RefreshTimeSlotViewModel
 {
     private IMainView _view;
-    private Timer _timer;
+    private Timer? _timer;
     private TimeSlotManager? _timeSlotManager;
 
+
     /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="RefreshView"/>.
+    /// Initialise une nouvelle instance de la classe <see cref="RefreshTimeSlotViewModel"/>.
     /// </summary>
     /// <param name="view">L'interface de la vue principale.</param>
-    /// <param name="presenter">Le présentateur principal.</param>
-    public RefreshView(IMainView view, TimeSlotManager? timeSlotManager)
+    /// <param name="timeSlotManager">Le time slot manager.</param>
+    public RefreshTimeSlotViewModel(IMainView view, TimeSlotManager? timeSlotManager)
     {
         _view = view;
         _timeSlotManager = timeSlotManager;

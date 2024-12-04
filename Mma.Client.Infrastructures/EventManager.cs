@@ -18,7 +18,7 @@ public class EventManager
                 var startTimeOnly = TimeOnly.FromDateTime(calendarEvent.Start.AsSystemLocal);
                 var endTimeOnly = TimeOnly.FromDateTime(calendarEvent.End.AsSystemLocal);
 
-                var eventItem = new Event(calendarEvent.Location, dateOnly, new Slot(startTimeOnly, endTimeOnly), calendarEvent.Description, new User(string.Empty, calendarEvent.Organizer?.Value?.ToString()!, calendarEvent.Organizer!.CommonName));
+                var eventItem = new Event(calendarEvent.Location, dateOnly, new Slot(startTimeOnly, endTimeOnly), calendarEvent.Description, new User(string.Empty, calendarEvent.Organizer?.Value?.ToString()?? string.Empty, calendarEvent.Organizer!.CommonName));
                 events.Add(eventItem);
             }
         }

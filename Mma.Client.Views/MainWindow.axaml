@@ -17,9 +17,9 @@
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <Border Width="10" Height="25" Background="#f905a3" Margin="0, 2, 0, 0"/>
-                        <TextBlock Name="RoomIdLabel" Text="{Binding RoomViewModel.IdRoom}" FontSize="20" Foreground="Black" Margin="0, 5, 0, 0"/>
+                        <TextBlock Text="{Binding RoomViewModel.IdRoom}" FontSize="20" Foreground="Black" Margin="0, 5, 0, 0"/>
                         <Label Content=" - " FontSize="20" Foreground="Black" VerticalAlignment="Bottom"/>
-                        <TextBlock Name="RoomNameLabel" Text="{Binding RoomViewModel.NameRoom}" FontSize="20" Foreground="Black" Margin="0, 5, 0, 0"/>
+                        <TextBlock Text="{Binding RoomViewModel.NameRoom}" FontSize="20" Foreground="Black" Margin="0, 5, 0, 0"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Name="TodayTextBlock" FontSize="10" Text="{Binding Today}" FontStyle="Italic" FontWeight="Bold" Foreground="Black" Margin="0, 5, 0, 20"/>

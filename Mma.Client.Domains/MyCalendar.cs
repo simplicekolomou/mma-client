@@ -109,7 +109,7 @@ public class MyCalendar : IMyCalendar
         var roomEvents = _calendarRepository.LoadEventsForRoom(idRoom, date);
         foreach (var myEvent in roomEvents)
         {
-            if (previousSlot.End < myEvent.Slot.Start)
+            if (previousSlot.End <= myEvent.Slot.Start)
             {
                 return myEvent.Slot;
             }
@@ -120,12 +120,21 @@ public class MyCalendar : IMyCalendar
 
     private bool IsEndOfDay(string idRoom, DateOnly date, Slot slot)
     {
+        if(!IsWorkingSlot(slot))
+        {
+            return false;
+        }
+
+        TimeOnly endTime = new TimeOnly(17, 0);
+        var currentEvent = VerifyAvailability(idRoom, date, slot);
+        return slot.End >= endTime || (currentEvent != null && currentEvent.Slot.End >= endTime);
+    }
+
+    private bool IsWorkingSlot(Slot slot)
+    {
         TimeOnly startTime = new TimeOnly(8, 0);
         TimeOnly endTime = new TimeOnly(17, 0);
-
-        var currentEvent = VerifyAvailability(idRoom, date, slot);
-        return (slot.End >= endTime || slot.Start < startTime) ||
-               (currentEvent != null && (currentEvent.Slot.End >= endTime || currentEvent.Slot.Start < startTime));
+        return (slot.Start >= startTime && slot.Start < endTime)  && (slot.End > startTime && slot.End <= endTime);
     }
 
     /// <summary>

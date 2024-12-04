@@ -76,7 +76,6 @@ public partial class App : Application
                     //Les options sont valides
                     string idRoom = options.IdRoom;
                     string filePath = options.FilePath+"/calendar.ics";
-                    Console.WriteLine(filePath);
                     //Création du fichier de calendrier
                     options.CreateCalendarFile(filePath);
 
@@ -101,10 +100,13 @@ public partial class App : Application
                     //Initialisation des présentateurs
                     var presenter = new MainPresenter(myCalendar, services);
                     TimeSlotManager timeSlotManager = new TimeSlotManager(myCalendar, desktopMainWindow, idRoom);
+                    EventViewModelManager eventViewModelManager = new EventViewModelManager(myCalendar, services);
                     // Configurer la fenêtre principale
                     desktop.MainWindow = desktopMainWindow;
-                    RefreshView refreshView = new RefreshView(desktopMainWindow, timeSlotManager);
-                    refreshView.StartRefreshing();
+                    RefreshTimeSlotViewModel refreshTimeSlotViewModel = new RefreshTimeSlotViewModel(desktopMainWindow, timeSlotManager);
+                    RefreshEventViewModel refreshEventViewModel = new RefreshEventViewModel(eventViewModelManager);
+                    refreshEventViewModel.StartRefreshing();
+                    refreshTimeSlotViewModel.StartRefreshing();
 
                     // Lancer le presenter après l'ouverture de la fenêtre
                     desktopMainWindow.Opened += (sender, args) => presenter.Launch();

@@ -9,23 +9,25 @@ public class EventViewModelManager
 {
     private readonly IMyCalendar _myCalendar;
     private readonly MainPresenterServices _mainPresenterServices;
+    private readonly DateOnly _date;
 
     public EventViewModelManager(IMyCalendar myCalendar, MainPresenterServices mainPresenterServices)
     {
         _myCalendar = myCalendar;
         _mainPresenterServices = mainPresenterServices;
+        _date = DateOnly.FromDateTime(DateTime.Now);
     }
 
     public void InitializeEventViewModel()
     {
         EventViewModel eventsViewModel;
-        if (_mainPresenterServices.ReservationManager.IsWeekend(_mainPresenterServices.View.Date))
+        if (_mainPresenterServices.ReservationManager.IsWeekend(_date))
         {
             eventsViewModel = new EventViewModel("Fermé tous les week-end", "Ouverture à partir du lundi à 8 : 00", "Aucun");
         }
         else if (_mainPresenterServices.ReservationManager.IsWorkingSlot(ActualSlot()))
         {
-            Event? myEvent = _myCalendar.VerifyAvailability(_mainPresenterServices.IdRoom, _mainPresenterServices.View.Date, ActualSlot());
+            Event? myEvent = _myCalendar.VerifyAvailability(_mainPresenterServices.IdRoom, _date, ActualSlot());
             string nextEventSlotFormatted = FormatNextEventSlot(myEvent);
             eventsViewModel = CreateEventViewModel(myEvent, nextEventSlotFormatted);
         }
@@ -42,14 +44,15 @@ public class EventViewModelManager
         _mainPresenterServices.View.EventViewModel = eventsViewModel;
         _mainPresenterServices.View.Description = eventsViewModel.Description;
         _mainPresenterServices.View.Slot = ActualSlot();
-        _mainPresenterServices.View.Date = DateOnly.FromDateTime(DateTime.Now);
+
+        //_mainPresenterServices.View.Date = DateOnly.FromDateTime(DateTime.Now);
     }
 
     private EventViewModel CreateEventViewModel(Event? myEvent, string nextEventSlotFormatted)
     {
         return myEvent == null
             ? new EventViewModel("Libre", "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotFormatted)
-            : new EventViewModel(myEvent.Description, "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotFormatted);
+            : new EventViewModel(myEvent.Description, "de " + myEvent.Slot.Start.ToString("HH:mm") + " à " + myEvent.Slot.End.ToString("HH:mm"), nextEventSlotFormatted);
     }
 
     private string FormatNextEventSlot(Event? myEvent)
@@ -74,7 +77,7 @@ public class EventViewModelManager
             return "Fin de journée";
         }
 
-        return "de " + nextEventSlot.Split(':')[0] + " à " + nextEventSlot.Split(':')[1];
+        return "de " + nextEventSlot.Split(":")[0] + ":" + nextEventSlot.Split(":")[1] + " à " + nextEventSlot.Split(":")[2] + ":" + nextEventSlot.Split(":")[3];
     }
 
     private Slot ActualSlot()
