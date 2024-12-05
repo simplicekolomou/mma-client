@@ -1,4 +1,5 @@
 ﻿using Mma.Client.Domains.entities;
+using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
 
 namespace Mma.Client.Domains;
@@ -30,15 +31,15 @@ public class MyCalendar : IMyCalendar
     /// <returns>Un dictionnaire avec les créneaux horaires et leur disponibilité.</returns>
     public IDictionary<Slot, Availability> BuildCalendar(string idRoom, DateOnly date)
     {
-        var roomEvents = _calendarRepository.LoadEventsForRoom(idRoom, date);
+        var roomReservations = _calendarRepository.LoadEventsForRoom(idRoom, date);
         var workingDaySlot = _workingDaySlot.GenerateSlots();
         var result = new Dictionary<Slot, Availability>();
         foreach (var slot in workingDaySlot)
         {
             var isOccupied = false;
-            foreach (var myEvent in roomEvents?? Enumerable.Empty<Event>())
+            foreach (var reservation in roomReservations?? Enumerable.Empty<Reservation>())
             {
-                if (slot.IsOverlapping(myEvent.Slot))
+                if (slot.IsOverlapping(reservation.Slot))
                 {
                     result.Add(slot, Availability.Occupied);
                     isOccupied = true;
@@ -62,14 +63,14 @@ public class MyCalendar : IMyCalendar
     /// <param name="date">La date à vérifier.</param>
     /// <param name="slot">Le créneau horaire à vérifier.</param>
     /// <returns>Un événement si la salle est occupée, sinon null.</returns>
-    public Event? VerifyAvailability(string idRoom, DateOnly date, Slot slot)
+    public Reservation? VerifyAvailability(string idRoom, DateOnly date, Slot slot)
     {
-        var roomEvents = _calendarRepository.LoadEventsForRoom(idRoom, date);
-        foreach (var myEvent in roomEvents)
+        var roomReservations = _calendarRepository.LoadEventsForRoom(idRoom, date);
+        foreach (var reservation in roomReservations)
         {
-            if (slot.IsOverlapping(myEvent.Slot))
+            if (slot.IsOverlapping(reservation.Slot))
             {
-                return new Event(myEvent.IdRoom, myEvent.Date, myEvent.Slot, myEvent.Description, myEvent.User);
+                return new Reservation(reservation.IdRoom, "", reservation.Date, reservation.Slot, reservation.Description, 0);
             }
         }
 
@@ -126,8 +127,8 @@ public class MyCalendar : IMyCalendar
         }
 
         TimeOnly endTime = new TimeOnly(17, 0);
-        var currentEvent = VerifyAvailability(idRoom, date, slot);
-        return slot.End >= endTime || (currentEvent != null && currentEvent.Slot.End >= endTime);
+        var currentReservation = VerifyAvailability(idRoom, date, slot);
+        return slot.End >= endTime || (currentReservation != null && currentReservation.Slot.End >= endTime);
     }
 
     private bool IsWorkingSlot(Slot slot)

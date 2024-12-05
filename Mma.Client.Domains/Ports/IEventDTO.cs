@@ -5,7 +5,5 @@ namespace Mma.Client.Domains.Ports;
 
 public interface IEventDto
 {
-    Event ReservationToEvent(Reservation reservation);
-
-    ReservationInfos EventToReservation(Event eventToConvert);
+    ReservationInfos EventToReservation(Reservation reservation);
 }

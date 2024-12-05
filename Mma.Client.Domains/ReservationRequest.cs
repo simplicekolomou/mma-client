@@ -21,8 +21,8 @@ public class ReservationRequest : IReservationRequest
         return _validator.IsValidReservation(reservation);
     }
 
-    public void AddReservation(Reservation reservation)
+    public void AddReservation(Reservation reservation, ISet<int> selectedServices)
     {
-        _calendarRepository.AddReservationAndServices(_mapper.ReservationToEvent(reservation));
+        _calendarRepository.AddReservationAndServices(reservation, selectedServices);
     }
 }

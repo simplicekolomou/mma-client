@@ -15,6 +15,7 @@ using Mma.Client.Presentations;
 using Mma.Client.Presentations.Exceptions;
 using Mma.Client.Views;
 using Serilog;
+using ReservationManager = Mma.Client.Presentations.ReservationManager;
 
 namespace Mma.Client.App;
 
@@ -81,12 +82,12 @@ public partial class App : Application
                     options.CreateCalendarFile(filePath);
 
                     //Initialisation des objets
-                    ICalendarRepository calendarRepository = new CalendarRepository(filePath);
+                    IUserAndRoomAdo<User> userRepository = new UserRepository("Resources/users.csv");
+                    ICalendarRepository calendarRepository = new CalendarRepository(filePath, userRepository);
                     IWorkingDaySlot workingDaySlot = new WorkingDaySlot();
                     IMyCalendar myCalendar = new MyCalendar(calendarRepository, workingDaySlot);
-                    IUserAndRoomAdo<User> userRepository = new UserRepository("Resources/users.csv");
                     IAllUsers allUsers = new AllUsers(userRepository);
-                    IEventDto mappers = new Mappers(allUsers);
+                    IEventDto mappers = new Mappers(userRepository);
                     UserValidator userValidator = new UserValidator(allUsers);
                     RoomValidator roomValidator = new RoomValidator(allRooms);
                     CapacityValidator capacityValidator = new CapacityValidator(allRooms);

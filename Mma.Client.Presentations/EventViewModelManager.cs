@@ -1,5 +1,6 @@
 ﻿using Mma.Client.Domains;
 using Mma.Client.Domains.entities;
+using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
 using Mma.Client.Presentations.ViewModels;
 
@@ -27,9 +28,9 @@ public class EventViewModelManager
         }
         else if (_mainPresenterServices.ReservationManager.IsWorkingSlot(ActualSlot()))
         {
-            Event? myEvent = _myCalendar.VerifyAvailability(_mainPresenterServices.IdRoom, _date, ActualSlot());
-            string nextEventSlotFormatted = FormatNextEventSlot(myEvent);
-            eventsViewModel = CreateEventViewModel(myEvent, nextEventSlotFormatted);
+            Reservation? reservation = _myCalendar.VerifyAvailability(_mainPresenterServices.IdRoom, _date, ActualSlot());
+            string nextEventSlotFormatted = FormatNextEventSlot(reservation);
+            eventsViewModel = CreateEventViewModel(reservation, nextEventSlotFormatted);
         }
         else
         {
@@ -48,19 +49,19 @@ public class EventViewModelManager
         //_mainPresenterServices.View.Date = DateOnly.FromDateTime(DateTime.Now);
     }
 
-    private EventViewModel CreateEventViewModel(Event? myEvent, string nextEventSlotFormatted)
+    private EventViewModel CreateEventViewModel(Reservation? reservation, string nextEventSlotFormatted)
     {
-        return myEvent == null
+        return reservation == null
             ? new EventViewModel("Libre", "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotFormatted)
-            : new EventViewModel(myEvent.Description, "de " + myEvent.Slot.Start.ToString("HH:mm") + " à " + myEvent.Slot.End.ToString("HH:mm"), nextEventSlotFormatted);
+            : new EventViewModel(reservation.Description, "de " + reservation.Slot.Start.ToString("HH:mm") + " à " + reservation.Slot.End.ToString("HH:mm"), nextEventSlotFormatted);
     }
 
-    private string FormatNextEventSlot(Event? myEvent)
+    private string FormatNextEventSlot(Reservation? reservation)
     {
         string? nextEventSlot;
-        if (myEvent != null)
+        if (reservation != null)
         {
-            nextEventSlot = _myCalendar.NextOccupationSlot(myEvent.IdRoom, myEvent.Date, myEvent.Slot);
+            nextEventSlot = _myCalendar.NextOccupationSlot(reservation.IdRoom, reservation.Date, reservation.Slot);
         }
         else
         {

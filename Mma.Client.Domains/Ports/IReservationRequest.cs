@@ -6,5 +6,5 @@ public interface IReservationRequest
 {
     bool IsValidReservation(Reservation reservation);
 
-    void AddReservation(Reservation reservation);
+    void AddReservation(Reservation reservation, ISet<int> services);
 }

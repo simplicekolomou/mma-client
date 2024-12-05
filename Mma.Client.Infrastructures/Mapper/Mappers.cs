@@ -10,45 +10,26 @@ namespace Mma.Client.Infrastructures.mapper;
 /// </summary>
 public class Mappers : IEventDto
 {
-    private readonly IAllUsers _allUsers;
+    private readonly IUserAndRoomAdo<User> _users;
 
-    /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="Mappers"/>.
-    /// </summary>
-    /// <param name="allUsers">La liste des utilisateurs du système.</param>
-    public Mappers(IAllUsers allUsers)
+    public Mappers(IUserAndRoomAdo<User> users)
     {
-        _allUsers = allUsers;
-    }
-
-    /// <summary>
-    /// Convertit un objet Reservation en un objet Event.
-    /// </summary>
-    /// <param name="reservation">L'objet Reservation à convertir.</param>
-    /// <returns>L'objet Event converti.</returns>
-    public Event ReservationToEvent(Reservation reservation)
-    {
-        User user = _allUsers.GetUserByMatricule(reservation.Matricule)!;
-        return new Event(
-            reservation.IdRoom,
-            reservation.Date,
-            new Slot(reservation.Slot.Start, reservation.Slot.End),
-            reservation.Description,
-            user);
+        _users = users;
     }
 
     /// <summary>
     /// Convertit un objet Event en un objet ReservationInfos.
     /// </summary>
-    /// <param name="eventToConvert">L'objet Event à convertir.</param>
+    /// <param name="reservation">L'objet Event à convertir.</param>
     /// <returns>L'objet ReservationInfos converti.</returns>
-    public ReservationInfos EventToReservation(Event eventToConvert)
+    public ReservationInfos EventToReservation(Reservation reservation)
     {
+        var user = _users.GetById(reservation.Matricule);
         return new ReservationInfos(
-            eventToConvert.IdRoom,
-            new User(eventToConvert.User.Matricule, eventToConvert.User.Name, eventToConvert.User.Email),
-            eventToConvert.Description,
-            eventToConvert.Date,
-            new Slot(eventToConvert.Slot.Start, eventToConvert.Slot.End));
+            reservation.IdRoom,
+            new User(reservation.Matricule, user!.Name, user!.Email),
+            reservation.Description,
+            reservation.Date,
+            new Slot(reservation.Slot.Start, reservation.Slot.End));
     }
 }

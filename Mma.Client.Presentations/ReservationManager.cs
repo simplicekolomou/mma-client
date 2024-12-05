@@ -20,7 +20,7 @@ public class ReservationManager
 
     public void ProcessReservation()
     {
-        if (IsWeekend(_view.ReservationDate))
+        if (IsWeekend(_view.ReservationDate) || !IsWorkingSlot(_view.Slot))
         {
             _view.MyError = "Impossible de réserver un week-end";
             return;
@@ -28,11 +28,12 @@ public class ReservationManager
 
         _view.MyError = string.Empty;
         var reservation = new Reservation(_idRoom, _view.Matricule, _view.ReservationDate, _view.Slot, _view.ReservationDescription, _view.NbPerson);
+        ISet<int> services = new HashSet<int>();//TODO: ajouter le code pour les services
         try
         {
             if (_reservationRequest.IsValidReservation(reservation))
             {
-                _reservationRequest.AddReservation(reservation);
+                _reservationRequest.AddReservation(reservation, services);
             }
         }
         catch (Exception e) when (e is NotFoundUserException or NotFoundRoomException or OutOfCapacityException or OccupiedException or NotAValidSlotException)
