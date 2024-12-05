@@ -1,4 +1,5 @@
-﻿using Mma.Client.Domains.Exceptions;
+﻿using Mma.Client.Domains.Entities;
+using Mma.Client.Domains.Exceptions;
 
 namespace Mma.Client.Domains;
 

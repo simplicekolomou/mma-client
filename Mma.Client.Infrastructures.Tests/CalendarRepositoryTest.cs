@@ -1,7 +1,8 @@
 ﻿using Mma.Client.Domains;
 using Mma.Client.Domains.entities;
-using Mma.Client.Domains.Services;
+using Mma.Client.Domains.Ports;
 using Mma.Client.Infrastructures.exceptions;
+using Mma.Client.Infrastructures.FileStorage;
 
 namespace Mma.Client.Infrastructures.Tests;
 
@@ -62,7 +63,7 @@ public class CalendarRepositoryTest
     public void should_return_events_for_room()
     {
         var myEvent = new Event("LC1", _date, new Slot(new TimeOnly(9, 00), new TimeOnly(10, 00)), "description", new User("AF0001", "name", "email"));
-        _calendarRepository.AddEvent(myEvent);
+        _calendarRepository.AddReservationAndServices(myEvent);
         var events = _calendarRepository.LoadEventsForRoom("LC1", _date);
         Assert.That(events.Count() == 1);
         Assert.That(events.First().Slot == myEvent.Slot);
@@ -86,7 +87,7 @@ public class CalendarRepositoryTest
     public void should_add_event_to_calendar()
     {
         var newEvent = new Event("R001", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(10, 00), new TimeOnly(11, 00)), "description", new User("AF0001", "name", "email"));
-        _calendarRepository.AddEvent(newEvent);
+        _calendarRepository.AddReservationAndServices(newEvent);
         var events = _calendarRepository.LoadEventsForRoom("R001", _date);
         Assert.That(events.Count() == 1);
         Assert.That(events.First().Slot == new Slot(new TimeOnly(10, 00), new TimeOnly(11, 00)));

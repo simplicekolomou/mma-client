@@ -1,6 +1,6 @@
 ﻿using Mma.Client.Domains;
 using Mma.Client.Domains.entities;
-using Mma.Client.Domains.Services;
+using Mma.Client.Domains.Ports;
 using Mma.Client.Presentations.ViewModels;
 
 namespace Mma.Client.Presentations;
@@ -43,8 +43,8 @@ public class EventViewModelManager
     {
         _mainPresenterServices.View.EventViewModel = eventsViewModel;
         _mainPresenterServices.View.Description = eventsViewModel.Description;
-        _mainPresenterServices.View.Slot = ActualSlot();
 
+        //_mainPresenterServices.View.Slot = ActualSlot();
         //_mainPresenterServices.View.Date = DateOnly.FromDateTime(DateTime.Now);
     }
 

@@ -1,6 +1,6 @@
 ﻿using Ical.Net;
 
-namespace Mma.Client.Infrastructures;
+namespace Mma.Client.Infrastructures.FileStorage;
 
 public interface ICalendar
 {

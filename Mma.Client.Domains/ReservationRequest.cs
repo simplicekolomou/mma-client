@@ -1,16 +1,19 @@
-﻿using Mma.Client.Domains.Services;
+﻿using Mma.Client.Domains.Entities;
+using Mma.Client.Domains.Ports;
 
 namespace Mma.Client.Domains;
 
 public class ReservationRequest : IReservationRequest
 {
     private readonly ReservationValidator _validator;
-    private readonly EventService _eventService;
+    private readonly IEventDto _mapper;
+    private readonly ICalendarRepository _calendarRepository;
 
-    public ReservationRequest(ReservationValidator validator, EventService eventService)
+    public ReservationRequest(ReservationValidator validator, IEventDto mapper, ICalendarRepository calendarRepository)
     {
         _validator = validator;
-        _eventService = eventService;
+        _mapper = mapper;
+        _calendarRepository = calendarRepository;
     }
 
     public bool IsValidReservation(Reservation reservation)
@@ -20,6 +23,6 @@ public class ReservationRequest : IReservationRequest
 
     public void AddReservation(Reservation reservation)
     {
-        _eventService.AddReservationEvent(reservation);
+        _calendarRepository.AddReservationAndServices(_mapper.ReservationToEvent(reservation));
     }
 }

@@ -1,6 +1,6 @@
 ﻿using Mma.Client.Domains;
 using Mma.Client.Domains.entities;
-using Mma.Client.Domains.Services;
+using Mma.Client.Domains.Ports;
 using NSubstitute;
 
 namespace Mma.Client.Domains.Tests;
@@ -14,9 +14,9 @@ public class AllUsersTest
     public void Should_return_correct_users_number() {
         User user1 = new User("A123456", "Laurent Dupond", "exemple@gmail.com");
         User user2 = new User("A123457", "Jhon Doe", "exemple@gmail.com");
-        ICsvRepository<User> repository = Substitute.For<ICsvRepository<User>>();
+        IUserAndRoomAdo<User> repository = Substitute.For<IUserAndRoomAdo<User>>();
 
-        repository.Load().Returns(new List<User>{user1, user2});
+        repository.GetAll().Returns(new List<User>{user1, user2});
 
         IAllUsers allUsers = new AllUsers(repository);
 

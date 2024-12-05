@@ -3,7 +3,7 @@ using Ical.Net.Serialization;
 using Mma.Client.Infrastructures.exceptions;
 using Serilog;
 
-namespace Mma.Client.Infrastructures;
+namespace Mma.Client.Infrastructures.FileStorage;
 
 public class CalendarManager
 {

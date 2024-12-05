@@ -1,7 +1,7 @@
 ﻿using Mma.Client.Domains.entities;
-
-namespace Mma.Client.Infrastructures;
 using Serilog;
+
+namespace Mma.Client.Infrastructures.FileStorage;
 
 /// <summary>
 /// Classe représentant un dépôt pour les salles, basé sur un fichier CSV.
@@ -16,6 +16,11 @@ public class RoomRepository : CsvRepository<Room>
     /// <param name="filePath">Le chemin du fichier CSV contenant les données des salles.</param>
     public RoomRepository(string filePath) : base(filePath)
     {
+    }
+
+    public override Room? GetById(string id)
+    {
+        return GetAll().FirstOrDefault(r => r.IdRoom == id);
     }
 
     /// <summary>

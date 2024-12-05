@@ -1,6 +1,8 @@
 ﻿using Mma.Client.Domains;
 using Mma.Client.Domains.entities;
-using Mma.Client.Domains.Services;
+using Mma.Client.Domains.Entities;
+using Mma.Client.Domains.Ports;
+using Mma.Client.Infrastructures.FileStorage;
 using Mma.Client.Infrastructures.mapper;
 
 namespace Mma.Client.Infrastructures.Tests.mapper;
@@ -11,8 +13,8 @@ public class MappersTest
     private readonly string _usersFile = Path.Combine("Resources", "users.csv");
     private readonly string _temporalRooms = Path.Combine("Resources", "temporalRooms.csv");
     private readonly string _temporalUsers = Path.Combine("Resources", "temporalRooms.csv");
-    private ICsvRepository<Room> _roomRepository;
-    private ICsvRepository<User> _userRepository;
+    private IUserAndRoomAdo<Room> _roomRepository;
+    private IUserAndRoomAdo<User> _userRepository;
     private IAllUsers _allUsers;
     private Mappers mapper;
 

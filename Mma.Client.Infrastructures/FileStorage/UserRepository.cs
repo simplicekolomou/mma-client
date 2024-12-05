@@ -1,7 +1,7 @@
 ﻿using Mma.Client.Domains.entities;
 using Serilog;
 
-namespace Mma.Client.Infrastructures;
+namespace Mma.Client.Infrastructures.FileStorage;
 
 /// <summary>
 /// Repository for managing user data stored in a CSV file.
@@ -35,5 +35,10 @@ public class UserRepository : CsvRepository<User>
 
         var user = new User(values[0], values[1], values[2]);
         return user;
+    }
+
+    public override User? GetById(string id)
+    {
+        return GetAll().FirstOrDefault(u => u.Matricule == id);
     }
 }

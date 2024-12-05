@@ -1,4 +1,4 @@
-﻿namespace Mma.Client.Domains;
+﻿namespace Mma.Client.Domains.Entities;
 
 /// <summary>
 /// Représente une réservation avec les détails de la salle, de l'utilisateur, de la date, du créneau horaire, de la description et du nombre de participants.

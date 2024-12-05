@@ -7,8 +7,9 @@ using CommandLine;
 using Mma.Client.App.Exceptions;
 using Mma.Client.Domains;
 using Mma.Client.Domains.entities;
-using Mma.Client.Domains.Services;
+using Mma.Client.Domains.Ports;
 using Mma.Client.Infrastructures;
+using Mma.Client.Infrastructures.FileStorage;
 using Mma.Client.Infrastructures.mapper;
 using Mma.Client.Presentations;
 using Mma.Client.Presentations.Exceptions;
@@ -62,7 +63,7 @@ public partial class App : Application
                         Environment.Exit(1);
                     }
 
-                    ICsvRepository<Room> roomRepository = new RoomRepository("Resources/rooms.csv");
+                    IUserAndRoomAdo<Room> roomRepository = new RoomRepository("Resources/rooms.csv");
                     IAllRooms allRooms = new AllRooms(roomRepository);
                     try
                     {
@@ -83,7 +84,7 @@ public partial class App : Application
                     ICalendarRepository calendarRepository = new CalendarRepository(filePath);
                     IWorkingDaySlot workingDaySlot = new WorkingDaySlot();
                     IMyCalendar myCalendar = new MyCalendar(calendarRepository, workingDaySlot);
-                    ICsvRepository<User> userRepository = new UserRepository("Resources/users.csv");
+                    IUserAndRoomAdo<User> userRepository = new UserRepository("Resources/users.csv");
                     IAllUsers allUsers = new AllUsers(userRepository);
                     IEventDto mappers = new Mappers(allUsers);
                     UserValidator userValidator = new UserValidator(allUsers);
@@ -91,8 +92,7 @@ public partial class App : Application
                     CapacityValidator capacityValidator = new CapacityValidator(allRooms);
                     AvailabilityValidator availabilityValidator = new AvailabilityValidator(myCalendar);
                     ReservationValidator validator = new ReservationValidator(userValidator, roomValidator, capacityValidator, availabilityValidator);
-                    EventService eventService = new EventService(calendarRepository, mappers);
-                    ReservationRequest request = new ReservationRequest(validator, eventService);
+                    ReservationRequest request = new ReservationRequest(validator, mappers, calendarRepository);
 
                     ReservationManager reservationManager = new ReservationManager(request, desktopMainWindow, idRoom);
                     MainPresenterServices services = new MainPresenterServices(desktopMainWindow, allRooms, idRoom, reservationManager);

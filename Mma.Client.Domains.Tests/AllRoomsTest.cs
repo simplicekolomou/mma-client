@@ -1,5 +1,5 @@
 ﻿using Mma.Client.Domains.entities;
-using Mma.Client.Domains.Services;
+using Mma.Client.Domains.Ports;
 using NSubstitute;
 
 namespace Mma.Client.Domains.Tests;
@@ -8,7 +8,7 @@ namespace Mma.Client.Domains.Tests;
 [TestOf(typeof(AllRooms))]
 public class AllRoomsTest
 {
-    private ICsvRepository<Room> _repository;
+    private IUserAndRoomAdo<Room> _repository;
     private AllRooms _allRooms;
     private Room _room1, _room2;
 
@@ -17,14 +17,14 @@ public class AllRoomsTest
     {
         _room1 = new Room("R001", "Room 1", 10);
         _room2 = new Room("R002", "Room 2", 20);
-        _repository = Substitute.For<ICsvRepository<Room>>();
+        _repository = Substitute.For<IUserAndRoomAdo<Room>>();
     }
 
     [Test]
     public void Should_return_correct_rooms_number()
     {
         // Simuler le chargement de plusieurs salles
-        _repository.Load().Returns(new List<Room>{_room1, _room2});
+        _repository.GetAll().Returns(new List<Room>{_room1, _room2});
 
         _allRooms = new AllRooms(_repository);
 
@@ -37,7 +37,7 @@ public class AllRoomsTest
     public void Should_construct_empty_list_when_repository_is_null()
     {
         // Simuler un fichier vide
-        _repository.Load().Returns(new List<Room>());
+        _repository.GetAll().Returns(new List<Room>());
 
         _allRooms = new AllRooms(_repository);
 
@@ -47,7 +47,7 @@ public class AllRoomsTest
     [Test]
     public void Should_return_null_when_room_id_found() {
         // Simuler le chargement de plusieurs salles
-        _repository.Load().Returns(new List<Room>{_room1, _room2});
+        _repository.GetAll().Returns(new List<Room>{_room1, _room2});
 
         _allRooms = new AllRooms(_repository);
 
@@ -60,7 +60,7 @@ public class AllRoomsTest
     [Test]
     public void Should_return_null_when_room_id_not_found() {
         // Simuler le chargement de plusieurs salles
-        _repository.Load().Returns(new List<Room>{_room1, _room2});
+        _repository.GetAll().Returns(new List<Room>{_room1, _room2});
 
         _allRooms = new AllRooms(_repository);
 

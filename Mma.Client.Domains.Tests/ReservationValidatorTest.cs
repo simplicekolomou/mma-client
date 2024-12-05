@@ -1,6 +1,7 @@
 ﻿using Mma.Client.Domains.entities;
+using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Exceptions;
-using Mma.Client.Domains.Services;
+using Mma.Client.Domains.Ports;
 using NSubstitute;
 
 namespace Mma.Client.Domains.Tests;
@@ -100,6 +101,6 @@ public class ReservationValidatorTest
         _allUsers.GetUserByMatricule("A123457").Returns(_user);
         _reservationValidator.AddReservation(reservation);// IsValidReservation(reservation);
 
-        _calendarRepository.Received(1).AddEvent(Arg.Any<Event>());
+        _calendarRepository.Received(1).AddReservationAndServices(Arg.Any<Event>());
     }
 }

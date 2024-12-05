@@ -1,9 +1,9 @@
 ﻿using Mma.Client.Domains.entities;
-using Mma.Client.Domains.Services;
+using Mma.Client.Domains.Ports;
 using Mma.Client.Infrastructures.exceptions;
 using Serilog;
 
-namespace Mma.Client.Infrastructures
+namespace Mma.Client.Infrastructures.FileStorage
 {
     /// <summary>
     /// Classe responsable de la gestion des événements du calendrier.
@@ -40,7 +40,7 @@ namespace Mma.Client.Infrastructures
             return _calendar == null ? Enumerable.Empty<Event>() : _eventManager.SearchForRoomEvents(_calendar, idRoom, date);
         }
 
-        public void AddEvent(Event eventToAdd)
+        public void AddReservationAndServices(Event eventToAdd)
         {
             LoadCalendar();
             if (_calendar != null)

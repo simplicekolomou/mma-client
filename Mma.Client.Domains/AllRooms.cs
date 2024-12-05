@@ -1,5 +1,5 @@
 ﻿using Mma.Client.Domains.entities;
-using Mma.Client.Domains.Services;
+using Mma.Client.Domains.Ports;
 
 namespace Mma.Client.Domains;
 
@@ -14,9 +14,9 @@ public class AllRooms : IAllRooms
     /// Initialise une nouvelle instance de la classe AllRoom avec le repository.
     /// </summary>
     /// <param name="repository">Le dépôt de données pour charger les utilisateurs.</param>
-    public AllRooms(ICsvRepository<Room> repository)
+    public AllRooms(IUserAndRoomAdo<Room> repository)
     {
-        _rooms = repository.Load();
+        _rooms = repository.GetAll();
     }
 
     /// <summary>

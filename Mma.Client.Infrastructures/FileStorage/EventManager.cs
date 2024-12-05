@@ -3,7 +3,7 @@ using Ical.Net.DataTypes;
 using Mma.Client.Domains;
 using Mma.Client.Domains.entities;
 
-namespace Mma.Client.Infrastructures;
+namespace Mma.Client.Infrastructures.FileStorage;
 
 public class EventManager
 {

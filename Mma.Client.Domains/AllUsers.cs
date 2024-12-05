@@ -1,5 +1,5 @@
 ﻿using Mma.Client.Domains.entities;
-using Mma.Client.Domains.Services;
+using Mma.Client.Domains.Ports;
 
 namespace Mma.Client.Domains;
 
@@ -14,9 +14,9 @@ public class AllUsers : IAllUsers
     /// Initialise une nouvelle instance de la classe AllUsers avec le repository.
     /// </summary>
     /// <param name="repository">Le dépôt de données pour charger les utilisateurs.</param>
-    public AllUsers(ICsvRepository<User> repository)
+    public AllUsers(IUserAndRoomAdo<User> repository)
     {
-        _users = repository.Load();
+        _users = repository.GetAll();
     }
 
     public IEnumerable<User> GetUsers()

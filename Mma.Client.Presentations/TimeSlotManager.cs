@@ -1,4 +1,4 @@
-﻿using Mma.Client.Domains.Services;
+﻿using Mma.Client.Domains.Ports;
 using Mma.Client.Presentations.ViewModels;
 
 namespace Mma.Client.Presentations;

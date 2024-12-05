@@ -1,6 +1,6 @@
 ﻿using Mma.Client.Domains.entities;
-using Mma.Client.Domains.Services;
 using Mma.Client.Infrastructures.exceptions;
+using Mma.Client.Infrastructures.FileStorage;
 
 namespace Mma.Client.Infrastructures.Tests;
 
@@ -10,7 +10,7 @@ public class UserRepositoryTest
 {
     private readonly string _path = Path.Combine("Resources", "users.csv");
     private readonly string _temporalPath = Path.Combine("Resources", "temporalUsers.csv");
-    private CsvRepository<User> _userRepository;
+    private UserAndRoomAdo<User> _userRepository;
 
     [SetUp]
     public void Setup()
@@ -37,7 +37,7 @@ public class UserRepositoryTest
         // Arrange
         User user = new User("A123456", "Jean Dupont", "j.dupont@helmo.be");
         // Act
-        IEnumerable<User> users = _userRepository.Load();
+        IEnumerable<User> users = _userRepository.GetAll();
 
         // Assert
         Assert.That(users.Count(), Is.EqualTo(10));

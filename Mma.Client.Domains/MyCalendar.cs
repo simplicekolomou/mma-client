@@ -1,5 +1,5 @@
 ﻿using Mma.Client.Domains.entities;
-using Mma.Client.Domains.Services;
+using Mma.Client.Domains.Ports;
 
 namespace Mma.Client.Domains;
 
