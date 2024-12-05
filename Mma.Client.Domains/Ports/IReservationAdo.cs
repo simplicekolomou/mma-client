@@ -4,7 +4,7 @@ namespace Mma.Client.Domains.Ports;
 
 public interface IReservationAdo
 {
-    long AddREservation(Reservation reservation);
+    int AddReservation(Reservation reservation);
 
     IEnumerable<Reservation> LoadReservationsForToday(string idRoom, DateOnly date);
 }

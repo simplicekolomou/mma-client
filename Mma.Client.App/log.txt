@@ -13,3 +13,8 @@
 2024-12-02 13:37:01.252 +01:00 [INF] Chemin du fichier et/ou identifiant salle incorrect.
 2024-12-02 13:43:20.896 +01:00 [INF] Le chemin n'existe pas!
 2024-12-02 13:45:31.432 +01:00 [INF] Chemin du fichier et/ou identifiant salle incorrect.
+2024-12-05 19:46:10.661 +01:00 [ERR] Errors in command-line args detected
+2024-12-05 19:53:09.696 +01:00 [INF] Chaine de connexion incorrecte.
+2024-12-05 19:53:26.484 +01:00 [INF] Chaine de connexion incorrecte.
+2024-12-05 19:54:57.119 +01:00 [INF] Chaine de connexion incorrecte.
+2024-12-05 20:19:56.695 +01:00 [ERR] Errors in command-line args detected

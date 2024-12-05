@@ -1,19 +1,20 @@
-﻿using Mma.Client.Domains.Entities;
+﻿using Mma.Client.Domains.entities;
+using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
 
 namespace Mma.Client.Domains;
 
 public class RoomValidator
 {
-    private readonly IAllRooms _allRooms;
+    private readonly IUserAndRoomAdo<Room> _rooms;
 
-    public RoomValidator(IAllRooms allRooms)
+    public RoomValidator(IUserAndRoomAdo<Room> rooms)
     {
-        _allRooms = allRooms;
+        _rooms = rooms;
     }
 
     public bool IsExistingRoom(Reservation reservation)
     {
-        return _allRooms.GetRooms().Any(room => room.IdRoom.Equals(reservation.IdRoom));
+        return _rooms.GetAll().Any(room => room.IdRoom.Equals(reservation.IdRoom));
     }
 }

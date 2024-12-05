@@ -1,8 +1,10 @@
 ﻿using Mma.Client.Domains;
 using Mma.Client.Domains.entities;
+using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
 using Mma.Client.Infrastructures.exceptions;
 using Mma.Client.Infrastructures.FileStorage;
+using NSubstitute;
 
 namespace Mma.Client.Infrastructures.Tests;
 
@@ -11,13 +13,15 @@ public class CalendarRepositoryTest
     private readonly string _path = Path.Combine("Resources", "calendar.ics");
     private readonly string _temporalPath = Path.Combine("Resources", "temporalCalendar.ics");
     private ICalendarRepository _calendarRepository;
+    private IUserAndRoomAdo<User> _users;
     private DateOnly _date;
 
     [SetUp]
     public void Setup()
     {
         _date = DateOnly.FromDateTime(DateTime.Now);
-        _calendarRepository = new CalendarRepository(_temporalPath);
+        _users = Substitute.For<IUserAndRoomAdo<User>>();
+        _calendarRepository = new CalendarRepository(_temporalPath, _users);
         // Copie du fichier source vers le fichier temporaire
         File.Copy(_path, _temporalPath, true);
     }
@@ -35,7 +39,7 @@ public class CalendarRepositoryTest
     [Test]
     public void should_throw_InvalidFileException_when_file_path_is_null(){
         Assert.Throws<InvalidFilePathException>(() => {
-            new CalendarRepository(null);
+            new CalendarRepository(null, _users);
         }, "chemin inexistant");
     }
 
@@ -43,14 +47,14 @@ public class CalendarRepositoryTest
     public void should_throw_InvalidFileException_when_file_path_is_empty(){
         Assert.Throws<InvalidFilePathException>(() =>
         {
-            new CalendarRepository("");
+            new CalendarRepository("", _users);
         }, "chemin inexistant");
     }
 
     [Test]
     public void should_throw_InvalidFileException_when_file_path_is_whitespace(){
         Assert.Throws<InvalidFilePathException>(() => {
-            new CalendarRepository(" ");
+            new CalendarRepository(" ", _users);
         }, "chemin inexistant");
     }
 
@@ -62,11 +66,11 @@ public class CalendarRepositoryTest
     [Test]
     public void should_return_events_for_room()
     {
-        var myEvent = new Event("LC1", _date, new Slot(new TimeOnly(9, 00), new TimeOnly(10, 00)), "description", new User("AF0001", "name", "email"));
-        _calendarRepository.AddReservationAndServices(myEvent);
-        var events = _calendarRepository.LoadEventsForRoom("LC1", _date);
-        Assert.That(events.Count() == 1);
-        Assert.That(events.First().Slot == myEvent.Slot);
+        var reservation = new Reservation("LC1", "AF0001", _date, new Slot(new TimeOnly(9, 00), new TimeOnly(10, 00)), "description", 8);
+        _calendarRepository.AddReservationAndServices(reservation, new HashSet<int>());
+        var reservations = _calendarRepository.LoadEventsForRoom("LC1", _date);
+        Assert.That(reservations.Count() == 1);
+        Assert.That(reservations.First().Slot == reservation.Slot);
     }
 
     [Test]
@@ -86,11 +90,11 @@ public class CalendarRepositoryTest
     [Test]
     public void should_add_event_to_calendar()
     {
-        var newEvent = new Event("R001", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(10, 00), new TimeOnly(11, 00)), "description", new User("AF0001", "name", "email"));
-        _calendarRepository.AddReservationAndServices(newEvent);
-        var events = _calendarRepository.LoadEventsForRoom("R001", _date);
-        Assert.That(events.Count() == 1);
-        Assert.That(events.First().Slot == new Slot(new TimeOnly(10, 00), new TimeOnly(11, 00)));
+        var reservation = new Reservation("R001", "AF0001", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(10, 00), new TimeOnly(11, 00)), "description", 8);
+        _calendarRepository.AddReservationAndServices(reservation, new HashSet<int>());
+        var reservations = _calendarRepository.LoadEventsForRoom("R001", _date);
+        Assert.That(reservations.Count() == 1);
+        Assert.That(reservations.First().Slot == new Slot(new TimeOnly(10, 00), new TimeOnly(11, 00)));
     }
 
 }

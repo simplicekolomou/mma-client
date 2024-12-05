@@ -31,6 +31,8 @@ public interface IMainView
 
     IList<TimeSlotViewModel> TimeSlotViewModels { get; set; }
 
+    ISet<int> GetToggleKeys();
+
     //Les événements
     event EventHandler<EventArgs> AddReservation;
 

@@ -32,7 +32,7 @@ public class MainPresenter
 
     public void InitializeRoomViewModel()
     {
-        var room = _mainPresenterServices.AllRooms.GetRoomById(_mainPresenterServices.IdRoom);
+        var room = _mainPresenterServices.AllRooms.GetById(_mainPresenterServices.IdRoom);
         if (room == null)
         {
             throw new RoomNotFoundException($"Room with ID {_mainPresenterServices.IdRoom} does not exist.");

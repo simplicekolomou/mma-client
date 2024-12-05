@@ -1,19 +1,20 @@
-﻿using Mma.Client.Domains.Ports;
+﻿using Mma.Client.Domains.entities;
+using Mma.Client.Domains.Ports;
 
 namespace Mma.Client.Domains;
 
 public class CapacityValidator
 {
-    private readonly IAllRooms _allRooms;
+    private readonly IUserAndRoomAdo<Room> _rooms;
 
-    public CapacityValidator(IAllRooms allRooms)
+    public CapacityValidator(IUserAndRoomAdo<Room> rooms)
     {
-        _allRooms = allRooms;
+        _rooms = rooms;
     }
 
     public bool IsCapacitySufficient(string idRoom, int nbPersonnes)
     {
-        var room = _allRooms.GetRoomById(idRoom);
+        var room = _rooms.GetById(idRoom);
         return room?.Capacity >= nbPersonnes;
     }
 }

@@ -1,5 +1,4 @@
-﻿using Mma.Client.Domains.entities;
-using Mma.Client.Domains.Entities;
+﻿using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
 using MySql.Data.MySqlClient;
 

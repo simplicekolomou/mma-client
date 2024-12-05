@@ -16,11 +16,9 @@ public class ConnexionManager : IDisposable
 
     public IDbConnection GetOpenConnection()
     {
-        if (_connection.State == ConnectionState.Closed)
-        {
-            _connection = new MySqlConnection(_connectionString);
-            _connection.Open();
-        }
+        ((IDisposable)_connection)?.Dispose();
+        _connection = new MySqlConnection(_connectionString);
+        _connection.Open();
 
         return _connection;
     }

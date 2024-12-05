@@ -192,4 +192,13 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     {
         DateForTimeSlotViewModelsChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    public ISet<int> GetToggleKeys() =>
+        new HashSet<int>
+        {
+            Toggle1.IsChecked == true ? 1 : 0,
+            Toggle2.IsChecked == true ? 2 : 0,
+            Toggle3.IsChecked == true ? 3 : 0,
+            Toggle4.IsChecked == true ? 4 : 0
+        }.Where(key => key != 0).ToHashSet();
 }

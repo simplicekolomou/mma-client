@@ -1,4 +1,4 @@
-﻿using Mma.Client.Domains;
+﻿using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
 using MySql.Data.MySqlClient;
 
@@ -22,22 +22,43 @@ public class ReservationAndServiceAdoImp : IReservationAndServiceAdo
             _connexionManager.BeginTransaction();
             try
             {
-                using (MySqlCommand command = new MySqlCommand(query, connection))
+                foreach (var serviceId in services.Values.SelectMany(s => s))
                 {
-                    command.Parameters.AddWithValue("@idReservation", services.Keys);
-                    command.Parameters.AddWithValue("@idService", services.Values);
-                    command.ExecuteNonQuery();
+                    using (MySqlCommand command = new MySqlCommand(query, connection))
+                    {
+                        command.Parameters.AddWithValue("@idReservation", services.Keys.First());
+                        command.Parameters.AddWithValue("@idService", serviceId);
+                        command.ExecuteNonQuery();
+                    }
                 }
+
+                _connexionManager.CommitTransaction();
             }
-            catch (Exception e)
+            catch (MySqlException e)
             {
                 _connexionManager.RollbackTransaction();
+                throw;
             }
         }
     }
 
-    public IEnumerable<ReservationService> GetReservationServices()
+    public IList<Service> GetReservationServices(int idReservation)
     {
-        return new List<ReservationService>();
+        IList<Service> services = new List<Service>();
+        using (var connection = (MySqlConnection)_connexionManager.GetOpenConnection())
+        {
+            string query = "SELECT * FROM services";
+            using (MySqlCommand command = new MySqlCommand(query, connection))
+            {
+                using (MySqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        services.Add(new Service(reader.GetInt32("id"), reader.GetString("description")));
+                    }
+                }
+            }
+        }
+        return services;
     }
 }

@@ -10,6 +10,7 @@
         xmlns:views="clr-namespace:Mma.Client.Views"
         x:DataType="presenters:IMainView"
         DataContext="{Binding $self}"
+
         Title="Stub UE36-AI">
     <Grid ColumnDefinitions="Auto, *" Background="LightGray">
         <TabControl Background="LightGray">
@@ -52,6 +53,40 @@
                     <NumericUpDown Name="NbPersonneInput" Value="1" Minimum="1" Increment="1" Width="200" HorizontalAlignment="Left" Margin="0" Foreground="Gray" Background="LightGray" BorderThickness="0.5"/>
                     <Label FontSize="15" Foreground="Black" Margin="0, 5, 0, 0">Description</Label>
                     <TextBox Name="ReservationDescriptionTextBox" Foreground="White" Watermark="La description de l'événement" BorderThickness="0.5"/>
+                    <TextBlock Text="Services à prévoir : " FontSize="15" Foreground="Black" Margin="0, 5, 0, 0"/>
+                    <UniformGrid Rows="1" Columns="4" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="10">
+                        <!-- Toggle 1 -->
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <TextBlock Text="Café et boisson" FontSize="10" Foreground="Black" HorizontalAlignment="Center" Margin="0,0,0,5" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+                                <ToggleSwitch Name="Toggle1" IsChecked="True"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Toggle 2 -->
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <TextBlock Text="Nourriture" FontSize="10" Foreground="Black" HorizontalAlignment="Center" Margin="0,0,0,5" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+                                <ToggleSwitch Name="Toggle2" IsChecked="False" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Toggle 3 -->
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <TextBlock Text="Projecteur" FontSize="10" Foreground="Black" HorizontalAlignment="Center" Margin="0,0,0,5" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+                                <ToggleSwitch Name="Toggle3" IsChecked="True" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Toggle 4 -->
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <TextBlock Text="Matériel sonore" FontSize="10" Foreground="Black" HorizontalAlignment="Center" Margin="0,0,0,5" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+                                <ToggleSwitch Name="Toggle4" IsChecked="False" />
+                            </StackPanel>
+                        </StackPanel>
+                    </UniformGrid>
                     <Button Name="ReservationButton" Click="OnReservationButton_Clicked" Background="Navy" Margin="0, 10, 0, 0" Width="300" Height="30" HorizontalAlignment="Center" Content="Reserver" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsHitTestVisible="True" BorderThickness="0.5"/>
                 </StackPanel>
             </TabItem>

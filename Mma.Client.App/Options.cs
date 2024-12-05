@@ -2,6 +2,7 @@
 using System.IO;
 using CommandLine;
 using Mma.Client.App.Exceptions;
+using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Ports;
 using Mma.Client.Presentations.Exceptions;
 
@@ -15,24 +16,40 @@ public class Options
     /// <summary>
     /// Chemin du fichier .ics.
     /// </summary>
-    [Option('f', "filePath", Required = true, HelpText = "Chemin du fichier .ics.")]
+    [Option('f', "filePath", HelpText = "Chemin du fichier .ics.", SetName = "file")]
     public string FilePath { get; set; } = string.Empty;
 
     /// <summary>
     /// Identifiant de la salle.
     /// </summary>
-
     [Option('r', "idRoom", Required = true, HelpText = "Identifiant de la salle.")]
     public string IdRoom { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Chaine de connexion.
+    /// </summary>
+    [Option('c', "connectionString", HelpText = "Chaine de connexion.", SetName = "db")]
+    public string ConnectionString { get; set; } = string.Empty;
 
     /// <summary>
     /// Valide les options fournies.
     /// </summary>
     public void ValidateOptions()
     {
-        if (string.IsNullOrWhiteSpace(FilePath) || string.IsNullOrWhiteSpace(IdRoom) || !Directory.Exists(FilePath))
+        if (!string.IsNullOrWhiteSpace(FilePath) && !string.IsNullOrWhiteSpace(IdRoom))
         {
-            throw new InvalidArgumentsException("Chemin du fichier et/ou identifiant salle incorrect.");
+            if (!Directory.Exists(FilePath))
+            {
+                throw new InvalidArgumentsException("Chemin du fichier incorrect.");
+            }
+        }
+        else if (!string.IsNullOrWhiteSpace(ConnectionString))
+        {
+            // Validation de la chaîne de connexion si nécessaire
+        }
+        else
+        {
+            throw new InvalidArgumentsException("Options incorrectes.");
         }
     }
 
@@ -41,9 +58,10 @@ public class Options
     /// </summary>
     /// <param name="allRooms">Instance de IAllRooms pour vérifier les salles.</param>
     /// <param name="idRoom">Identifiant de la salle à valider.</param>
-    public void RoomValidator(IAllRooms allRooms, string idRoom)
+    public void RoomValidator(IUserAndRoomAdo<Room> rooms, string idRoom)
     {
-        if (allRooms.GetRoomById(idRoom) == null)
+        var room = rooms.GetById(idRoom);
+        if (room == null)
         {
             throw new RoomNotFoundException($"La salle avec l'identifiant {idRoom} n'existe pas.");
         }

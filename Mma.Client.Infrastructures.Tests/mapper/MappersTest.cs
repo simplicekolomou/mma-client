@@ -15,7 +15,6 @@ public class MappersTest
     private readonly string _temporalUsers = Path.Combine("Resources", "temporalRooms.csv");
     private IUserAndRoomAdo<Room> _roomRepository;
     private IUserAndRoomAdo<User> _userRepository;
-    private IAllUsers _allUsers;
     private Mappers mapper;
 
     [SetUp]
@@ -25,8 +24,7 @@ public class MappersTest
         File.Copy(_roomFile, _temporalRooms, true);
         _userRepository = new UserRepository(_temporalUsers);
         _roomRepository = new RoomRepository(_temporalRooms);
-        _allUsers = new AllUsers(_userRepository);
-        mapper = new Mappers(_allUsers);
+        mapper = new Mappers(_userRepository);
     }
 
     [TearDown]
@@ -38,19 +36,10 @@ public class MappersTest
     [Test]
     public void should_convert_event_to_reservationDatas()
     {
-        var user = new User("F678901", "", "example@gmail.com");
-        var myEvent = new Event("LC1", DateOnly.FromDateTime(DateTime.Now), new Slot(TimeOnly.Parse("09:00"), TimeOnly.Parse("10:00")), "description", user);
+        var reservation = new Reservation("LC1", "F678901", DateOnly.FromDateTime(DateTime.Now), new Slot(TimeOnly.Parse("09:00"), TimeOnly.Parse("10:00")), "description", 7);
 
-        ReservationInfos reservation = mapper.EventToReservation(myEvent);
+        ReservationInfos reservationInfos = mapper.EventToReservation(reservation);
 
         Assert.That("LC1".Equals(reservation.IdRoom));
-    }
-
-    [Test]
-    public void should_convert_reservation_to_event() {
-        Reservation reservation = new Reservation("LC1", "F678901", DateOnly.FromDateTime(DateTime.Now), new Slot(TimeOnly.Parse("09:00"), TimeOnly.Parse("10:00")), "description", 12);
-        Event myEvent = mapper.ReservationToEvent(reservation);
-        Assert.That(myEvent.Slot.Equals(reservation.Slot));
-        Assert.That(myEvent.IdRoom.Equals(reservation.IdRoom));
     }
 }

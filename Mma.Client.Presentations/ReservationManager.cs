@@ -28,7 +28,7 @@ public class ReservationManager
 
         _view.MyError = string.Empty;
         var reservation = new Reservation(_idRoom, _view.Matricule, _view.ReservationDate, _view.Slot, _view.ReservationDescription, _view.NbPerson);
-        ISet<int> services = new HashSet<int>();//TODO: ajouter le code pour les services
+        ISet<int> services = _view.GetToggleKeys();
         try
         {
             if (_reservationRequest.IsValidReservation(reservation))
