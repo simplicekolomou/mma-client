@@ -106,19 +106,21 @@ namespace Mma.Client.App
         {
             IUserAndRoomAdo<User> userRepository = new UserRepository("Resources/users.csv");
             ICalendarRepository calendarRepository = new CalendarRepository(filePath, userRepository);
-            InitializeMainWindow(desktopMainWindow, calendarRepository);
+            IServiceAdo serviceAdo = new ServiceRepository("Resources/services.csv");
+            InitializeMainWindow(desktopMainWindow, calendarRepository, serviceAdo);
         }
 
         private void InitializeFromDatabase(string connectionString, MainWindow desktopMainWindow)
         {
             ConnexionManager connexionManager = new ConnexionManager(connectionString);
             IReservationAdo reservationAdo = new ReservationAdoImp(connexionManager);
-            IReservationAndServiceAdo serviceAdo = new ReservationAndServiceAdoImp(connexionManager);
-            ICalendarRepository calendarRepository = new ReservationService(reservationAdo, serviceAdo);
-            InitializeMainWindow(desktopMainWindow, calendarRepository);
+            IServiceAdo serviceAdo = new ServiceAdoImp(connexionManager);
+            IReservationAndServiceAdo reservationServiceAdo = new ReservationAndServiceAdoImp(connexionManager);
+            ICalendarRepository calendarRepository = new ReservationService(reservationAdo, reservationServiceAdo);
+            InitializeMainWindow(desktopMainWindow, calendarRepository, serviceAdo);
         }
 
-        private void InitializeMainWindow(MainWindow desktopMainWindow, ICalendarRepository calendarRepository)
+        private void InitializeMainWindow(MainWindow desktopMainWindow, ICalendarRepository calendarRepository, IServiceAdo serviceAdo)
         {
             IWorkingDaySlot workingDaySlot = new WorkingDaySlot();
             IMyCalendar myCalendar = new MyCalendar(calendarRepository, workingDaySlot);
@@ -134,7 +136,7 @@ namespace Mma.Client.App
             ReservationManager reservationManager = new ReservationManager(request, desktopMainWindow, _idRoom);
             MainPresenterServices services = new MainPresenterServices(desktopMainWindow, rooms, _idRoom, reservationManager);
 
-            var presenter = new MainPresenter(myCalendar, services);
+            var presenter = new MainPresenter(myCalendar, services, serviceAdo);
             TimeSlotManager timeSlotManager = new TimeSlotManager(myCalendar, desktopMainWindow, _idRoom);
             EventViewModelManager eventViewModelManager = new EventViewModelManager(myCalendar, services);
 

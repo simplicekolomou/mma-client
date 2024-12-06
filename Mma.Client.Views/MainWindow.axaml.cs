@@ -90,6 +90,21 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TimeSlotViewModels)));
         }
     }
+
+    private ObservableCollection<ServiceViewModel> _serViewModels = new ObservableCollection<ServiceViewModel>();
+    public IList<ServiceViewModel> Services
+    {
+        get => _serViewModels;
+        set
+        {
+            _serViewModels.Clear();
+            foreach (var viewModel in value)
+            {
+                _serViewModels.Add(viewModel);
+            }
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Services)));
+        }
+    }
     public new event PropertyChangedEventHandler? PropertyChanged;
 
     private TimeOnly AdaptSlot(TimeOnly time) => time.Minute < 30 ? new TimeOnly(time.Hour, 0) : new TimeOnly(time.Hour, 30);
@@ -194,11 +209,5 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     }
 
     public ISet<int> GetToggleKeys() =>
-        new HashSet<int>
-        {
-            Toggle1.IsChecked == true ? 1 : 0,
-            Toggle2.IsChecked == true ? 2 : 0,
-            Toggle3.IsChecked == true ? 3 : 0,
-            Toggle4.IsChecked == true ? 4 : 0
-        }.Where(key => key != 0).ToHashSet();
+        Services.Where(service => service.IsCheck).Select(service => service.IdService).ToHashSet();
 }

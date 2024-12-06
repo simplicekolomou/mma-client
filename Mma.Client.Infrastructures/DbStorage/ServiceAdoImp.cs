@@ -13,9 +13,9 @@ public class ServiceAdoImp : IServiceAdo
         _connexionManager = connexionManager;
     }
 
-    public IEnumerable<Service> GetAll()
+    public IDictionary<int, string> GetAll()
     {
-        IList<Service> services = new List<Service>();
+        IDictionary<int, string> services = new Dictionary<int, string>();
         using (var connection = (MySqlConnection)_connexionManager.GetOpenConnection())
         {
             var query = "SELECT * FROM services";
@@ -25,7 +25,7 @@ public class ServiceAdoImp : IServiceAdo
                 {
                     while (reader.Read())
                     {
-                        services.Add(new Service(reader.GetInt32("id"), reader.GetString("description")));
+                        services.Add(reader.GetInt32("id"), reader.GetString("description"));
                     }
                 }
             }

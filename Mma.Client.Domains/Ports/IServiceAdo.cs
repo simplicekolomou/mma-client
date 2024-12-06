@@ -4,7 +4,7 @@ namespace Mma.Client.Domains.Ports;
 
 public interface IServiceAdo
 {
-    IEnumerable<Service> GetAll();
+    IDictionary<int, string> GetAll();
 
     Service? GetById(int id);
 }

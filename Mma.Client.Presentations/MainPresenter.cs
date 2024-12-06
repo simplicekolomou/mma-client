@@ -1,4 +1,5 @@
 ﻿using Mma.Client.Domains.Ports;
+using Mma.Client.Domains.Services;
 using Mma.Client.Presentations.Exceptions;
 using Mma.Client.Presentations.ViewModels;
 
@@ -12,14 +13,19 @@ public class MainPresenter
     private readonly MainPresenterServices _mainPresenterServices;
     private readonly TimeSlotManager _timeSlotManager;
     private readonly EventViewModelManager _eventViewModelManager;
+    private readonly ServicesManager _servicesManager;
+    private readonly IServiceAdo _serviceAdo;
 
-    public MainPresenter(IMyCalendar myCalendar, MainPresenterServices services)
+    public MainPresenter(IMyCalendar myCalendar, MainPresenterServices services, IServiceAdo serviceAdo)
     {
+        _serviceAdo = serviceAdo;
         _mainPresenterServices = services;
         _timeSlotManager = new TimeSlotManager(myCalendar, _mainPresenterServices.View, _mainPresenterServices.IdRoom);
         _eventViewModelManager = new EventViewModelManager(myCalendar, _mainPresenterServices);
         _mainPresenterServices.View.TimeSlotViewModels = new List<TimeSlotViewModel>();
         _mainPresenterServices.View.AddReservation += (sender, args) => OnAddEvent();
+        _mainPresenterServices.View.Services = new List<ServiceViewModel>();
+        _servicesManager = new ServicesManager(_mainPresenterServices.View, _serviceAdo);
         _mainPresenterServices.View.DateForTimeSlotViewModelsChanged += (sender, args) => OnDateForTimeSlotViewModelsChanged();
     }
 
@@ -28,6 +34,7 @@ public class MainPresenter
         InitializeRoomViewModel();
         _eventViewModelManager.InitializeEventViewModel();
         _timeSlotManager.LoadTimeSlotViewModelsForDate(_mainPresenterServices.View.Date);
+        _servicesManager.LoadServices();
     }
 
     public void InitializeRoomViewModel()

@@ -31,6 +31,8 @@ public interface IMainView
 
     IList<TimeSlotViewModel> TimeSlotViewModels { get; set; }
 
+    IList<ServiceViewModel> Services { get; set; }
+
     ISet<int> GetToggleKeys();
 
     //Les événements

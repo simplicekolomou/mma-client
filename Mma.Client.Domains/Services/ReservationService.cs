@@ -6,12 +6,12 @@ namespace Mma.Client.Domains.Services;
 public class ReservationService : ICalendarRepository
 {
     private readonly IReservationAdo _reservationAdo;
-    private readonly IReservationAndServiceAdo _serviceAdo;
+    private readonly IReservationAndServiceAdo _reservationServiceAdo;
 
-    public ReservationService(IReservationAdo reservationAdo, IReservationAndServiceAdo serviceAdo)
+    public ReservationService(IReservationAdo reservationAdo, IReservationAndServiceAdo reservationServiceAdo)
     {
         _reservationAdo = reservationAdo;
-        _serviceAdo = serviceAdo;
+        _reservationServiceAdo = reservationServiceAdo;
     }
 
     public IEnumerable<Reservation> LoadEventsForRoom(string idRoom, DateOnly date)
@@ -23,7 +23,7 @@ public class ReservationService : ICalendarRepository
     {
         int reservationId = _reservationAdo.AddReservation(reservation);
         IDictionary<int, IList<int>> services = PrepareServices(reservationId, selectedServices);
-        _serviceAdo.AddReservationServices(services);
+        _reservationServiceAdo.AddReservationServices(services);
     }
 
     private IDictionary<int, IList<int>> PrepareServices(int reservationId, ISet<int> selectedServices)
