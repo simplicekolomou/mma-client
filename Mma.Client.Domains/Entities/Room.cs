@@ -1,9 +1,9 @@
 ﻿namespace Mma.Client.Domains.entities;
 
 /// <summary>
-/// Represents a room with an ID, name, and capacity.
+/// This record represents a room in the system
 /// </summary>
-/// <param name="IdRoom">The unique identifier for the room.</param>
-/// <param name="Name">The name of the room.</param>
-/// <param name="Capacity">The capacity of the room.</param>
+/// <param name="IdRoom">The room's id.</param>
+/// <param name="Name">The room's name</param>
+/// <param name="Capacity">The room's capacity.</param>
 public record Room(string IdRoom, string Name, int Capacity){};

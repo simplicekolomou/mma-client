@@ -22,17 +22,19 @@ public class MainPresenterTest
     private TimeSlotManager _timeSlotManager;
     private IMainView _view;
     private ReservationManager _reservationManager;
+    private IServiceAdo _serviceAdo;
 
     [SetUp]
     public void SetUp()
     {
+        _serviceAdo = Substitute.For<IServiceAdo>();
         _view = Substitute.For<IMainView>();
         _myCalendar = Substitute.For<IMyCalendar>();
         _rooms = Substitute.For<IUserAndRoomAdo<Room>>();
         _reservationRequest = Substitute.For<IReservationRequest>();
         _reservationManager = Substitute.For<ReservationManager>(_reservationRequest, _view, "R001");
         _services = Substitute.For<MainPresenterServices>(_view, _rooms, "R001", _reservationManager);
-        _presenter = new MainPresenter(_myCalendar, _services);
+        _presenter = new MainPresenter(_myCalendar, _services, _serviceAdo);
         _timeSlotManager = Substitute.For<TimeSlotManager>(_myCalendar, _view, "R001");
     }
 

@@ -1,14 +1,15 @@
 ﻿namespace Mma.Client.Domains.Exceptions;
 
 /// <summary>
-/// Exception levée lorsqu'un utilisateur n'est pas trouvé.
+/// This class represents an exception that is thrown when a user is not found.
 /// </summary>
 public class NotFoundUserException : Exception
 {
     /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="NotFoundUserException"/> avec un message d'erreur spécifié.
+    /// Initializes a new instance of the <see cref="NotFoundUserException"/> class.
+    /// Constructor.
     /// </summary>
-    /// <param name="message">Le message qui décrit l'erreur.</param>
+    /// <param name="message">The error message.</param>
     public NotFoundUserException(string message) : base(message)
     {
     }

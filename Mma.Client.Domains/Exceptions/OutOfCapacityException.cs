@@ -1,14 +1,15 @@
 ﻿namespace Mma.Client.Domains.Exceptions;
 
 /// <summary>
-/// Exception levée lorsque la capacité de la salle n'est pas suffisante.
+/// This class represents an exception that is thrown when a capacity is exceeded.
 /// </summary>
 public class OutOfCapacityException : Exception
 {
     /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="OutOfCapacityException"/> avec un message d'erreur spécifié.
+    /// Initializes a new instance of the <see cref="OutOfCapacityException"/> class.
+    /// Constructor.
     /// </summary>
-    /// <param name="message">Le message qui décrit l'erreur.</param>
+    /// <param name="message">The error message.</param>
     public OutOfCapacityException(string message) : base(message)
     {
     }

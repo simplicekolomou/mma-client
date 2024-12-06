@@ -1,13 +1,13 @@
 ﻿namespace Mma.Client.Domains.Entities;
 
 /// <summary>
-/// Représente une réservation avec les détails de la salle, de l'utilisateur, de la date, du créneau horaire, de la description et du nombre de participants.
+/// This record represents a reservation.
 /// </summary>
-/// <param name="IdRoom">L'ID de la salle.</param>
-/// <param name="Matricule">Le matricule de l'utilisateur.</param>
-/// <param name="Date">La date de la réservation.</param>
-/// <param name="Slot">Le créneau horaire de la réservation.</param>
-/// <param name="Description">La description de la réservation.</param>
-/// <param name="NbParticipants">Le nombre de participants à la réservation.</param>
+/// <param name="IdRoom">The room's id.</param>
+/// <param name="Matricule">The user's id</param>
+/// <param name="Date">The date of reservation.</param>
+/// <param name="Slot">The of reservation.</param>
+/// <param name="Description">The description of reservation.</param>
+/// <param name="NbParticipants">The number of people.</param>
 public record Reservation(string IdRoom, string Matricule, DateOnly Date, Slot Slot, string Description, int NbParticipants)
 {}

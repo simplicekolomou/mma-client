@@ -1,14 +1,15 @@
 ﻿namespace Mma.Client.Domains.Exceptions;
 
 /// <summary>
-/// Exception levée lorsque la salle est occupée.
+/// This class represents an exception that is thrown when a resource is already occupied.
 /// </summary>
 public class OccupiedException : Exception
 {
     /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="OccupiedException"/> avec un message d'erreur spécifié.
+    /// Initializes a new instance of the <see cref="OccupiedException"/> class.
+    /// Constructor.
     /// </summary>
-    /// <param name="message">Le message qui décrit l'erreur.</param>
+    /// <param name="message">The error message.</param>
     public OccupiedException(string message) : base(message)
     {
     }
