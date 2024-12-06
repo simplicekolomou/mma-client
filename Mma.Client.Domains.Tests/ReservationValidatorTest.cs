@@ -19,7 +19,6 @@ public class ReservationValidatorTest
     private IUserAndRoomAdo<Room> _rooms;
     private IUserAndRoomAdo<User> _users;
     private IMyCalendar _calendar;
-    private IEventDto _mapper;
     private ReservationValidator _reservationValidator;
     private Reservation _reservation;
     private User _user;
@@ -28,15 +27,15 @@ public class ReservationValidatorTest
     [SetUp]
     public void SetUp()
     {
+        _calendar = Substitute.For<IMyCalendar>();
         _calendarRepository = Substitute.For<ICalendarRepository>();
         _users = Substitute.For<IUserAndRoomAdo<User>>();
         _rooms = Substitute.For<IUserAndRoomAdo<Room>>();
-        _roomValidator = Substitute.For<RoomValidator>();
-        _userValidator = Substitute.For<UserValidator>();
-        _capacityValidator = Substitute.For<CapacityValidator>();
+        _roomValidator = Substitute.For<RoomValidator>(_rooms);
+        _userValidator = Substitute.For<UserValidator>(_users);
+        _capacityValidator = Substitute.For<CapacityValidator>(_rooms);
+        _availabilityValidator = new AvailabilityValidator(_calendar);
         _reservationRequest = new ReservationRequest(_reservationValidator, _calendarRepository);
-        _calendar = Substitute.For<IMyCalendar>();
-        _mapper = Substitute.For<IEventDto>();
         _reservationValidator = new ReservationValidator(_userValidator, _roomValidator, _capacityValidator, _availabilityValidator);
         _reservation = new Reservation( "LC1", "A123456", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(9, 0), new TimeOnly(10, 0)), "Description", 9);
         _user = new User("A123456", "Jhon Doe", "exemple@gmail.com");
@@ -71,19 +70,6 @@ public class ReservationValidatorTest
     }
 
     [Test]
-    public void Should_throws_OccupiedException_when_room_occupied()
-    {
-        Room room = new Room("LC2", "Room 1", 15);
-        Reservation reservation = new Reservation("LC2", "A123457", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(9, 0), new TimeOnly(10, 0)), "Description", 9);
-        User user2 = new User("A123457", "Jane Doe", "");
-        _users.GetAll().Returns(new List<User> { user2 });
-        _rooms.GetAll().Returns(new List<Room> { room });
-        _calendar.BuildCalendar("LC2", _reservation.Date).Returns(new Dictionary<Slot, Availability> { { new Slot(new TimeOnly(9, 0), new TimeOnly(10, 0)), Availability.Occupied } });
-        _rooms.GetById("LC2").Returns(room);
-        Assert.Throws<OccupiedException>(() => _reservationValidator.IsValidReservation(reservation));
-    }
-
-    [Test]
     public void Should_return_true_when_reservation_is_valid()
     {
         Reservation reservation = new Reservation("LC1", "A123456", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(9, 0), new TimeOnly(10, 0)), "Description", 3);
@@ -108,8 +94,25 @@ public class ReservationValidatorTest
         _calendar.BuildCalendar("LC1", reservation.Date).Returns(new Dictionary<Slot, Availability> { { new Slot(new TimeOnly(11, 0), new TimeOnly(12, 0)), Availability.Available } });
         _rooms.GetById("LC1").Returns(_room);
         _users.GetById("A123457").Returns(_user);
-        _reservationRequest.AddReservation(reservation, new HashSet<int>());// IsValidReservation(reservation);
+        var services = new HashSet<int>(); // Assurez-vous que ce HashSet contient les valeurs appropriées
+        _reservationRequest.AddReservation(reservation, services);
 
-        _calendarRepository.Received(1).AddReservationAndServices(Arg.Any<Reservation>(), new HashSet<int>());
+        _calendarRepository.Received(1).AddReservationAndServices(reservation, services);
+    }
+
+    [Test]
+    public void Should_throws_OccupiedException_when_room_occupied()
+    {
+        Room room = new Room("LC2", "Room 1", 15);
+        Reservation reservation = new Reservation("LC2", "A123457", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(9, 0), new TimeOnly(10, 0)), "Description", 9);
+        User user2 = new User("A123457", "Jane Doe", "");
+
+        _users.GetAll().Returns(new List<User> { user2 });
+        _rooms.GetAll().Returns(new List<Room> { room });
+        _rooms.GetById("LC2").Returns(room);
+        _calendar.BuildCalendar(reservation.IdRoom, reservation.Date).Returns(new Dictionary<Slot, Availability> { { new Slot(new TimeOnly(9, 0), new TimeOnly(10, 0)), Availability.Occupied } });
+        _calendar.VerifyAvailability(room.IdRoom, reservation.Date, reservation.Slot).Returns(new Reservation("LC2", "A123457", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(9, 0), new TimeOnly(10, 0)), "Description", 9));
+
+        Assert.Throws<OccupiedException>(() => _reservationValidator.IsValidReservation(reservation));
     }
 }

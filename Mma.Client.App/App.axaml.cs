@@ -9,10 +9,8 @@ using Mma.Client.Domains;
 using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Ports;
 using Mma.Client.Domains.Services;
-using Mma.Client.Infrastructures;
 using Mma.Client.Infrastructures.DbStorage;
 using Mma.Client.Infrastructures.FileStorage;
-using Mma.Client.Infrastructures.mapper;
 using Mma.Client.Presentations;
 using Mma.Client.Presentations.Exceptions;
 using Mma.Client.Views;
@@ -126,7 +124,6 @@ namespace Mma.Client.App
             IMyCalendar myCalendar = new MyCalendar(calendarRepository, workingDaySlot);
             IUserAndRoomAdo<User> users = new UserRepository("Resources/users.csv");
             IUserAndRoomAdo<Room> rooms = new RoomRepository("Resources/rooms.csv");
-            IEventDto mappers = new Mappers(users);
             UserValidator userValidator = new UserValidator(users);
             RoomValidator roomValidator = new RoomValidator(rooms);
             CapacityValidator capacityValidator = new CapacityValidator(rooms);
