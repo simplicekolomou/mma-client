@@ -3,18 +3,25 @@ using Mma.Client.Presentations;
 
 namespace Mma.Client.Views;
 
+/// <summary>
+/// This class is responsible for refreshing the view.
+/// </summary>
 public class RefreshEventViewModel
 {
     private Timer? _timer;
     private EventViewModelManager _eventViewModelManager;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RefreshEventViewModel"/> class.
+    /// </summary>
+    /// <param name="eventViewModelManager">The event view model manager.</param>
     public RefreshEventViewModel(EventViewModelManager eventViewModelManager)
     {
         _eventViewModelManager = eventViewModelManager;
     }
 
     /// <summary>
-    /// Démarre le rafraîchissement périodique.
+    /// This method starts the refreshing process.
     /// </summary>
     public void StartRefreshing()
     {
@@ -27,7 +34,7 @@ public class RefreshEventViewModel
     }
 
     /// <summary>
-    /// Rafraîchit la vue.
+    /// This method refresh the data of event view model.
     /// </summary>
     public void Refresh()
     {

@@ -6,12 +6,20 @@ using Mma.Client.Presentations.ViewModels;
 
 namespace Mma.Client.Presentations;
 
+/// <summary>
+/// This class is responsible for managing the EventViewModel.
+/// </summary>
 public class EventViewModelManager
 {
     private readonly IMyCalendar _myCalendar;
     private readonly MainPresenterServices _mainPresenterServices;
     private readonly DateOnly _date;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EventViewModelManager"/> class.
+    /// </summary>
+    /// <param name="myCalendar">The calendar.</param>
+    /// <param name="mainPresenterServices">The main presenter.</param>
     public EventViewModelManager(IMyCalendar myCalendar, MainPresenterServices mainPresenterServices)
     {
         _myCalendar = myCalendar;
@@ -19,6 +27,9 @@ public class EventViewModelManager
         _date = DateOnly.FromDateTime(DateTime.Now);
     }
 
+    /// <summary>
+    /// This method initializes the EventViewModel.
+    /// </summary>
     public void InitializeEventViewModel()
     {
         EventViewModel eventsViewModel;

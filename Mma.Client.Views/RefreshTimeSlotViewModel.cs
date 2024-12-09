@@ -5,7 +5,7 @@ using Timer = System.Threading.Timer;
 namespace Mma.Client.Views;
 
 /// <summary>
-/// Classe responsable de la vue de rafraîchissement.
+/// This class is responsible for refreshing the datas of the time slots.
 /// </summary>
 public class RefreshTimeSlotViewModel
 {
@@ -15,10 +15,10 @@ public class RefreshTimeSlotViewModel
 
 
     /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="RefreshTimeSlotViewModel"/>.
+    /// Initializes a new instance of the <see cref="RefreshTimeSlotViewModel"/> class.
     /// </summary>
-    /// <param name="view">L'interface de la vue principale.</param>
-    /// <param name="timeSlotManager">Le time slot manager.</param>
+    /// <param name="view">The main view.</param>
+    /// <param name="timeSlotManager">The time slot manager.</param>
     public RefreshTimeSlotViewModel(IMainView view, TimeSlotManager? timeSlotManager)
     {
         _view = view;
@@ -26,7 +26,7 @@ public class RefreshTimeSlotViewModel
     }
 
     /// <summary>
-    /// Démarre le rafraîchissement périodique.
+    /// This method starts the refreshing of the time slots.
     /// </summary>
     public void StartRefreshing()
     {
@@ -39,7 +39,7 @@ public class RefreshTimeSlotViewModel
     }
 
     /// <summary>
-    /// Rafraîchit la vue.
+    /// This method refresh the datas of the time slots view model.
     /// </summary>
     public void Refresh()
     {

@@ -3,16 +3,10 @@
 namespace Mma.Client.Domains;
 
 /// <summary>
-/// Représente un générateur de créneaux horaires pour une journée de travail.
+/// This class is responsible for generating slots for a working day.
 /// </summary>
 public class WorkingDaySlot : IWorkingDaySlot
 {
-    /// <summary>
-    /// Génère des créneaux horaires entre une heure de début et une heure de fin.
-    /// </summary>
-    /// <param name="start">L'heure de début.</param>
-    /// <param name="end">L'heure de fin.</param>
-    /// <returns>Une collection de créneaux horaires.</returns>
     public IEnumerable<Slot> GenerateSlots(TimeOnly start, TimeOnly end)
     {
         var slots = new List<Slot>();
@@ -26,10 +20,6 @@ public class WorkingDaySlot : IWorkingDaySlot
         return slots;
     }
 
-    /// <summary>
-    /// Génère des créneaux horaires pour une journée de travail standard (de 8h00 à 17h00).
-    /// </summary>
-    /// <returns>Une collection de créneaux horaires.</returns>
     public IEnumerable<Slot> GenerateSlots()
     {
         var slots = new List<Slot>();

@@ -1,12 +1,12 @@
 ﻿using Mma.Client.Domains.Ports;
-using Mma.Client.Domains.Services;
 using Mma.Client.Presentations.Exceptions;
 using Mma.Client.Presentations.ViewModels;
 
 namespace Mma.Client.Presentations;
 
 /// <summary>
-/// Classe principale pour gérer les présentations.
+/// This class is the main presenter of the application.
+/// It is responsible for managing the main view of the application.
 /// </summary>
 public class MainPresenter
 {
@@ -16,6 +16,12 @@ public class MainPresenter
     private readonly ServicesManager _servicesManager;
     private readonly IServiceAdo _serviceAdo;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MainPresenter"/> class.
+    /// </summary>
+    /// <param name="myCalendar">The calendar.</param>
+    /// <param name="services">The services of the main presenter.</param>
+    /// <param name="serviceAdo">The service's ado.</param>
     public MainPresenter(IMyCalendar myCalendar, MainPresenterServices services, IServiceAdo serviceAdo)
     {
         _serviceAdo = serviceAdo;
@@ -29,6 +35,9 @@ public class MainPresenter
         _mainPresenterServices.View.DateForTimeSlotViewModelsChanged += (sender, args) => OnDateForTimeSlotViewModelsChanged();
     }
 
+    /// <summary>
+    /// This method launches the main presenter.
+    /// </summary>
     public void Launch()
     {
         InitializeRoomViewModel();
@@ -37,9 +46,13 @@ public class MainPresenter
         _servicesManager.LoadServices();
     }
 
+    /// <summary>
+    /// This method initializes the room view model.
+    /// </summary>
+    /// <exception cref="RoomNotFoundException">The exception to launch when the room cannot be found.</exception>
     public void InitializeRoomViewModel()
     {
-        var room = _mainPresenterServices.AllRooms.GetById(_mainPresenterServices.IdRoom);
+        var room = _mainPresenterServices.Rooms.GetById(_mainPresenterServices.IdRoom);
         if (room == null)
         {
             throw new RoomNotFoundException($"Room with ID {_mainPresenterServices.IdRoom} does not exist.");
@@ -48,11 +61,18 @@ public class MainPresenter
         _mainPresenterServices.View.RoomViewModel = new RoomViewModel(room.IdRoom, room.Name);
     }
 
+    /// <summary>
+    /// This method is called when the date for the time slot view models has changed.
+    /// </summary>
     public void OnDateForTimeSlotViewModelsChanged()
     {
         _timeSlotManager.LoadTimeSlotViewModelsForDate(_mainPresenterServices.View.Date);
     }
 
+    /// <summary>
+    /// This method is called when the user wants to add an event.
+    /// It's responsible for processing the reservation and clean the view.
+    /// </summary>
     public void OnAddEvent()
     {
         _mainPresenterServices.ReservationManager.ProcessReservation();

@@ -1,7 +1,7 @@
 ﻿namespace Mma.Client.Presentations.ViewModels;
 
 /// <summary>
-/// Représente le modèle de vue pour un événement.
+/// This class represents the view model of an event.
 /// </summary>
 public class EventViewModel
 {
@@ -16,11 +16,11 @@ public class EventViewModel
     public string NextEventSlot => _nextEventSlot;
 
     /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="EventViewModel"/>.
+    /// Initializes a new instance of the <see cref="EventViewModel"/> class.
     /// </summary>
-    /// <param name="description">La description de l'événement.</param>
-    /// <param name="slot">Le créneau horaire de l'événement.</param>
-    /// <param name="nextEventSlot">Le créneau horaire du prochain événement.</param>
+    /// <param name="description">The description of event.</param>
+    /// <param name="slot">The event of event.</param>
+    /// <param name="nextEventSlot">The slot of next event.</param>
     public EventViewModel(string description, string slot, string nextEventSlot)
     {
         _description = description;

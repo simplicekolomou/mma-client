@@ -4,16 +4,12 @@ using Mma.Client.Domains.Ports;
 namespace Mma.Client.Domains;
 
 /// <summary>
-/// Cette classe représente une liste des utilisateurs dans le système.
+/// This class is used to get all users from the repository.
 /// </summary>
 public class AllUsers : IAllUsers
 {
     private readonly IEnumerable<User> _users;
 
-    /// <summary>
-    /// Initialise une nouvelle instance de la classe AllUsers avec le repository.
-    /// </summary>
-    /// <param name="repository">Le dépôt de données pour charger les utilisateurs.</param>
     public AllUsers(IUserAndRoomAdo<User> repository)
     {
         _users = repository.GetAll();
@@ -24,11 +20,6 @@ public class AllUsers : IAllUsers
         return _users;
     }
 
-    /// <summary>
-    /// Obtient un utilisateur par son matricule.
-    /// </summary>
-    /// <param name="matricule">Le matricule de l'utilisateur.</param>
-    /// <returns>L'utilisateur correspondant au matricule, ou null s'il n'est pas trouvé.</returns>
     public User? GetUserByMatricule(string matricule)
     {
         return _users.FirstOrDefault(u => u.Matricule == matricule);

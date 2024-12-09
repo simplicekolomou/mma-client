@@ -4,7 +4,7 @@ using Serilog;
 namespace Mma.Client.Infrastructures.FileStorage;
 
 /// <summary>
-/// Repository for managing user data stored in a CSV file.
+/// This class is responsible for reading and writing <see cref="User"/> objects to and from a CSV file.
 /// </summary>
 public class UserRepository : CsvRepository<User>
 {
@@ -13,17 +13,12 @@ public class UserRepository : CsvRepository<User>
     /// <summary>
     /// Initializes a new instance of the <see cref="UserRepository"/> class.
     /// </summary>
-    /// <param name="filePath"> The path to the CSV file.</param>
+    /// Constructor
+    /// <param name="filePath"> The users csv file path.</param>
     public UserRepository(string filePath) : base(filePath)
     {
     }
 
-    /// <summary>
-    /// Parses a line from the CSV file into a <see cref="User"/> object.
-    /// </summary>
-    /// <param name="line">The line from the CSV file.</param>
-    /// <returns>A <see cref="User"/> object.</returns>
-    /// <exception cref="IndexOutOfRangeException">Thrown when the number of columns in the line is incorrect.</exception>
     public override User ParseLine(string line)
     {
         string[] values = line.Split(',');

@@ -1,25 +1,27 @@
 ﻿namespace Mma.Client.Domains;
 
 /// <summary>
-/// Représente un créneau horaire avec une heure de début et une heure de fin.
+/// This record represents a time slot.
 /// </summary>
+/// <param name="Start">The start time.</param>
+/// <param name="End">The end time.</param>
 public record Slot(TimeOnly Start, TimeOnly End)
 {
     /// <summary>
-    /// Vérifie si ce créneau horaire chevauche un autre créneau horaire.
+    /// This method checks if this time slot overlaps with another time slot.
     /// </summary>
-    /// <param name="other">L'autre créneau horaire à vérifier.</param>
-    /// <returns>True si les créneaux se chevauchent, sinon false.</returns>
+    /// <param name="other">The slot you're comparing.</param>
+    /// <returns>Returns true if the slots are overlapping, false otherwise.</returns>
     public bool IsOverlapping(Slot other)
     {
         return Start < other.End && other.Start < End;
     }
 
     /// <summary>
-    /// Vérifie si ce créneau horaire est égal à un autre créneau horaire.
+    /// This methode verifies if two time slots are equal.
     /// </summary>
-    /// <param name="other">L'autre créneau horaire à comparer.</param>
-    /// <returns>True si les créneaux sont égaux, sinon false.</returns>
+    /// <param name="other">The slot you're comparing.</param>
+    /// <returns>Returns true if the slots are equal, false otherwise.</returns>
     public virtual bool Equals(Slot? other)
     {
         if (other is null)
@@ -36,14 +38,14 @@ public record Slot(TimeOnly Start, TimeOnly End)
     }
 
     /// <summary>
-    /// Retourne le code de hachage pour ce créneau horaire.
+    /// This method returns the hash code of the time slot.
     /// </summary>
-    /// <returns>Le code de hachage pour ce créneau horaire.</returns>
+    /// <returns>Returns an integer representing the object's hash code.</returns>
     public override int GetHashCode() => HashCode.Combine(Start, End);
 
     /// <summary>
-    /// Retourne une chaîne représentant ce créneau horaire.
+    /// This method returns a string representation of the time slot.
     /// </summary>
-    /// <returns>Une chaîne représentant ce créneau horaire.</returns>
+    /// <returns>Returns the string slot.</returns>
     public override string ToString() => $"{Start}:{End}";
 }

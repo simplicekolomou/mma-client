@@ -4,10 +4,17 @@ using MySql.Data.MySqlClient;
 
 namespace Mma.Client.Infrastructures.DbStorage;
 
+/// <summary>
+/// This class is responsible for managing the services in the database.
+/// </summary>
 public class ServiceAdoImp : IServiceAdo
 {
     private readonly ConnexionManager _connexionManager;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ServiceAdoImp"/> class.
+    /// </summary>
+    /// <param name="connexionManager">The connection manager.</param>
     public ServiceAdoImp(ConnexionManager connexionManager)
     {
         _connexionManager = connexionManager;

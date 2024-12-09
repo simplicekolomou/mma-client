@@ -4,16 +4,17 @@ using Serilog;
 namespace Mma.Client.Infrastructures.FileStorage;
 
 /// <summary>
-/// Classe représentant un dépôt pour les salles, basé sur un fichier CSV.
+/// This class is responsible for reading and writing <see cref="Room"/> objects to and from a CSV file.
 /// </summary>
 public class RoomRepository : CsvRepository<Room>
 {
     private static readonly ILogger Logger = Log.ForContext<RoomRepository>();
 
     /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="RoomRepository"/> avec le chemin du fichier spécifié.
+    /// Initializes a new instance of the <see cref="RoomRepository"/> class.
     /// </summary>
-    /// <param name="filePath">Le chemin du fichier CSV contenant les données des salles.</param>
+    /// Constructor
+    /// <param name="filePath">The rooms csv file path.</param>
     public RoomRepository(string filePath) : base(filePath)
     {
     }
@@ -23,12 +24,6 @@ public class RoomRepository : CsvRepository<Room>
         return GetAll().FirstOrDefault(r => r.IdRoom == id);
     }
 
-    /// <summary>
-    /// Analyse une ligne du fichier CSV pour créer une instance de <see cref="Room"/>.
-    /// </summary>
-    /// <param name="line">La ligne du fichier CSV à analyser.</param>
-    /// <returns>Une instance de <see cref="Room"/>.</returns>
-    /// <exception cref="IndexOutOfRangeException">Lancé si le nombre de colonnes dans la ligne est incorrect.</exception>
     public override Room ParseLine(string line)
     {
         string[] values = line.Split(',');

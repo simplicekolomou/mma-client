@@ -1,13 +1,14 @@
 ﻿namespace Mma.Client.Infrastructures.exceptions;
 
 /// <summary>
-/// Exception levée lorsque le chemin du fichier .ics est invalide.
+/// Exception thrown when .ics file path is invalid.
 /// </summary>
 public class InvalidFilePathException : Exception
 {
     /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="InvalidFilePathException"/> avec un message d'erreur spécifié.
+    /// Initializes a new instance of the <see cref="InvalidFilePathException"/> class.
     /// </summary>
+    /// <param name="message">The message to be displayed.</param>
     public InvalidFilePathException(string message) : base(message)
     {
     }

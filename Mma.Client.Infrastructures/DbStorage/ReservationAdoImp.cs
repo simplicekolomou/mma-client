@@ -6,10 +6,17 @@ using MySql.Data.MySqlClient;
 
 namespace Mma.Client.Infrastructures.DbStorage;
 
+/// <summary>
+/// This class is responsible for managing the reservation data in the database.
+/// </summary>
 public class ReservationAdoImp : IReservationAdo
 {
     private readonly ConnexionManager _connexionManager;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReservationAdoImp"/> class.
+    /// </summary>
+    /// <param name="connexionManager">The connection manager.</param>
     public ReservationAdoImp(ConnexionManager connexionManager)
     {
         _connexionManager = connexionManager;

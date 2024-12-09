@@ -1,14 +1,14 @@
 ﻿namespace Mma.Client.Presentations.Exceptions;
 
 /// <summary>
-/// Exception levée lorsque la salle spécifiée n'est pas trouvée.
+/// This class represents the exception thrown when the room you're looking for doesn't exist.
 /// </summary>
 public class RoomNotFoundException : Exception
 {
     /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="RoomNotFoundException"/> avec un message d'erreur spécifié.
+    /// Initializes a new instance of the <see cref="RoomNotFoundException"/> class.
     /// </summary>
-    /// <param name="message">Le message qui décrit l'erreur.</param>
+    /// <param name="message">The message to be displayed.</param>
     public RoomNotFoundException(string message) : base(message)
     {
     }

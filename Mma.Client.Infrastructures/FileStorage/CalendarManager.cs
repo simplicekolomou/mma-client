@@ -5,15 +5,29 @@ using Serilog;
 
 namespace Mma.Client.Infrastructures.FileStorage;
 
+/// <summary>
+/// This class is responsible for loading and saving the calendar from and to a file.
+/// </summary>
 public class CalendarManager
 {
     private readonly ILogger _logger;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CalendarManager"/> class.
+    /// </summary>
+    /// Constructor
+    /// <param name="logger">The logger.</param>
     public CalendarManager(ILogger logger)
     {
         _logger = logger;
     }
 
+    /// <summary>
+    /// This method loads the calendar from the file.
+    /// </summary>
+    /// <param name="filePath">The calendar file path.</param>
+    /// <returns>Returns an object that abstracts the calendar object from ical.net.</returns>
+    /// <exception cref="InvalidFilePathException">The exception raised when the calendar file path is invalid.</exception>
     public ICalendar? LoadCalendar(string filePath)
     {
         try
@@ -41,6 +55,12 @@ public class CalendarManager
         }
     }
 
+    /// <summary>
+    /// This method saves the calendar to the file.
+    /// </summary>
+    /// <param name="filePath">The calendar file path.</param>
+    /// <param name="calendar">The calendar object.</param>
+    /// <exception cref="IOException">The exception raised when there has been a problem reading or writing the calendar file.</exception>
     public void SaveCalendar(string filePath, ICalendar calendar)
     {
         try

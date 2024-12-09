@@ -5,19 +5,19 @@ using Serilog;
 namespace Mma.Client.Infrastructures.FileStorage;
 
 /// <summary>
-/// Classe abstraite représentant un dépôt CSV générique.
+/// This class is a generic class that manages the reading of a CSV file.
 /// </summary>
-/// /// <typeparam name="T">The type of elements managed by the repository.</typeparam>
+/// <typeparam name="T">The concrete type.</typeparam>
 public abstract class CsvRepository<T> : IUserAndRoomAdo<T>
 {
     private static readonly ILogger Logger = Log.ForContext<CsvRepository<T>>();
     private readonly string _filePath;
 
     /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="UserAndRoomAdo{T}"/>.
+    /// Initializes a new instance of the <see cref="CsvRepository{T}"/> class.
     /// </summary>
-    /// <param name="filePath">Le chemin du fichier CSV.</param>
-    /// <exception cref="InvalidFilePathException">Lancé si le chemin du fichier est invalide.</exception>
+    /// <param name="filePath">The csv file path.</param>
+    /// <exception cref="InvalidFilePathException">The exception raised when the csv file path is invalid.</exception>
     public CsvRepository(string? filePath)
     {
         if(string.IsNullOrWhiteSpace(filePath))
@@ -29,10 +29,6 @@ public abstract class CsvRepository<T> : IUserAndRoomAdo<T>
         _filePath = filePath;
     }
 
-    /// <summary>
-    /// Charge les éléments à partir du fichier CSV.
-    /// </summary>
-    /// <returns>Une collection d'éléments de type <typeparamref name="T"/>.</returns>
     public IEnumerable<T> GetAll()
     {
         IList<T> elements = new List<T>();
@@ -53,9 +49,9 @@ public abstract class CsvRepository<T> : IUserAndRoomAdo<T>
     public abstract T? GetById(string id);
 
     /// <summary>
-    /// Analyse une ligne du fichier CSV.
+    /// This method analyzes one line of the CSV file.
     /// </summary>
-    /// <param name="line">La ligne à analyser.</param>
-    /// <returns>L'élément de type <typeparamref name="T"/> correspondant à la ligne.</returns>
+    /// <param name="line">The line to be analyzed.</param>
+    /// <returns>the element of type <typeparamref name="T"/> corresponding to the line.</returns>
     public abstract T ParseLine(string line);
 }

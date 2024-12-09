@@ -3,13 +3,16 @@
 namespace Mma.Client.Presentations.ViewModels;
 
 /// <summary>
-/// Représente le ViewModel pour une salle.
+/// This class represents a room view model.
 /// </summary>
 public class RoomViewModel : INotifyPropertyChanged
 {
     private string _idRoom;
     private string _nameRoom;
 
+    /// <summary>
+    /// The ID of the room.
+    /// </summary>
     public string IdRoom
     {
         get => _idRoom;
@@ -23,6 +26,9 @@ public class RoomViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// The name of the room.
+    /// </summary>
     public string NameRoom
     {
         get => _nameRoom;
@@ -37,15 +43,18 @@ public class RoomViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Initialise une nouvelle instance de la classe <see cref="RoomViewModel"/>.
+    /// Initializes a new instance of the <see cref="RoomViewModel"/> class.
     /// </summary>
-    /// <param name="idRoom">L'ID de la salle.</param>
-    /// <param name="nameRoom">Le nom de la salle.</param>
+    /// <param name="idRoom">The id of room.</param>
+    /// <param name="nameRoom">The name of room.</param>
     public RoomViewModel(string idRoom, string nameRoom)
     {
         _idRoom = idRoom;
         _nameRoom = nameRoom;
     }
 
+    /// <summary>
+    /// This event is raised when a property value changes.
+    /// </summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 }

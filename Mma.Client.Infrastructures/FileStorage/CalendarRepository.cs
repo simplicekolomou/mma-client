@@ -7,7 +7,7 @@ using Serilog;
 namespace Mma.Client.Infrastructures.FileStorage
 {
     /// <summary>
-    /// Classe responsable de la gestion des événements du calendrier.
+    /// This class is responsible for managing the calendar repository.
     /// </summary>
     public class CalendarRepository : ICalendarRepository
     {
@@ -18,6 +18,12 @@ namespace Mma.Client.Infrastructures.FileStorage
         private ICalendar? _calendar;
         private readonly IUserAndRoomAdo<User> _users;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CalendarRepository"/> class.
+        /// </summary>
+        /// <param name="filePath">The calendar file path.</param>
+        /// <param name="users">The list of users.</param>
+        /// <exception cref="InvalidFilePathException">The exception raised when the calendar file path is invalid.</exception>
         public CalendarRepository(string filePath, IUserAndRoomAdo<User> users)
         {
             if (string.IsNullOrWhiteSpace(filePath))
@@ -40,7 +46,7 @@ namespace Mma.Client.Infrastructures.FileStorage
         public IEnumerable<Reservation> LoadEventsForRoom(string idRoom, DateOnly date)
         {
             LoadCalendar();
-            return _calendar == null ? Enumerable.Empty<Reservation>() : _reservationManager.SearchForRoomEvents(_calendar, idRoom, date);
+            return _calendar == null ? Enumerable.Empty<Reservation>() : _reservationManager.SearchForRoomReservations(_calendar, idRoom, date);
         }
 
         public void AddReservationAndServices(Reservation reservation, ISet<int> services)

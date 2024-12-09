@@ -3,11 +3,20 @@ using Mma.Client.Domains.Ports;
 
 namespace Mma.Client.Domains.Services;
 
+/// <summary>
+/// This class is responsible for managing the reservations and services.
+/// </summary>
 public class ReservationService : ICalendarRepository
 {
     private readonly IReservationAdo _reservationAdo;
     private readonly IReservationAndServiceAdo _reservationServiceAdo;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReservationService"/> class.
+    /// Constructor of the class.
+    /// </summary>
+    /// <param name="reservationAdo">The reservation ado.</param>
+    /// <param name="reservationServiceAdo">The reservation service ado.</param>
     public ReservationService(IReservationAdo reservationAdo, IReservationAndServiceAdo reservationServiceAdo)
     {
         _reservationAdo = reservationAdo;

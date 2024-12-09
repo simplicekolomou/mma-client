@@ -4,10 +4,17 @@ using MySql.Data.MySqlClient;
 
 namespace Mma.Client.Infrastructures.DbStorage;
 
+/// <summary>
+/// This class is responsible for managing the user data in the database.
+/// </summary>
 public class UserAdoImp : IUserAndRoomAdo<User>
 {
     private readonly ConnexionManager _connexionManager;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="UserAdoImp"/> class.
+    /// </summary>
+    /// <param name="connexionManager">The connection manager.</param>
     public UserAdoImp(ConnexionManager connexionManager)
     {
         _connexionManager = connexionManager;

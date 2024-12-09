@@ -4,7 +4,7 @@ using Mma.Client.Domains.Exceptions;
 namespace Mma.Client.Domains;
 
 /// <summary>
-/// Représente une demande de réservation avec des vérifications de validité et des opérations de réservation.
+///This class represents a reservation validator.
 /// </summary>
 public class ReservationValidator
 {
@@ -13,6 +13,14 @@ public class ReservationValidator
     private readonly CapacityValidator _capacityValidator;
     private readonly AvailabilityValidator _availabilityValidator;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReservationValidator"/> class.
+    /// </summary>
+    /// Constructor.
+    /// <param name="userValidator">The user validator.</param>
+    /// <param name="roomValidator">The room validator.</param>
+    /// <param name="capacityValidator">The room capacity validator.</param>
+    /// <param name="availabilityValidator">The room availability validator.</param>
     public ReservationValidator(UserValidator userValidator, RoomValidator roomValidator, CapacityValidator capacityValidator, AvailabilityValidator availabilityValidator)
     {
         _userValidator = userValidator;
@@ -21,6 +29,11 @@ public class ReservationValidator
         _availabilityValidator = availabilityValidator;
     }
 
+    /// <summary>
+    /// This method validates a reservation.
+    /// </summary>
+    /// <param name="reservation">The reservation to be validated.</param>
+    /// <returns>Returns true if the reservation is valid, false otherwise.</returns>
     public bool IsValidReservation(Reservation reservation)
     {
         ValidateUser(reservation);
@@ -73,5 +86,10 @@ public class ReservationValidator
         }
     }
 
+    /// <summary>
+    /// This method checks if the slot is between 8h and 17h.
+    /// </summary>
+    /// <param name="slot">The slot to be checked.</param>
+    /// <returns>Returns true if the slot is between 8h and 17h, false otherwise.</returns>
     public bool IsWorkingSlot(Slot slot) => slot.Start.Hour >= 8 && slot.End.Hour <= 17;
 }
