@@ -6,7 +6,7 @@ using Mma.Client.Infrastructures.exceptions;
 using Mma.Client.Infrastructures.FileStorage;
 using NSubstitute;
 
-namespace Mma.Client.Infrastructures.Tests;
+namespace Mma.Client.Infrastructures.Tests.FileStorage;
 
 public class CalendarRepositoryTest
 {

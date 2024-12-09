@@ -1,4 +1,5 @@
-﻿using Mma.Client.Domains.entities;
+﻿using System.Data;
+using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Ports;
 using MySql.Data.MySqlClient;
 
@@ -9,30 +10,37 @@ namespace Mma.Client.Infrastructures.DbStorage;
 /// </summary>
 public class UserAdoImp : IUserAndRoomAdo<User>
 {
-    private readonly ConnexionManager _connexionManager;
+    private readonly string _connectionString;
+    private readonly string _providerName;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UserAdoImp"/> class.
     /// </summary>
-    /// <param name="connexionManager">The connection manager.</param>
-    public UserAdoImp(ConnexionManager connexionManager)
+    /// <param name="connectionString">The connection string.</param>
+    /// <param name="providerName">The database provider name.</param>
+    public UserAdoImp(string connectionString, string providerName)
     {
-        _connexionManager = connexionManager;
+        _connectionString = connectionString;
+        _providerName = providerName;
     }
 
     public IEnumerable<User> GetAll()
     {
         IList<User> users = new List<User>();
-        using (var connection = (MySqlConnection)_connexionManager.GetOpenConnection())
+        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
         {
-            var query = "SELECT * FROM members";
-            using (MySqlCommand command = new MySqlCommand(query, connection))
+            using (IDbConnection connection = connexionManager.GetOpenConnection())
             {
-                using(MySqlDataReader reader = command.ExecuteReader())
+                var query = "SELECT * FROM members";
+                using (IDbCommand command = connection.CreateCommand())
                 {
-                    while (reader.Read())
+                    command.CommandText = query;
+                    using(IDataReader reader = command.ExecuteReader())
                     {
-                        users.Add(new User(reader.GetString("matricule"), reader.GetString("name"), reader.GetString("email")));
+                        while (reader.Read())
+                        {
+                            users.Add(new User(reader.GetString(reader.GetOrdinal("matricule")), reader.GetString(reader.GetOrdinal("name")), reader.GetString(reader.GetOrdinal("email"))));
+                        }
                     }
                 }
             }
@@ -43,17 +51,21 @@ public class UserAdoImp : IUserAndRoomAdo<User>
 
     public User? GetById(string matricule)
     {
-        using (var connection = (MySqlConnection)_connexionManager.GetOpenConnection())
+        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
         {
-            var query = "SELECT * FROM members WHERE matricule = @matricule";
-            using (MySqlCommand command = new MySqlCommand(query, connection))
+            using (IDbConnection connection = connexionManager.GetOpenConnection())
             {
-                command.Parameters.AddWithValue("@matricule", matricule);
-                using(MySqlDataReader reader = command.ExecuteReader())
+                var query = "SELECT * FROM members WHERE matricule = @matricule";
+                using (IDbCommand command = connection.CreateCommand())
                 {
-                    while (reader.Read())
+                    command.CommandText = query;
+                    command.Parameters.Add(new MySqlParameter("@matricule", matricule));
+                    using(IDataReader reader = command.ExecuteReader())
                     {
-                        return new User(reader.GetString("matricule"), reader.GetString("name"), reader.GetString("email"));
+                        while (reader.Read())
+                        {
+                            return new User(reader.GetString(reader.GetOrdinal("matricule")), reader.GetString(reader.GetOrdinal("name")), reader.GetString(reader.GetOrdinal("email")));
+                        }
                     }
                 }
             }

@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System.Data;
+using System.Globalization;
 using Mma.Client.Domains;
 using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
@@ -11,60 +12,69 @@ namespace Mma.Client.Infrastructures.DbStorage;
 /// </summary>
 public class ReservationAdoImp : IReservationAdo
 {
-    private readonly ConnexionManager _connexionManager;
+    private readonly string _connectionString;
+    private readonly string _prividerName;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ReservationAdoImp"/> class.
     /// </summary>
-    /// <param name="connexionManager">The connection manager.</param>
-    public ReservationAdoImp(ConnexionManager connexionManager)
+    /// <param name="connectionString">The connection string.</param>
+    /// <param name="providerName">The database provider name.</param>
+    public ReservationAdoImp(string connectionString, string providerName)
     {
-        _connexionManager = connexionManager;
+        _connectionString = connectionString;
+        _prividerName = providerName;
     }
 
     public int AddReservation(Reservation reservation)
     {
-        using (var connection = (MySqlConnection)_connexionManager.GetOpenConnection())
+        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _prividerName))
         {
-            string query = "INSERT INTO reservations (matricule, id_room, date_start, start_time, end_time, description, number_of_people)"
-                           + "VALUES (@matricule, @idRoom, @date, @startTime, @endTime, @description, @numberOfPeople)";
+            using (IDbConnection connection = connexionManager.GetOpenConnection())
+            {
+                string query = "INSERT INTO reservations (matricule, id_room, date_start, start_time, end_time, description, number_of_people)"
+                               + "VALUES (@matricule, @idRoom, @date, @startTime, @endTime, @description, @numberOfPeople)";
 
-            string formattedDate = reservation.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            _connexionManager.BeginTransaction();
-            try
-            {
-                ExecuteInsertCommand(connection, query, reservation, formattedDate);
-                int id = GetLastInsertId(connection);
-                _connexionManager.CommitTransaction();
-                return id;
-            }
-            catch(MySqlException e)
-            {
-                _connexionManager.RollbackTransaction();
-                throw;
+                string formattedDate = reservation.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                connexionManager.BeginTransaction();
+                try
+                {
+                    ExecuteInsertCommand(connection, query, reservation, formattedDate);
+                    int id = GetLastInsertId(connection);
+                    connexionManager.CommitTransaction();
+                    return id;
+                }
+                catch(MySqlException)
+                {
+                    connexionManager.RollbackTransaction();
+                    throw;
+                }
             }
         }
     }
 
-    private void ExecuteInsertCommand(MySqlConnection connection, string query, Reservation reservation, string formattedDate)
+    private void ExecuteInsertCommand(IDbConnection connection, string query, Reservation reservation, string formattedDate)
     {
-        using (MySqlCommand command = new MySqlCommand(query, connection))
+        using (IDbCommand command = connection.CreateCommand())
         {
-            command.Parameters.AddWithValue("@matricule", reservation.Matricule);
-            command.Parameters.AddWithValue("@idRoom", reservation.IdRoom);
-            command.Parameters.AddWithValue("@date", formattedDate);
-            command.Parameters.AddWithValue("@startTime", reservation.Slot.Start);
-            command.Parameters.AddWithValue("@endTime", reservation.Slot.End);
-            command.Parameters.AddWithValue("@description", reservation.Description);
-            command.Parameters.AddWithValue("@numberOfPeople", reservation.NbParticipants);
+            command.CommandText = query;
+            command.Parameters.Add(new MySqlParameter("@matricule", reservation.Matricule));
+            command.Parameters.Add(new MySqlParameter("@idRoom", reservation.IdRoom));
+            command.Parameters.Add(new MySqlParameter("@date", formattedDate));
+            command.Parameters.Add(new MySqlParameter("@startTime", reservation.Slot.Start));
+            command.Parameters.Add(new MySqlParameter("@endTime", reservation.Slot.End));
+            command.Parameters.Add(new MySqlParameter("@description", reservation.Description));
+            command.Parameters.Add(new MySqlParameter("@numberOfPeople", reservation.NbParticipants));
             command.ExecuteNonQuery();
         }
     }
 
-    private int GetLastInsertId(MySqlConnection connection)
+    private int GetLastInsertId(IDbConnection connection)
     {
-        using (MySqlCommand command = new MySqlCommand("SELECT LAST_INSERT_ID()", connection))
+        string query = "SELECT LAST_INSERT_ID()";
+        using (IDbCommand command = connection.CreateCommand())
         {
+            command.CommandText = query;
             return Convert.ToInt32(command.ExecuteScalar());
         }
     }
@@ -72,19 +82,25 @@ public class ReservationAdoImp : IReservationAdo
     public IEnumerable<Reservation> LoadReservationsForToday(string idRoom, DateOnly date)
     {
         IList<Reservation> reservations = new List<Reservation>();
-        using (var connection = (MySqlConnection)_connexionManager.GetOpenConnection())
+        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _prividerName))
         {
-            string query = "SELECT * FROM reservations WHERE id_room = @idRoom AND date_start = @date";
-            string formattedDate = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            using (MySqlCommand command = new MySqlCommand(query, connection))
+            using (IDbConnection connection = connexionManager.GetOpenConnection())
             {
-                command.Parameters.AddWithValue("@idRoom", idRoom);
-                command.Parameters.AddWithValue("@date", formattedDate);
-                using(MySqlDataReader reader = command.ExecuteReader())
+                string query = "SELECT * FROM reservations WHERE id_room = @idRoom AND date_start = @date";
+                string formattedDate = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                using (IDbCommand command = connection.CreateCommand())
                 {
-                    while (reader.Read())
+                    command.CommandText = query;
+                    command.Parameters.Add(new MySqlParameter("@idRoom", idRoom));
+                    command.Parameters.Add(new MySqlParameter("@date", formattedDate));
+                    using(IDataReader reader = command.ExecuteReader())
                     {
-                        reservations.Add(new Reservation(reader.GetString("matricule"), reader.GetString("id_room"), DateOnly.FromDateTime(reader.GetDateTime("date_start")), new Slot(TimeOnly.FromTimeSpan(reader.GetTimeSpan("start_time")), TimeOnly.FromTimeSpan(reader.GetTimeSpan("end_time"))), reader.GetString("description"), reader.GetInt32("number_of_people")));
+                        while (reader.Read())
+                        {
+                            reservations.Add(new Reservation(reader.GetString(reader.GetOrdinal("id_room")), reader.GetString(reader.GetOrdinal("matricule")), DateOnly.FromDateTime(reader.GetDateTime(reader.GetOrdinal("date_start"))),
+                                new Slot(TimeOnly.FromTimeSpan((TimeSpan)reader["start_time"]), TimeOnly.FromTimeSpan((TimeSpan)reader["end_time"])),
+                                reader.GetString(reader.GetOrdinal("description")), reader.GetInt32(reader.GetOrdinal("number_of_people"))));
+                        }
                     }
                 }
             }

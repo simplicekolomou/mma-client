@@ -1,4 +1,5 @@
-﻿using Mma.Client.Domains.Entities;
+﻿using System.Data;
+using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
 using MySql.Data.MySqlClient;
 
@@ -9,42 +10,49 @@ namespace Mma.Client.Infrastructures.DbStorage;
 /// </summary>
 public class ReservationAndServiceAdoImp : IReservationAndServiceAdo
 {
-    private readonly ConnexionManager _connexionManager;
+    private readonly string _connectionString;
+    private readonly string _providerName;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ReservationAndServiceAdoImp"/> class.
     /// </summary>
-    /// <param name="connexionManager">The connection manager.</param>
-    public ReservationAndServiceAdoImp(ConnexionManager connexionManager)
+    /// <param name="connectionString">The connection string.</param>
+    /// <param name="providerName">The database privider name.</param>
+    public ReservationAndServiceAdoImp(string connectionString, string providerName)
     {
-        _connexionManager = connexionManager;
+        _connectionString = connectionString;
+        _providerName = providerName;
     }
 
     public void AddReservationServices(IDictionary<int, IList<int>> services)
     {
-        using (var connection = (MySqlConnection)_connexionManager.GetOpenConnection())
+        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
         {
-            string query = "INSERT INTO reservations_services (id_reservation, id_service) VALUES (@idReservation, @idService)";
-
-            _connexionManager.BeginTransaction();
-            try
+            using (IDbConnection connection = connexionManager.GetOpenConnection())
             {
-                foreach (var serviceId in services.Values.SelectMany(s => s))
+                string query = "INSERT INTO reservations_services (id_reservation, id_service) VALUES (@idReservation, @idService)";
+
+                connexionManager.BeginTransaction();
+                try
                 {
-                    using (MySqlCommand command = new MySqlCommand(query, connection))
+                    foreach (var serviceId in services.Values.SelectMany(s => s))
                     {
-                        command.Parameters.AddWithValue("@idReservation", services.Keys.First());
-                        command.Parameters.AddWithValue("@idService", serviceId);
-                        command.ExecuteNonQuery();
+                        using (IDbCommand command = connection.CreateCommand())
+                        {
+                            command.CommandText = query;
+                            command.Parameters.Add(new MySqlParameter("@idReservation", services.Keys.First()));
+                            command.Parameters.Add(new MySqlParameter("@idService", serviceId));
+                            command.ExecuteNonQuery();
+                        }
                     }
-                }
 
-                _connexionManager.CommitTransaction();
-            }
-            catch (MySqlException e)
-            {
-                _connexionManager.RollbackTransaction();
-                throw;
+                    connexionManager.CommitTransaction();
+                }
+                catch (MySqlException)
+                {
+                    connexionManager.RollbackTransaction();
+                    throw;
+                }
             }
         }
     }
@@ -52,20 +60,25 @@ public class ReservationAndServiceAdoImp : IReservationAndServiceAdo
     public IList<Service> GetReservationServices(int idReservation)
     {
         IList<Service> services = new List<Service>();
-        using (var connection = (MySqlConnection)_connexionManager.GetOpenConnection())
+        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
         {
-            string query = "SELECT * FROM services";
-            using (MySqlCommand command = new MySqlCommand(query, connection))
+            using (IDbConnection connection = connexionManager.GetOpenConnection())
             {
-                using (MySqlDataReader reader = command.ExecuteReader())
+                string query = "SELECT * FROM services";
+                using (IDbCommand command = connection.CreateCommand())
                 {
-                    while (reader.Read())
+                    command.CommandText = query;
+                    using (IDataReader reader = command.ExecuteReader())
                     {
-                        services.Add(new Service(reader.GetInt32("id"), reader.GetString("description")));
+                        while (reader.Read())
+                        {
+                            services.Add(new Service(reader.GetInt32(reader.GetOrdinal("id")), reader.GetString(reader.GetOrdinal("description"))));
+                        }
                     }
                 }
             }
         }
+
         return services;
     }
 }

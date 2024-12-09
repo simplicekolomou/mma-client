@@ -23,6 +23,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="System.Data.SQLite" Version="1.0.119" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,19 +36,26 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Resources\test.ics" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="Resources\calendar.ics" />
     <Content Include="Resources\calendar.ics">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <None Remove="Resources\users.csv" />
-    <Content Include="Resources\users.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <None Remove="Resources\rooms.csv" />
     <Content Include="Resources\rooms.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <None Remove="Resources\test.ics" />
+    <None Remove="Resources\users.csv" />
+    <Content Include="Resources\users.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <None Remove="Resources\schema.sql" />
+    <Content Include="Resources\schema.sql">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

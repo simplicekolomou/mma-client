@@ -112,10 +112,11 @@ namespace Mma.Client.App
 
         private void InitializeFromDatabase(string connectionString, MainWindow desktopMainWindow)
         {
-            ConnexionManager connexionManager = new ConnexionManager(connectionString);
-            IReservationAdo reservationAdo = new ReservationAdoImp(connexionManager);
-            IServiceAdo serviceAdo = new ServiceAdoImp(connexionManager);
-            IReservationAndServiceAdo reservationServiceAdo = new ReservationAndServiceAdoImp(connexionManager);
+            string providerName = "MySql.Data.MySqlClient";
+            ConnexionManager connexionManager = new ConnexionManager(connectionString, providerName);
+            IReservationAdo reservationAdo = new ReservationAdoImp(connectionString, providerName);
+            IServiceAdo serviceAdo = new ServiceAdoImp(connectionString, providerName);
+            IReservationAndServiceAdo reservationServiceAdo = new ReservationAndServiceAdoImp(connectionString, providerName);
             ICalendarRepository calendarRepository = new ReservationService(reservationAdo, reservationServiceAdo);
             InitializeMainWindow(desktopMainWindow, calendarRepository, serviceAdo);
         }

@@ -3,7 +3,7 @@ using Mma.Client.Domains.Ports;
 using Mma.Client.Infrastructures.exceptions;
 using Mma.Client.Infrastructures.FileStorage;
 
-namespace Mma.Client.Infrastructures.Tests;
+namespace Mma.Client.Infrastructures.Tests.FileStorage;
 
 [TestFixture]
 [TestOf(typeof(UserRepository))]

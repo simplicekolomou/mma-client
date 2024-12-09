@@ -1,4 +1,5 @@
-﻿using Mma.Client.Domains.entities;
+﻿using System.Data;
+using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Ports;
 using MySql.Data.MySqlClient;
 
@@ -9,30 +10,37 @@ namespace Mma.Client.Infrastructures.DbStorage;
 /// </summary>
 public class RoomAdoImp : IUserAndRoomAdo<Room>
 {
-    private readonly ConnexionManager _connexionManager;
+    private readonly string _connectionString;
+    private readonly string _providerName;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RoomAdoImp"/> class.
     /// </summary>
-    /// <param name="connexionManager">The connection manager.</param>
-    public RoomAdoImp(ConnexionManager connexionManager)
+    /// <param name="connectionString">The connection string.</param>
+    /// <param name="providerName">The database privider name.</param>
+    public RoomAdoImp(string connectionString, string providerName)
     {
-        _connexionManager = connexionManager;
+        _connectionString = connectionString;
+        _providerName = providerName;
     }
 
     public IEnumerable<Room> GetAll()
     {
         IList<Room> rooms = new List<Room>();
-        using (var connection = (MySqlConnection)_connexionManager.GetOpenConnection())
+        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
         {
-            var query = "SELECT * FROM rooms";
-            using (MySqlCommand command = new MySqlCommand(query, connection))
+            using (IDbConnection connection = connexionManager.GetOpenConnection())
             {
-                using(MySqlDataReader reader = command.ExecuteReader())
+                var query = "SELECT * FROM rooms";
+                using (IDbCommand command = connection.CreateCommand())
                 {
-                    while (reader.Read())
+                    command.CommandText = query;
+                    using(IDataReader reader = command.ExecuteReader())
                     {
-                        rooms.Add(new Room(reader.GetString("id_room"), reader.GetString("name"), reader.GetInt32("capacity")));
+                        while (reader.Read())
+                        {
+                            rooms.Add(new Room(reader.GetString(reader.GetOrdinal("id_room")), reader.GetString(reader.GetOrdinal("name")), reader.GetInt32(reader.GetOrdinal("capacity"))));
+                        }
                     }
                 }
             }
@@ -43,17 +51,21 @@ public class RoomAdoImp : IUserAndRoomAdo<Room>
 
     public Room? GetById(string idRoom)
     {
-        using (var connection = (MySqlConnection)_connexionManager.GetOpenConnection())
+        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
         {
-            var query = "SELECT * FROM rooms WHERE id_room = @idRoom";
-            using (MySqlCommand command = new MySqlCommand(query, connection))
+            using (IDbConnection connection = connexionManager.GetOpenConnection())
             {
-                command.Parameters.AddWithValue("@idRoom", idRoom);
-                using(MySqlDataReader reader = command.ExecuteReader())
+                var query = "SELECT * FROM rooms WHERE id_room = @idRoom";
+                using (IDbCommand command = connection.CreateCommand())
                 {
-                    while (reader.Read())
+                    command.CommandText = query;
+                    command.Parameters.Add(new MySqlParameter("@idRoom", idRoom));
+                    using(IDataReader reader = command.ExecuteReader())
                     {
-                        return new Room(reader.GetString("id_room"), reader.GetString("name"), reader.GetInt32("capacity"));
+                        while (reader.Read())
+                        {
+                            return new Room(reader.GetString(reader.GetOrdinal("id_room")), reader.GetString(reader.GetOrdinal("name")), reader.GetInt32(reader.GetOrdinal("capacity")));
+                        }
                     }
                 }
             }

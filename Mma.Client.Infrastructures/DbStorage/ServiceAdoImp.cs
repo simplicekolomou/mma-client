@@ -1,4 +1,5 @@
-﻿using Mma.Client.Domains.Entities;
+﻿using System.Data;
+using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
 using MySql.Data.MySqlClient;
 
@@ -9,30 +10,37 @@ namespace Mma.Client.Infrastructures.DbStorage;
 /// </summary>
 public class ServiceAdoImp : IServiceAdo
 {
-    private readonly ConnexionManager _connexionManager;
+    private readonly string _connectionString;
+    private readonly string _providerName;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ServiceAdoImp"/> class.
     /// </summary>
-    /// <param name="connexionManager">The connection manager.</param>
-    public ServiceAdoImp(ConnexionManager connexionManager)
+    /// <param name="connectionString">The connection string.</param>
+    /// <param name="providerName">The data base privider name.</param>
+    public ServiceAdoImp(string connectionString, string providerName)
     {
-        _connexionManager = connexionManager;
+        _connectionString = connectionString;
+        _providerName = providerName;
     }
 
     public IDictionary<int, string> GetAll()
     {
         IDictionary<int, string> services = new Dictionary<int, string>();
-        using (var connection = (MySqlConnection)_connexionManager.GetOpenConnection())
+        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
         {
-            var query = "SELECT * FROM services";
-            using (MySqlCommand command = new MySqlCommand(query, connection))
+            using (IDbConnection connection = connexionManager.GetOpenConnection())
             {
-                using(MySqlDataReader reader = command.ExecuteReader())
+                var query = "SELECT * FROM services";
+                using (IDbCommand command = connection.CreateCommand())
                 {
-                    while (reader.Read())
+                    command.CommandText = query;
+                    using(IDataReader reader = command.ExecuteReader())
                     {
-                        services.Add(reader.GetInt32("id"), reader.GetString("description"));
+                        while (reader.Read())
+                        {
+                            services.Add(reader.GetInt32(reader.GetOrdinal("id")), reader.GetString(reader.GetOrdinal("description")));
+                        }
                     }
                 }
             }
@@ -43,17 +51,21 @@ public class ServiceAdoImp : IServiceAdo
 
     public Service? GetById(int id)
     {
-        using (var connection = (MySqlConnection)_connexionManager.GetOpenConnection())
+        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
         {
-            var query = "SELECT * FROM members WHERE id = @id";
-            using (MySqlCommand command = new MySqlCommand(query, connection))
+            using (IDbConnection connection = connexionManager.GetOpenConnection())
             {
-                command.Parameters.AddWithValue("@id", id);
-                using(MySqlDataReader reader = command.ExecuteReader())
+                var query = "SELECT * FROM members WHERE id = @id";
+                using (IDbCommand command = connection.CreateCommand())
                 {
-                    while (reader.Read())
+                    command.CommandText = query;
+                    command.Parameters.Add(new MySqlParameter("@id", id));
+                    using(IDataReader reader = command.ExecuteReader())
                     {
-                        return new Service(reader.GetInt32("id"), reader.GetString("description"));
+                        while (reader.Read())
+                        {
+                            return new Service(reader.GetInt32(reader.GetOrdinal("id")), reader.GetString(reader.GetOrdinal("description")));
+                        }
                     }
                 }
             }
