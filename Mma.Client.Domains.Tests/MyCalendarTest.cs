@@ -22,7 +22,7 @@ public class MyCalendarTest
     }
 
     [Test]
-    public void should_build_calendar_and_return_availabilityMap()
+    public void Should_build_calendar_and_return_availabilityMap()
     {
         var date = DateOnly.FromDateTime(DateTime.Now);
         _calendarRepository.LoadEventsForRoom("R001", date).Returns(new List<Reservation> { _reservation });
@@ -36,7 +36,7 @@ public class MyCalendarTest
     }
 
     [Test]
-    public void should_return_true_when_no_events_overlaps()
+    public void Should_return_true_when_no_events_overlaps()
     {
         var date = DateOnly.FromDateTime(DateTime.Now);
         _calendarRepository.LoadEventsForRoom("R001", date).Returns(new List<Reservation>());
@@ -47,7 +47,7 @@ public class MyCalendarTest
     }
 
     [Test]
-    public void should_return_false_when_events_overlaps()
+    public void Should_return_false_when_events_overlaps()
     {
         var date = DateOnly.FromDateTime(DateTime.Now);
         _calendarRepository.LoadEventsForRoom("R001", date).Returns(new List<Reservation> { _reservation });
@@ -58,7 +58,7 @@ public class MyCalendarTest
     }
 
     [Test]
-    public void should_return_reservationInfos_and_nextOccupation()
+    public void Should_return_reservationInfos_and_nextOccupation()
     {
         var date = DateOnly.FromDateTime(DateTime.Now);
         var reservation1 = new Reservation("R002", "A00001", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(8, 0), new TimeOnly(10, 30)), "description", 6);
@@ -74,7 +74,7 @@ public class MyCalendarTest
     }
 
     [Test]
-    public void should_return_reservationInfos_and_nextOccupation_when_no_nextOccupation()
+    public void Should_return_reservationInfos_and_nextOccupation_when_no_nextOccupation()
     {
         var date = DateOnly.FromDateTime(DateTime.Now);
         var reservation1 = new Reservation("R002", "A00001", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(8, 0), new TimeOnly(10, 30)), "description", 7);

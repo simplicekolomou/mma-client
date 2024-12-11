@@ -1,7 +1,6 @@
 ﻿using System.Data;
 using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Ports;
-using MySql.Data.MySqlClient;
 
 namespace Mma.Client.Infrastructures.DbStorage;
 
@@ -17,7 +16,7 @@ public class RoomAdoImp : IUserAndRoomAdo<Room>
     /// Initializes a new instance of the <see cref="RoomAdoImp"/> class.
     /// </summary>
     /// <param name="connectionString">The connection string.</param>
-    /// <param name="providerName">The database privider name.</param>
+    /// <param name="providerName">The database provider name.</param>
     public RoomAdoImp(string connectionString, string providerName)
     {
         _connectionString = connectionString;
@@ -27,9 +26,9 @@ public class RoomAdoImp : IUserAndRoomAdo<Room>
     public IEnumerable<Room> GetAll()
     {
         IList<Room> rooms = new List<Room>();
-        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
+        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
         {
-            using (IDbConnection connection = connexionManager.GetOpenConnection())
+            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
             {
                 var query = "SELECT * FROM rooms";
                 using (IDbCommand command = connection.CreateCommand())
@@ -51,15 +50,15 @@ public class RoomAdoImp : IUserAndRoomAdo<Room>
 
     public Room? GetById(string idRoom)
     {
-        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
+        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
         {
-            using (IDbConnection connection = connexionManager.GetOpenConnection())
+            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
             {
                 var query = "SELECT * FROM rooms WHERE id_room = @idRoom";
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = query;
-                    command.Parameters.Add(new MySqlParameter("@idRoom", idRoom));
+                    AddParameters(command, "@idRoom", idRoom);
                     using(IDataReader reader = command.ExecuteReader())
                     {
                         while (reader.Read())
@@ -72,5 +71,14 @@ public class RoomAdoImp : IUserAndRoomAdo<Room>
         }
 
         return null;
+    }
+
+    private void AddParameters(IDbCommand command, string parameterName, string value)
+    {
+        IDbDataParameter parameter = command.CreateParameter();
+        parameter.ParameterName = parameterName;
+        parameter.Value = value;
+
+        command.Parameters.Add(parameter);
     }
 }

@@ -1,6 +1,4 @@
-﻿using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Linq;
+﻿using System.ComponentModel;
 
 namespace Mma.Client.Presentations.ViewModels;
 
@@ -30,7 +28,7 @@ public class ServiceViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// The description of the service.
+    /// Gets or sets the description of the service.
     /// </summary>
     public string Description
     {
@@ -46,7 +44,7 @@ public class ServiceViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// The ID of the service.
+    /// Gets or sets the ID of the service.
     /// </summary>
     public int IdService
     {

@@ -14,7 +14,6 @@ public class MainPresenter
     private readonly TimeSlotManager _timeSlotManager;
     private readonly EventViewModelManager _eventViewModelManager;
     private readonly ServicesManager _servicesManager;
-    private readonly IServiceAdo _serviceAdo;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainPresenter"/> class.
@@ -24,14 +23,13 @@ public class MainPresenter
     /// <param name="serviceAdo">The service's ado.</param>
     public MainPresenter(IMyCalendar myCalendar, MainPresenterServices services, IServiceAdo serviceAdo)
     {
-        _serviceAdo = serviceAdo;
         _mainPresenterServices = services;
         _timeSlotManager = new TimeSlotManager(myCalendar, _mainPresenterServices.View, _mainPresenterServices.IdRoom);
         _eventViewModelManager = new EventViewModelManager(myCalendar, _mainPresenterServices);
         _mainPresenterServices.View.TimeSlotViewModels = new List<TimeSlotViewModel>();
         _mainPresenterServices.View.AddReservation += (sender, args) => OnAddEvent();
         _mainPresenterServices.View.Services = new List<ServiceViewModel>();
-        _servicesManager = new ServicesManager(_mainPresenterServices.View, _serviceAdo);
+        _servicesManager = new ServicesManager(_mainPresenterServices.View, serviceAdo);
         _mainPresenterServices.View.DateForTimeSlotViewModelsChanged += (sender, args) => OnDateForTimeSlotViewModelsChanged();
     }
 

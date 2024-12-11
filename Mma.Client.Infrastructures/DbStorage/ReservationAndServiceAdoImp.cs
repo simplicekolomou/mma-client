@@ -1,5 +1,4 @@
 ﻿using System.Data;
-using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
 using MySql.Data.MySqlClient;
 
@@ -17,7 +16,7 @@ public class ReservationAndServiceAdoImp : IReservationAndServiceAdo
     /// Initializes a new instance of the <see cref="ReservationAndServiceAdoImp"/> class.
     /// </summary>
     /// <param name="connectionString">The connection string.</param>
-    /// <param name="providerName">The database privider name.</param>
+    /// <param name="providerName">The database provider name.</param>
     public ReservationAndServiceAdoImp(string connectionString, string providerName)
     {
         _connectionString = connectionString;
@@ -26,13 +25,13 @@ public class ReservationAndServiceAdoImp : IReservationAndServiceAdo
 
     public void AddReservationServices(IDictionary<int, IList<int>> services)
     {
-        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
+        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
         {
-            using (IDbConnection connection = connexionManager.GetOpenConnection())
+            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
             {
                 string query = "INSERT INTO reservations_services (id_reservation, id_service) VALUES (@idReservation, @idService)";
 
-                connexionManager.BeginTransaction();
+                connectionManager.BeginTransaction();
                 try
                 {
                     foreach (var serviceId in services.Values.SelectMany(s => s))
@@ -40,45 +39,30 @@ public class ReservationAndServiceAdoImp : IReservationAndServiceAdo
                         using (IDbCommand command = connection.CreateCommand())
                         {
                             command.CommandText = query;
-                            command.Parameters.Add(new MySqlParameter("@idReservation", services.Keys.First()));
-                            command.Parameters.Add(new MySqlParameter("@idService", serviceId));
+                            AddParameters(command, "@idReservation", services.Keys.First().ToString());
+                            AddParameters(command, "@idService", serviceId.ToString());
                             command.ExecuteNonQuery();
                         }
                     }
 
-                    connexionManager.CommitTransaction();
+                    connectionManager.CommitTransaction();
                 }
                 catch (MySqlException)
                 {
-                    connexionManager.RollbackTransaction();
+                    connectionManager.RollbackTransaction();
                     throw;
                 }
             }
         }
     }
 
-    public IList<Service> GetReservationServices(int idReservation)
+    private void AddParameters(IDbCommand command, string parameterName, string value)
     {
-        IList<Service> services = new List<Service>();
-        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
-        {
-            using (IDbConnection connection = connexionManager.GetOpenConnection())
-            {
-                string query = "SELECT * FROM services";
-                using (IDbCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = query;
-                    using (IDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            services.Add(new Service(reader.GetInt32(reader.GetOrdinal("id")), reader.GetString(reader.GetOrdinal("description"))));
-                        }
-                    }
-                }
-            }
-        }
+        // Créez un paramètre générique qui utilise l'interface IDbDataParameter
+        IDbDataParameter parameter = command.CreateParameter();
+        parameter.ParameterName = parameterName;
+        parameter.Value = value;
 
-        return services;
+        command.Parameters.Add(parameter);
     }
 }

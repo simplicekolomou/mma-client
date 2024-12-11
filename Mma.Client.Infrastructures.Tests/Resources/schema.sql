@@ -1,3 +1,9 @@
+DROP TABLE IF EXISTS members;
+DROP TABLE IF EXISTS rooms;
+DROP TABLE IF EXISTS services;
+DROP TABLE IF EXISTS reservations;
+DROP TABLE IF EXISTS reservations_services;
+
 CREATE TABLE IF NOT EXISTS members (
     matricule TEXT PRIMARY KEY,
     first_name TEXT,

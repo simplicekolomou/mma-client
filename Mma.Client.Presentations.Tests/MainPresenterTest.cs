@@ -55,14 +55,6 @@ public class MainPresenterTest
     }
 
     [Test]
-    public void Should_setError_when_weekend()
-    {
-        _services.View.Date.Returns(new DateOnly(2023, 10, 7)); // Saturday
-        _timeSlotManager.LoadTimeSlotViewModelsForDate(new DateOnly(2023, 10, 7));;
-        Assert.That("Impossible de réserver un week-end" == _services.View.MyError);
-    }
-
-    [Test]
     public void Should_add_timeSlotViewModels_when_not_weekend()
     {
         _services.View.Date.Returns(new DateOnly(2023, 10, 6)); // Friday
@@ -100,13 +92,6 @@ public class MainPresenterTest
     }
 
     [Test]
-    public void Should_setErrorMessage_when_weekend()
-    {
-        _timeSlotManager.LoadTimeSlotViewModelsForDate(new DateOnly(2023, 10, 7)); // Saturday
-        Assert.That("Impossible de réserver un week-end" == _services.View.MyError);
-    }
-
-    [Test]
     public void Should_add_timeSlotViewModels_when_the_day_is_not_weekend()
     {
         var date = new DateOnly(2023, 10, 6); // Friday
@@ -136,29 +121,6 @@ public class MainPresenterTest
         _reservationRequest.DidNotReceive().AddReservation(Arg.Any<Reservation>(), new HashSet<int>());
     }
 
-    /*[Test]
-    public void Should_calls_AddReservation_when_validReservation()
-    {
-        // Arrange
-        _services.View.ReservationDate = DateOnly.FromDateTime(DateTime.Now);
-        _services.View.Matricule = "A123456";
-        _services.View.Description = "Meeting";
-        _services.View.Slot = new Slot(TimeOnly.FromDateTime(DateTime.Now), TimeOnly.FromDateTime(DateTime.Now));
-        _services.View.NbPerson = 5;
-        Room room = new Room("R001", "Room 1", 6);
-        _rooms.GetAll().Returns(new List<Room>());
-        _rooms.GetById("R001").Returns(room);
-
-        var reservation = new Reservation("R001", _services.View.Matricule, _services.View.ReservationDate, _services.View.Slot, _services.View.Description, _services.View.NbPerson);
-        _reservationRequest.IsValidReservation(reservation).Returns(true);
-
-        // Act
-        _presenter.OnAddEvent();
-
-        // Assert
-        _reservationRequest.Received(1).AddReservation(Arg.Any<Reservation>(), new HashSet<int>());
-    }*/
-
     [Test]
     public void Should_launch_initializesViewModels()
     {
@@ -179,19 +141,4 @@ public class MainPresenterTest
         _services.View.Received(1).AddReservation += Arg.Any<EventHandler<EventArgs>>();
         _services.View.Received(1).TimeSlotViewModels = Arg.Any<List<TimeSlotViewModel>>();
     }
-
-    /*[Test]
-    public void Should_show_errorMessage_when_invalid_reservation()
-    {
-        // Arrange
-        var reservation = new Reservation("R001", "12345", DateOnly.FromDateTime(DateTime.Now), new Slot(TimeOnly.FromDateTime(DateTime.Now), TimeOnly.FromDateTime(DateTime.Now).AddMinutes(30)), "Meeting", 5);
-        _reservationRequest.IsValidReservation(reservation).Returns(false);
-
-        // Act
-        _presenter.OnAddEvent();
-
-        // Assert
-        Assert.That(_services.View.MyError, Is.EqualTo(string.Empty));
-        _reservationRequest.DidNotReceive().AddReservation(Arg.Any<Reservation>(), new HashSet<int>());
-    }*/
 }

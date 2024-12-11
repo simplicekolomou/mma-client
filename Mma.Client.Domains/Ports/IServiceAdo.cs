@@ -1,6 +1,4 @@
-﻿using Mma.Client.Domains.Entities;
-
-namespace Mma.Client.Domains.Ports;
+﻿namespace Mma.Client.Domains.Ports;
 
 /// <summary>
 /// This interface is used to define the contract for the Service Ado.

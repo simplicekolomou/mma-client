@@ -13,7 +13,7 @@ namespace Mma.Client.Infrastructures.DbStorage;
 public class ReservationAdoImp : IReservationAdo
 {
     private readonly string _connectionString;
-    private readonly string _prividerName;
+    private readonly string _providerName;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ReservationAdoImp"/> class.
@@ -23,55 +23,56 @@ public class ReservationAdoImp : IReservationAdo
     public ReservationAdoImp(string connectionString, string providerName)
     {
         _connectionString = connectionString;
-        _prividerName = providerName;
+        _providerName = providerName;
     }
 
     public int AddReservation(Reservation reservation)
     {
-        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _prividerName))
+        using (ConnectionManager connectionManager = new ConnectionManager(_connectionString))
         {
-            using (IDbConnection connection = connexionManager.GetOpenConnection())
+            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
             {
                 string query = "INSERT INTO reservations (matricule, id_room, date_start, start_time, end_time, description, number_of_people)"
-                               + "VALUES (@matricule, @idRoom, @date, @startTime, @endTime, @description, @numberOfPeople)";
+                               + " VALUES (@matricule, @idRoom, @date, @startTime, @endTime, @description, @numberOfPeople)";
 
                 string formattedDate = reservation.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                connexionManager.BeginTransaction();
+
                 try
                 {
+                    connectionManager.BeginTransaction();
                     ExecuteInsertCommand(connection, query, reservation, formattedDate);
                     int id = GetLastInsertId(connection);
-                    connexionManager.CommitTransaction();
+                    connectionManager.CommitTransaction();
                     return id;
                 }
-                catch(MySqlException)
+                catch (MySqlException)
                 {
-                    connexionManager.RollbackTransaction();
+                    connectionManager.RollbackTransaction();
                     throw;
                 }
             }
         }
     }
 
-    private void ExecuteInsertCommand(IDbConnection connection, string query, Reservation reservation, string formattedDate)
+    private void ExecuteInsertCommand(IDbConnection? connection, string query, Reservation reservation, string formattedDate)
     {
         using (IDbCommand command = connection.CreateCommand())
         {
             command.CommandText = query;
-            command.Parameters.Add(new MySqlParameter("@matricule", reservation.Matricule));
-            command.Parameters.Add(new MySqlParameter("@idRoom", reservation.IdRoom));
-            command.Parameters.Add(new MySqlParameter("@date", formattedDate));
-            command.Parameters.Add(new MySqlParameter("@startTime", reservation.Slot.Start));
-            command.Parameters.Add(new MySqlParameter("@endTime", reservation.Slot.End));
-            command.Parameters.Add(new MySqlParameter("@description", reservation.Description));
-            command.Parameters.Add(new MySqlParameter("@numberOfPeople", reservation.NbParticipants));
+            AddParameters(command, "@matricule", reservation.Matricule);
+            AddParameters(command, "@idRoom", reservation.IdRoom);
+            AddParameters(command, "@date", formattedDate);
+            AddParameters(command, "@startTime", reservation.Slot.Start.ToString());
+            AddParameters(command, "@endTime", reservation.Slot.End.ToString());
+            AddParameters(command, "@description", reservation.Description);
+            AddParameters(command, "@numberOfPeople", reservation.NbParticipants.ToString());
             command.ExecuteNonQuery();
         }
     }
 
-    private int GetLastInsertId(IDbConnection connection)
+    private int GetLastInsertId(IDbConnection? connection)
     {
-        string query = "SELECT LAST_INSERT_ID()";
+        string query = "SELECT LAST_INSERT_ROWID()";
         using (IDbCommand command = connection.CreateCommand())
         {
             command.CommandText = query;
@@ -81,31 +82,58 @@ public class ReservationAdoImp : IReservationAdo
 
     public IEnumerable<Reservation> LoadReservationsForToday(string idRoom, DateOnly date)
     {
-        IList<Reservation> reservations = new List<Reservation>();
-        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _prividerName))
+        IList<Reservation> reservations;
+        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
         {
-            using (IDbConnection connection = connexionManager.GetOpenConnection())
+            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
             {
                 string query = "SELECT * FROM reservations WHERE id_room = @idRoom AND date_start = @date";
                 string formattedDate = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = query;
-                    command.Parameters.Add(new MySqlParameter("@idRoom", idRoom));
-                    command.Parameters.Add(new MySqlParameter("@date", formattedDate));
-                    using(IDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            reservations.Add(new Reservation(reader.GetString(reader.GetOrdinal("id_room")), reader.GetString(reader.GetOrdinal("matricule")), DateOnly.FromDateTime(reader.GetDateTime(reader.GetOrdinal("date_start"))),
-                                new Slot(TimeOnly.FromTimeSpan((TimeSpan)reader["start_time"]), TimeOnly.FromTimeSpan((TimeSpan)reader["end_time"])),
-                                reader.GetString(reader.GetOrdinal("description")), reader.GetInt32(reader.GetOrdinal("number_of_people"))));
-                        }
-                    }
+                    AddParameters(command, "@idRoom", idRoom);
+                    AddParameters(command, "@date", formattedDate);
+                    reservations = ReadReservations(command);
                 }
             }
         }
 
         return reservations;
+    }
+
+    private IList<Reservation> ReadReservations(IDbCommand command)
+    {
+        IList<Reservation> reservations = new List<Reservation>();
+        using (IDataReader reader = command.ExecuteReader())
+        {
+            while (reader.Read())
+            {
+                reservations.Add(MapReservation(reader));
+            }
+        }
+
+        return reservations;
+    }
+
+    private Reservation MapReservation(IDataReader reader)
+    {
+        return new Reservation(
+            reader.GetString(reader.GetOrdinal("id_room")),
+            reader.GetString(reader.GetOrdinal("matricule")),
+            DateOnly.FromDateTime(reader.GetDateTime(reader.GetOrdinal("date_start"))),
+            new Slot(
+                TimeOnly.TryParse(reader["start_time"].ToString(), out TimeOnly startTime) ? startTime : TimeOnly.MinValue,
+                TimeOnly.TryParse(reader["end_time"].ToString(), out TimeOnly endTime) ? endTime : TimeOnly.MinValue),
+            reader.GetString(reader.GetOrdinal("description")),
+            reader.GetInt32(reader.GetOrdinal("number_of_people")));
+    }
+
+    private void AddParameters(IDbCommand command, string parameterName, string value)
+    {
+        IDbDataParameter parameter = command.CreateParameter();
+        parameter.ParameterName = parameterName;
+        parameter.Value = value;
+        command.Parameters.Add(parameter);
     }
 }

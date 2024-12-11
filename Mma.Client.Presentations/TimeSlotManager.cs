@@ -31,12 +31,6 @@ public class TimeSlotManager
     /// <param name="date">The date of time slot.</param>
     public void LoadTimeSlotViewModelsForDate(DateOnly date)
     {
-        if (IsWeekend(date))
-        {
-            _view.MyError = "Impossible de réserver un week-end";
-            return;
-        }
-
         _view.MyError = string.Empty;
         var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, date);
         _view.TimeSlotViewModels.Clear();
@@ -45,6 +39,4 @@ public class TimeSlotManager
             _view.TimeSlotViewModels.Add(new TimeSlotViewModel(slot.Key.Start.ToString(), slot.Value));
         }
     }
-
-    private bool IsWeekend(DateOnly date) => date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday;
 }

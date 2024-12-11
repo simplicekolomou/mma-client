@@ -7,4 +7,5 @@ public enum Availability
 {
     Available = 0,
     Occupied = 1,
+    Inactive = 2,
 }

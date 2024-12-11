@@ -11,7 +11,7 @@ public class RoomViewModel : INotifyPropertyChanged
     private string _nameRoom;
 
     /// <summary>
-    /// The ID of the room.
+    /// Gets or sets the ID of the room.
     /// </summary>
     public string IdRoom
     {
@@ -27,7 +27,7 @@ public class RoomViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// The name of the room.
+    /// Gets the name of the room.
     /// </summary>
     public string NameRoom
     {

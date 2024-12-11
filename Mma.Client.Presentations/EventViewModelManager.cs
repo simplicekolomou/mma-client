@@ -1,5 +1,4 @@
 ﻿using Mma.Client.Domains;
-using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
 using Mma.Client.Presentations.ViewModels;

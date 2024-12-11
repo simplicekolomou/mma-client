@@ -1,5 +1,4 @@
 ﻿using System.Data;
-using System.Data.SQLite;
 using Mma.Client.Domains.entities;
 using Mma.Client.Infrastructures.DbStorage;
 
@@ -9,75 +8,73 @@ namespace Mma.Client.Infrastructures.Tests.DbStorage;
 [TestOf(typeof(UserAdoImp))]
 public class UserAdoImpTest
 {
-
-    private IDbConnection _connection;
     private UserAdoImp _userAdoImp;
-    private readonly string providerName = "System.Data.SQLite";
-    private string dbPath = Path.Combine("DbStorage", "DbTest", "dbTest.sqlite");
-    private const string connectionString = "Data Source=dbPath;Version=3;";
-    private ConnexionManager _connexionManager;
+    private IConnectionManager _connectionManager;
+    private static readonly string DbPath = Path.Combine("DbStorage", "DbTest", "dbTest.sqlite");
+    private readonly string _connectionString = $"Data Source={DbPath};Version=3;";
 
     [SetUp]
     public void SetUp()
     {
-        _connexionManager = new ConnexionManager(connectionString, providerName);
-        _connection = _connexionManager.GetOpenConnection();
-        var createTableQuery = File.ReadAllText(Path.Combine("Resources", "schema.sql"));
-        using (var command = _connection.CreateCommand())
+        _connectionManager = new SqliteConnectionManager(_connectionString);
+        _userAdoImp = new UserAdoImp(_connectionString, "System.Data.SQLite");
+
+        // Load database schema
+        var dbSchema = File.ReadAllText(Path.Combine("Resources", "schema.sql"));
+        using (IDbConnection? connection = _connectionManager.CreateConnection("System.Data.SQLite"))
         {
-            command.CommandText = createTableQuery;
-            command.ExecuteNonQuery();
+            using (IDbCommand command = connection.CreateCommand())
+            {
+                command.CommandText = dbSchema;
+                command.ExecuteNonQuery();
+            }
         }
-        _userAdoImp = new UserAdoImp(_connexionManager);
     }
 
     [TearDown]
     public void TearDown()
     {
-        _connexionManager.Dispose();
-        _connection.Dispose();
+        _connectionManager.Dispose();
+        if (File.Exists(DbPath))
+        {
+            File.Delete(DbPath);
+        }
     }
 
     [Test]
     public void GetAll_ShouldReturnAllUsers()
     {
-        var insertQuery = @"
-            INSERT INTO members (matricule, name, email) VALUES
-            ('A123456', 'John Doe', 'john.doe@example.com'),
-            ('A123457', 'Jane Smith', 'jane.smith@example.com');
+        const string insertQuery = @"
+            INSERT INTO members (matricule, first_name, last_name, email) VALUES
+            ('A123456', 'John', 'Doe', 'john.doe@example.com'),
+            ('A123457', 'Jane', 'Smith', 'jane.smith@example.com');
         ";
 
-        using (IDbCommand command = _connection.CreateCommand())
-        {
-            command.CommandText = insertQuery;
-            command.ExecuteNonQuery();
-        }
+        ExecuteNonQuery(insertQuery);
 
         var users = _userAdoImp.GetAll();
 
         Assert.That(users, Has.Exactly(2).Items);
-        Assert.That(users, Has.Some.Matches<User>(u => u.Matricule == "A123456" && u.Name == "John Doe" && u.Email == "john.doe@example.com"));
-        Assert.That(users, Has.Some.Matches<User>(u => u.Matricule == "123457" && u.Name == "Jane Smith" && u.Email == "jane.smith@example.com"));
+        Assert.That(users, Has.Some.Matches<User>(u =>
+            u.Matricule == "A123456" && u.Name == "John Doe" && u.Email == "john.doe@example.com"));
+        Assert.That(users, Has.Some.Matches<User>(u =>
+            u.Matricule == "A123457" && u.Name == "Jane Smith" && u.Email == "jane.smith@example.com"));
     }
 
     [Test]
     public void GetById_ShouldReturnUser_WhenUserExists()
     {
-        var insertQuery = @"
-            INSERT INTO members (matricule, name, email) VALUES
-            ('123', 'John Doe', 'john.doe@example.com');
+        const string insertQuery = @"
+            INSERT INTO members (matricule, first_name, last_name, email) VALUES
+            ('A123456', 'John', 'Doe', 'john.doe@example.com');
         ";
 
-        using (IDbCommand command = _connection.CreateCommand())
-        {
-            command.CommandText = insertQuery;
-            command.ExecuteNonQuery();
-        }
+        ExecuteNonQuery(insertQuery);
 
-        var user = _userAdoImp.GetById("123");
+        var user = _userAdoImp.GetById("A123456");
 
         Assert.That(user, Is.Not.Null);
-        Assert.That(user.Matricule, Is.EqualTo("123"));
+        Assert.That(user.Matricule, Is.EqualTo("A123456"));
         Assert.That(user.Name, Is.EqualTo("John Doe"));
         Assert.That(user.Email, Is.EqualTo("john.doe@example.com"));
     }
@@ -88,5 +85,21 @@ public class UserAdoImpTest
         var user = _userAdoImp.GetById("999");
 
         Assert.That(user, Is.Null);
+    }
+
+    /// <summary>
+    /// Helper method to execute a non-query SQL command.
+    /// </summary>
+    /// <param name="query">The SQL query to execute.</param>
+    private void ExecuteNonQuery(string query)
+    {
+        using (IDbConnection? connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        {
+            using (IDbCommand command = connection.CreateCommand())
+            {
+                command.CommandText = query;
+                command.ExecuteNonQuery();
+            }
+        }
     }
 }

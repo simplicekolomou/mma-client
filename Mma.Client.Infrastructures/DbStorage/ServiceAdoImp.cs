@@ -1,7 +1,6 @@
 ﻿using System.Data;
 using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
-using MySql.Data.MySqlClient;
 
 namespace Mma.Client.Infrastructures.DbStorage;
 
@@ -17,7 +16,7 @@ public class ServiceAdoImp : IServiceAdo
     /// Initializes a new instance of the <see cref="ServiceAdoImp"/> class.
     /// </summary>
     /// <param name="connectionString">The connection string.</param>
-    /// <param name="providerName">The data base privider name.</param>
+    /// <param name="providerName">The database provider name.</param>
     public ServiceAdoImp(string connectionString, string providerName)
     {
         _connectionString = connectionString;
@@ -27,9 +26,9 @@ public class ServiceAdoImp : IServiceAdo
     public IDictionary<int, string> GetAll()
     {
         IDictionary<int, string> services = new Dictionary<int, string>();
-        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
+        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
         {
-            using (IDbConnection connection = connexionManager.GetOpenConnection())
+            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
             {
                 var query = "SELECT * FROM services";
                 using (IDbCommand command = connection.CreateCommand())
@@ -51,15 +50,15 @@ public class ServiceAdoImp : IServiceAdo
 
     public Service? GetById(int id)
     {
-        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
+        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
         {
-            using (IDbConnection connection = connexionManager.GetOpenConnection())
+            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
             {
-                var query = "SELECT * FROM members WHERE id = @id";
+                var query = "SELECT * FROM services WHERE id = @id";
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = query;
-                    command.Parameters.Add(new MySqlParameter("@id", id));
+                    AddParameters(command, "@id", id.ToString());
                     using(IDataReader reader = command.ExecuteReader())
                     {
                         while (reader.Read())
@@ -72,5 +71,15 @@ public class ServiceAdoImp : IServiceAdo
         }
 
         return null;
+    }
+
+    private void AddParameters(IDbCommand command, string parameterName, string value)
+    {
+        // Créez un paramètre générique qui utilise l'interface IDbDataParameter
+        IDbDataParameter parameter = command.CreateParameter();
+        parameter.ParameterName = parameterName;
+        parameter.Value = value;
+
+        command.Parameters.Add(parameter);
     }
 }

@@ -16,7 +16,6 @@ namespace Mma.Client.Infrastructures.FileStorage
         private readonly CalendarManager _calendarManager;
         private readonly ReservationManager _reservationManager;
         private ICalendar? _calendar;
-        private readonly IUserAndRoomAdo<User> _users;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="CalendarRepository"/> class.
@@ -32,9 +31,8 @@ namespace Mma.Client.Infrastructures.FileStorage
                 throw new InvalidFilePathException("chemin inexistant");
             }
 
-            _users = users;
             _calendarManager = new CalendarManager(Logger);
-            _reservationManager = new ReservationManager(_users);
+            _reservationManager = new ReservationManager(users);
             _filePath = filePath;
         }
 

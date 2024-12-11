@@ -1,4 +1,5 @@
 using System;
+using System.Data.Common;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -113,7 +114,7 @@ namespace Mma.Client.App
         private void InitializeFromDatabase(string connectionString, MainWindow desktopMainWindow)
         {
             string providerName = "MySql.Data.MySqlClient";
-            ConnexionManager connexionManager = new ConnexionManager(connectionString, providerName);
+            ConnectionManager connectionManager = new ConnectionManager(providerName);
             IReservationAdo reservationAdo = new ReservationAdoImp(connectionString, providerName);
             IServiceAdo serviceAdo = new ServiceAdoImp(connectionString, providerName);
             IReservationAndServiceAdo reservationServiceAdo = new ReservationAndServiceAdoImp(connectionString, providerName);

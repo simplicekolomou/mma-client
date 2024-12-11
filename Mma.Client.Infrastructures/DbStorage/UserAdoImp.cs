@@ -1,7 +1,6 @@
 ﻿using System.Data;
 using Mma.Client.Domains.entities;
 using Mma.Client.Domains.Ports;
-using MySql.Data.MySqlClient;
 
 namespace Mma.Client.Infrastructures.DbStorage;
 
@@ -27,9 +26,9 @@ public class UserAdoImp : IUserAndRoomAdo<User>
     public IEnumerable<User> GetAll()
     {
         IList<User> users = new List<User>();
-        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
+        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
         {
-            using (IDbConnection connection = connexionManager.GetOpenConnection())
+            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
             {
                 var query = "SELECT * FROM members";
                 using (IDbCommand command = connection.CreateCommand())
@@ -39,7 +38,7 @@ public class UserAdoImp : IUserAndRoomAdo<User>
                     {
                         while (reader.Read())
                         {
-                            users.Add(new User(reader.GetString(reader.GetOrdinal("matricule")), reader.GetString(reader.GetOrdinal("name")), reader.GetString(reader.GetOrdinal("email"))));
+                            users.Add(new User(reader.GetString(reader.GetOrdinal("matricule")), $"{reader.GetString(reader.GetOrdinal("first_name"))} {reader.GetString(reader.GetOrdinal("last_name"))}", reader.GetString(reader.GetOrdinal("email"))));
                         }
                     }
                 }
@@ -51,20 +50,20 @@ public class UserAdoImp : IUserAndRoomAdo<User>
 
     public User? GetById(string matricule)
     {
-        using (ConnexionManager connexionManager = new ConnexionManager(_connectionString, _providerName))
+        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
         {
-            using (IDbConnection connection = connexionManager.GetOpenConnection())
+            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
             {
                 var query = "SELECT * FROM members WHERE matricule = @matricule";
                 using (IDbCommand command = connection.CreateCommand())
                 {
                     command.CommandText = query;
-                    command.Parameters.Add(new MySqlParameter("@matricule", matricule));
+                    AddParameters(command, "@matricule", matricule);
                     using(IDataReader reader = command.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            return new User(reader.GetString(reader.GetOrdinal("matricule")), reader.GetString(reader.GetOrdinal("name")), reader.GetString(reader.GetOrdinal("email")));
+                            return new User(reader.GetString(reader.GetOrdinal("matricule")), $"{reader.GetString(reader.GetOrdinal("first_name"))} {reader.GetString(reader.GetOrdinal("last_name"))}", reader.GetString(reader.GetOrdinal("email")));
                         }
                     }
                 }
@@ -72,5 +71,15 @@ public class UserAdoImp : IUserAndRoomAdo<User>
         }
 
         return null;
+    }
+
+    private void AddParameters(IDbCommand command, string parameterName, string value)
+    {
+        // Créez un paramètre générique qui utilise l'interface IDbDataParameter
+        IDbDataParameter parameter = command.CreateParameter();
+        parameter.ParameterName = parameterName;
+        parameter.Value = value;
+
+        command.Parameters.Add(parameter);
     }
 }

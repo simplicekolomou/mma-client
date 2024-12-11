@@ -23,13 +23,7 @@ public class ReservationRequest : IReservationRequest
         _calendarRepository = calendarRepository;
     }
 
-    public bool IsValidReservation(Reservation reservation)
-    {
-        return _validator.IsValidReservation(reservation);
-    }
+    public bool IsValidReservation(Reservation reservation) => _validator.IsValidReservation(reservation);
 
-    public void AddReservation(Reservation reservation, ISet<int> selectedServices)
-    {
-        _calendarRepository.AddReservationAndServices(reservation, selectedServices);
-    }
+    public void AddReservation(Reservation reservation, ISet<int> selectedServices) => _calendarRepository.AddReservationAndServices(reservation, selectedServices);
 }

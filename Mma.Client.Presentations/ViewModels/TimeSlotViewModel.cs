@@ -13,7 +13,7 @@ public class TimeSlotViewModel : INotifyPropertyChanged
     private DateOnly _date;
 
     /// <summary>
-    /// The slot
+    /// Gets or sets the slot.
     /// </summary>
     public string Slot
     {
@@ -29,7 +29,7 @@ public class TimeSlotViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// The availability of the time slot.
+    /// Gets or sets the availability of the time slot.
     /// </summary>
     public Availability Availability
     {
@@ -45,7 +45,7 @@ public class TimeSlotViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// The date of the time slot.
+    /// Gets or sets the date of the time slot.
     /// </summary>
     public DateOnly Date
     {
@@ -72,12 +72,13 @@ public class TimeSlotViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// The color of the time slot.
+    /// Gets the color of the time slot.
     /// </summary>
     public string Color => Availability switch
     {
         Availability.Available => "#08fca4",
         Availability.Occupied => "#f905a3",
+        Availability.Inactive => "#ADD8E6",
         _ => "#000000"
     };
 

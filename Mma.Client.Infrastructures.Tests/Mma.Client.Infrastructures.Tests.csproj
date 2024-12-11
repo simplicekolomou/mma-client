@@ -56,6 +56,10 @@
     <Content Include="Resources\schema.sql">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <None Remove="Resources\DbTest\dbTest.sqlite" />
+    <Content Include="Resources\DbTest\dbTest.sqlite">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

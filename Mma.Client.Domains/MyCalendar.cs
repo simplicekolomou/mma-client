@@ -40,6 +40,12 @@ public class MyCalendar : IMyCalendar
                 }
             }
 
+            if(IsWeekend(date))
+            {
+                result.Add(slot, Availability.Inactive);
+                isOccupied = true;
+            }
+
             if (!isOccupied)
             {
                 result.Add(slot, Availability.Available);
@@ -48,6 +54,8 @@ public class MyCalendar : IMyCalendar
 
         return result;
     }
+
+    private bool IsWeekend(DateOnly date) => date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday;
 
     public Reservation? VerifyAvailability(string idRoom, DateOnly date, Slot slot)
     {
@@ -100,21 +108,9 @@ public class MyCalendar : IMyCalendar
 
     private bool IsEndOfDay(string idRoom, DateOnly date, Slot slot)
     {
-        if(!IsWorkingSlot(slot))
-        {
-            return false;
-        }
-
         TimeOnly endTime = new TimeOnly(17, 0);
         var currentReservation = VerifyAvailability(idRoom, date, slot);
         return slot.End >= endTime || (currentReservation != null && currentReservation.Slot.End >= endTime);
-    }
-
-    private bool IsWorkingSlot(Slot slot)
-    {
-        TimeOnly startTime = new TimeOnly(8, 0);
-        TimeOnly endTime = new TimeOnly(17, 0);
-        return (slot.Start >= startTime && slot.Start < endTime)  && (slot.End > startTime && slot.End <= endTime);
     }
 
     public bool IsRoomAvailable(string idRoom, Slot slot, DateOnly date)
