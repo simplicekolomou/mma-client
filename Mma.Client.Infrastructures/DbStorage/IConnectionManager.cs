@@ -12,7 +12,7 @@ public interface IConnectionManager: IDisposable
     /// </summary>
     /// <param name="providerName">The database provider name.</param>
     /// <returns>Returns the connexion to the database.</returns>
-    IDbConnection? CreateConnection(string providerName);
+    IDbConnection CreateConnection(string providerName);
 
     /// <summary>
     /// This method is responsible for beginning a transaction.

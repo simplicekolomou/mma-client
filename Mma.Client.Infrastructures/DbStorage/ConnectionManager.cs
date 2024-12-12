@@ -9,7 +9,7 @@ namespace Mma.Client.Infrastructures.DbStorage;
 public sealed class ConnectionManager : IConnectionManager
 {
     private string _connectionString;
-    private IDbConnection? _connection;
+    private IDbConnection _connection;
     private IDbTransaction? _transaction;
 
     /// <summary>
@@ -22,21 +22,17 @@ public sealed class ConnectionManager : IConnectionManager
         _connectionString = connectionString;
     }
 
-    public IDbConnection? CreateConnection(string providerName)
+    public IDbConnection CreateConnection(string providerName)
     {
-        if (_connection == null || _connection.State != ConnectionState.Open)
+        DbProviderFactory factory = DbProviderFactories.GetFactory(providerName);
+        _connection = factory.CreateConnection();
+        if (_connection == null)
         {
-            DbProviderFactory factory = DbProviderFactories.GetFactory(providerName);
-            _connection?.Dispose();
-            _connection = factory.CreateConnection();
-            if (_connection == null)
-            {
-                throw new InvalidOperationException("Failed to create a connection.");
-            }
-
-            _connection.ConnectionString = _connectionString;
-            _connection.Open();
+            throw new InvalidOperationException("Failed to create a connection.");
         }
+
+        _connection.ConnectionString = _connectionString;
+        _connection.Open();
 
         return _connection;
     }

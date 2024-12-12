@@ -30,7 +30,7 @@ public class ReservationAdoImp : IReservationAdo
     {
         using (ConnectionManager connectionManager = new ConnectionManager(_connectionString))
         {
-            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
+            using (IDbConnection connection = connectionManager.CreateConnection(_providerName))
             {
                 string query = "INSERT INTO reservations (matricule, id_room, date_start, start_time, end_time, description, number_of_people)"
                                + " VALUES (@matricule, @idRoom, @date, @startTime, @endTime, @description, @numberOfPeople)";
@@ -41,7 +41,7 @@ public class ReservationAdoImp : IReservationAdo
                 {
                     connectionManager.BeginTransaction();
                     ExecuteInsertCommand(connection, query, reservation, formattedDate);
-                    int id = GetLastInsertId(connection);
+                    int id = GetLastInsertId(connection, _providerName);
                     connectionManager.CommitTransaction();
                     return id;
                 }
@@ -54,7 +54,7 @@ public class ReservationAdoImp : IReservationAdo
         }
     }
 
-    private void ExecuteInsertCommand(IDbConnection? connection, string query, Reservation reservation, string formattedDate)
+    private void ExecuteInsertCommand(IDbConnection connection, string query, Reservation reservation, string formattedDate)
     {
         using (IDbCommand command = connection.CreateCommand())
         {
@@ -70,9 +70,15 @@ public class ReservationAdoImp : IReservationAdo
         }
     }
 
-    private int GetLastInsertId(IDbConnection? connection)
+    private int GetLastInsertId(IDbConnection connection, string providerName)
     {
-        string query = "SELECT LAST_INSERT_ROWID()";
+        string query = providerName switch
+        {
+            "System.Data.SQLite" => "SELECT LAST_INSERT_ROWID()",
+            "MySql.Data.MySqlClient" => "SELECT LAST_INSERT_ID()",
+            _=> string.Empty
+        };
+
         using (IDbCommand command = connection.CreateCommand())
         {
             command.CommandText = query;
@@ -85,7 +91,7 @@ public class ReservationAdoImp : IReservationAdo
         IList<Reservation> reservations;
         using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
         {
-            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
+            using (IDbConnection connection = connectionManager.CreateConnection(_providerName))
             {
                 string query = "SELECT * FROM reservations WHERE id_room = @idRoom AND date_start = @date";
                 string formattedDate = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
