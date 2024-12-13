@@ -1,6 +1,6 @@
 ﻿using System.Data;
 
-namespace Mma.Client.Infrastructures.DbStorage;
+namespace Mma.Client.Domains.Ports;
 
 /// <summary>
 /// This interface is responsible for managing the connection to the database.
@@ -13,6 +13,8 @@ public interface IConnectionManager: IDisposable
     /// <param name="providerName">The database provider name.</param>
     /// <returns>Returns the connexion to the database.</returns>
     IDbConnection CreateConnection(string providerName);
+
+    IDbTransaction GetTransaction();
 
     /// <summary>
     /// This method is responsible for beginning a transaction.

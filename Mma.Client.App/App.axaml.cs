@@ -1,4 +1,5 @@
 using System;
+using System.Data;
 using System.Data.Common;
 using Avalonia;
 using Avalonia.Controls;
@@ -114,11 +115,12 @@ namespace Mma.Client.App
         private void InitializeFromDatabase(string connectionString, MainWindow desktopMainWindow)
         {
             string providerName = "MySql.Data.MySqlClient";
-            ConnectionManager connectionManager = new ConnectionManager(providerName);
-            IReservationAdo reservationAdo = new ReservationAdoImp(connectionString, providerName);
-            IServiceAdo serviceAdo = new ServiceAdoImp(connectionString, providerName);
-            IReservationAndServiceAdo reservationServiceAdo = new ReservationAndServiceAdoImp(connectionString, providerName);
-            ICalendarRepository calendarRepository = new ReservationService(reservationAdo, reservationServiceAdo);
+            IConnectionManager connectionManager = new ConnectionManager(connectionString);
+            IDbConnection connection = connectionManager.CreateConnection(providerName);
+            IReservationAdo reservationAdo = new ReservationAdoImp(connection, providerName, connectionManager);
+            IServiceAdo serviceAdo = new ServiceAdoImp(connection);
+            IReservationAndServiceAdo reservationServiceAdo = new ReservationAndServiceAdoImp(connection);
+            ICalendarRepository calendarRepository = new ReservationService(reservationAdo, reservationServiceAdo, connectionManager);
             InitializeMainWindow(desktopMainWindow, calendarRepository, serviceAdo);
         }
 

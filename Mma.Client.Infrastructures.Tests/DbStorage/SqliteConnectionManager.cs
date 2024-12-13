@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using System.Data.Common;
 using System.Data.SQLite;
+using Mma.Client.Domains.Ports;
 using Mma.Client.Infrastructures.DbStorage;
 
 namespace Mma.Client.Infrastructures.Tests.DbStorage;
@@ -41,6 +42,11 @@ public class SqliteConnectionManager : IConnectionManager
         connection.Open();
 
         return connection;
+    }
+
+    public IDbTransaction GetTransaction()
+    {
+        return _transaction ?? throw new InvalidOperationException("Transaction is not started.");
     }
 
     /// <summary>

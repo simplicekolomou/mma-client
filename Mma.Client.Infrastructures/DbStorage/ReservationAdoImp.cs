@@ -12,45 +12,38 @@ namespace Mma.Client.Infrastructures.DbStorage;
 /// </summary>
 public class ReservationAdoImp : IReservationAdo
 {
-    private readonly string _connectionString;
+    private readonly IDbConnection _connection;
     private readonly string _providerName;
+    private readonly IConnectionManager _connectionManager;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ReservationAdoImp"/> class.
     /// </summary>
     /// <param name="connectionString">The connection string.</param>
     /// <param name="providerName">The database provider name.</param>
-    public ReservationAdoImp(string connectionString, string providerName)
+    public ReservationAdoImp(IDbConnection connection, string providerName, IConnectionManager connectionManager)
     {
-        _connectionString = connectionString;
-        _providerName = providerName;
+        _connection = connection;
+        this._providerName = providerName;
+        _connectionManager = connectionManager;
     }
 
     public int AddReservation(Reservation reservation)
     {
-        using (ConnectionManager connectionManager = new ConnectionManager(_connectionString))
+        string query = "INSERT INTO reservations (matricule, id_room, date_start, start_time, end_time, description, number_of_people)"
+                       + " VALUES (@matricule, @idRoom, @date, @startTime, @endTime, @description, @numberOfPeople)";
+
+        string formattedDate = reservation.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+        try
         {
-            using (IDbConnection connection = connectionManager.CreateConnection(_providerName))
-            {
-                string query = "INSERT INTO reservations (matricule, id_room, date_start, start_time, end_time, description, number_of_people)"
-                               + " VALUES (@matricule, @idRoom, @date, @startTime, @endTime, @description, @numberOfPeople)";
-
-                string formattedDate = reservation.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-                try
-                {
-                    connectionManager.BeginTransaction();
-                    ExecuteInsertCommand(connection, query, reservation, formattedDate);
-                    int id = GetLastInsertId(connection, _providerName);
-                    connectionManager.CommitTransaction();
-                    return id;
-                }
-                catch (MySqlException)
-                {
-                    connectionManager.RollbackTransaction();
-                    throw;
-                }
-            }
+            ExecuteInsertCommand(_connection, query, reservation, formattedDate);
+            int id = GetLastInsertId(_connection, _providerName);
+            return id;
+        }
+        catch (MySqlException)
+        {
+            throw;
         }
     }
 
@@ -58,6 +51,7 @@ public class ReservationAdoImp : IReservationAdo
     {
         using (IDbCommand command = connection.CreateCommand())
         {
+            command.Transaction = _connectionManager.GetTransaction();
             command.CommandText = query;
             AddParameters(command, "@matricule", reservation.Matricule);
             AddParameters(command, "@idRoom", reservation.IdRoom);
@@ -89,20 +83,14 @@ public class ReservationAdoImp : IReservationAdo
     public IEnumerable<Reservation> LoadReservationsForToday(string idRoom, DateOnly date)
     {
         IList<Reservation> reservations;
-        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
+        string query = "SELECT * FROM reservations WHERE id_room = @idRoom AND date_start = @date";
+        string formattedDate = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbConnection connection = connectionManager.CreateConnection(_providerName))
-            {
-                string query = "SELECT * FROM reservations WHERE id_room = @idRoom AND date_start = @date";
-                string formattedDate = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                using (IDbCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = query;
-                    AddParameters(command, "@idRoom", idRoom);
-                    AddParameters(command, "@date", formattedDate);
-                    reservations = ReadReservations(command);
-                }
-            }
+            command.CommandText = query;
+            AddParameters(command, "@idRoom", idRoom);
+            AddParameters(command, "@date", formattedDate);
+            reservations = ReadReservations(command);
         }
 
         return reservations;

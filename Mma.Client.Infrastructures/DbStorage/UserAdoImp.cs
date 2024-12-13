@@ -9,38 +9,30 @@ namespace Mma.Client.Infrastructures.DbStorage;
 /// </summary>
 public class UserAdoImp : IUserAndRoomAdo<User>
 {
-    private readonly string _connectionString;
-    private readonly string _providerName;
+    private readonly IDbConnection _connection;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UserAdoImp"/> class.
     /// </summary>
     /// <param name="connectionString">The connection string.</param>
     /// <param name="providerName">The database provider name.</param>
-    public UserAdoImp(string connectionString, string providerName)
+    public UserAdoImp(IDbConnection connection)
     {
-        _connectionString = connectionString;
-        _providerName = providerName;
+        _connection = connection;
     }
 
     public IEnumerable<User> GetAll()
     {
         IList<User> users = new List<User>();
-        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
+        var query = "SELECT * FROM members";
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
+            command.CommandText = query;
+            using(IDataReader reader = command.ExecuteReader())
             {
-                var query = "SELECT * FROM members";
-                using (IDbCommand command = connection.CreateCommand())
+                while (reader.Read())
                 {
-                    command.CommandText = query;
-                    using(IDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            users.Add(new User(reader.GetString(reader.GetOrdinal("matricule")), $"{reader.GetString(reader.GetOrdinal("first_name"))} {reader.GetString(reader.GetOrdinal("last_name"))}", reader.GetString(reader.GetOrdinal("email"))));
-                        }
-                    }
+                    users.Add(new User(reader.GetString(reader.GetOrdinal("matricule")), $"{reader.GetString(reader.GetOrdinal("first_name"))} {reader.GetString(reader.GetOrdinal("last_name"))}", reader.GetString(reader.GetOrdinal("email"))));
                 }
             }
         }
@@ -50,22 +42,16 @@ public class UserAdoImp : IUserAndRoomAdo<User>
 
     public User? GetById(string matricule)
     {
-        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
+        var query = "SELECT * FROM members WHERE matricule = @matricule";
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
+            command.CommandText = query;
+            AddParameters(command, "@matricule", matricule);
+            using(IDataReader reader = command.ExecuteReader())
             {
-                var query = "SELECT * FROM members WHERE matricule = @matricule";
-                using (IDbCommand command = connection.CreateCommand())
+                while (reader.Read())
                 {
-                    command.CommandText = query;
-                    AddParameters(command, "@matricule", matricule);
-                    using(IDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            return new User(reader.GetString(reader.GetOrdinal("matricule")), $"{reader.GetString(reader.GetOrdinal("first_name"))} {reader.GetString(reader.GetOrdinal("last_name"))}", reader.GetString(reader.GetOrdinal("email")));
-                        }
-                    }
+                    return new User(reader.GetString(reader.GetOrdinal("matricule")), $"{reader.GetString(reader.GetOrdinal("first_name"))} {reader.GetString(reader.GetOrdinal("last_name"))}", reader.GetString(reader.GetOrdinal("email")));
                 }
             }
         }

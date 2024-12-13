@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using Mma.Client.Domains.entities;
+using Mma.Client.Domains.Ports;
 using Mma.Client.Infrastructures.DbStorage;
 
 namespace Mma.Client.Infrastructures.Tests.DbStorage;
@@ -17,7 +18,7 @@ public class UserAdoImpTest
     public void SetUp()
     {
         _connectionManager = new SqliteConnectionManager(_connectionString);
-        _userAdoImp = new UserAdoImp(_connectionString, "System.Data.SQLite");
+        _userAdoImp = new UserAdoImp(_connectionManager.CreateConnection( "System.Data.SQLite"));
 
         // Load database schema
         var dbSchema = File.ReadAllText(Path.Combine("Resources", "schema.sql"));
@@ -34,11 +35,15 @@ public class UserAdoImpTest
     [TearDown]
     public void TearDown()
     {
-        _connectionManager.Dispose();
-        if (File.Exists(DbPath))
+        using (IDbConnection? connection = _connectionManager.CreateConnection("System.Data.SQLite"))
         {
-            File.Delete(DbPath);
+            using (IDbCommand command = connection.CreateCommand())
+            {
+                command.CommandText = "DELETE FROM reservations_services; DELETE FROM services; DELETE FROM rooms;";
+                command.ExecuteNonQuery();
+            }
         }
+        _connectionManager.Dispose();
     }
 
     [Test]

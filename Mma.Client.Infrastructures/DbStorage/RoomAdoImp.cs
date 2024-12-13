@@ -9,38 +9,30 @@ namespace Mma.Client.Infrastructures.DbStorage;
 /// </summary>
 public class RoomAdoImp : IUserAndRoomAdo<Room>
 {
-    private readonly string _connectionString;
-    private readonly string _providerName;
+    private readonly IDbConnection _connection;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RoomAdoImp"/> class.
     /// </summary>
     /// <param name="connectionString">The connection string.</param>
     /// <param name="providerName">The database provider name.</param>
-    public RoomAdoImp(string connectionString, string providerName)
+    public RoomAdoImp(IDbConnection connection)
     {
-        _connectionString = connectionString;
-        _providerName = providerName;
+        _connection = connection;
     }
 
     public IEnumerable<Room> GetAll()
     {
         IList<Room> rooms = new List<Room>();
-        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
+        var query = "SELECT * FROM rooms";
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
+            command.CommandText = query;
+            using(IDataReader reader = command.ExecuteReader())
             {
-                var query = "SELECT * FROM rooms";
-                using (IDbCommand command = connection.CreateCommand())
+                while (reader.Read())
                 {
-                    command.CommandText = query;
-                    using(IDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            rooms.Add(new Room(reader.GetString(reader.GetOrdinal("id_room")), reader.GetString(reader.GetOrdinal("name")), reader.GetInt32(reader.GetOrdinal("capacity"))));
-                        }
-                    }
+                    rooms.Add(new Room(reader.GetString(reader.GetOrdinal("id_room")), reader.GetString(reader.GetOrdinal("name")), reader.GetInt32(reader.GetOrdinal("capacity"))));
                 }
             }
         }
@@ -50,22 +42,16 @@ public class RoomAdoImp : IUserAndRoomAdo<Room>
 
     public Room? GetById(string idRoom)
     {
-        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
+        var query = "SELECT * FROM rooms WHERE id_room = @idRoom";
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
+            command.CommandText = query;
+            AddParameters(command, "@idRoom", idRoom);
+            using(IDataReader reader = command.ExecuteReader())
             {
-                var query = "SELECT * FROM rooms WHERE id_room = @idRoom";
-                using (IDbCommand command = connection.CreateCommand())
+                while (reader.Read())
                 {
-                    command.CommandText = query;
-                    AddParameters(command, "@idRoom", idRoom);
-                    using(IDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            return new Room(reader.GetString(reader.GetOrdinal("id_room")), reader.GetString(reader.GetOrdinal("name")), reader.GetInt32(reader.GetOrdinal("capacity")));
-                        }
-                    }
+                    return new Room(reader.GetString(reader.GetOrdinal("id_room")), reader.GetString(reader.GetOrdinal("name")), reader.GetInt32(reader.GetOrdinal("capacity")));
                 }
             }
         }

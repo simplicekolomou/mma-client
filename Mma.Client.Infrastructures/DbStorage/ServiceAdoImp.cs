@@ -9,38 +9,30 @@ namespace Mma.Client.Infrastructures.DbStorage;
 /// </summary>
 public class ServiceAdoImp : IServiceAdo
 {
-    private readonly string _connectionString;
-    private readonly string _providerName;
+    private readonly IDbConnection _connection;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ServiceAdoImp"/> class.
     /// </summary>
     /// <param name="connectionString">The connection string.</param>
     /// <param name="providerName">The database provider name.</param>
-    public ServiceAdoImp(string connectionString, string providerName)
+    public ServiceAdoImp(IDbConnection connection)
     {
-        _connectionString = connectionString;
-        _providerName = providerName;
+        _connection = connection;
     }
 
     public IDictionary<int, string> GetAll()
     {
         IDictionary<int, string> services = new Dictionary<int, string>();
-        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
+        var query = "SELECT * FROM services";
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
+            command.CommandText = query;
+            using(IDataReader reader = command.ExecuteReader())
             {
-                var query = "SELECT * FROM services";
-                using (IDbCommand command = connection.CreateCommand())
+                while (reader.Read())
                 {
-                    command.CommandText = query;
-                    using(IDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            services.Add(reader.GetInt32(reader.GetOrdinal("id")), reader.GetString(reader.GetOrdinal("description")));
-                        }
-                    }
+                    services.Add(reader.GetInt32(reader.GetOrdinal("id")), reader.GetString(reader.GetOrdinal("description")));
                 }
             }
         }
@@ -50,22 +42,16 @@ public class ServiceAdoImp : IServiceAdo
 
     public Service? GetById(int id)
     {
-        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
+        var query = "SELECT * FROM services WHERE id = @id";
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
+            command.CommandText = query;
+            AddParameters(command, "@id", id.ToString());
+            using(IDataReader reader = command.ExecuteReader())
             {
-                var query = "SELECT * FROM services WHERE id = @id";
-                using (IDbCommand command = connection.CreateCommand())
+                while (reader.Read())
                 {
-                    command.CommandText = query;
-                    AddParameters(command, "@id", id.ToString());
-                    using(IDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            return new Service(reader.GetInt32(reader.GetOrdinal("id")), reader.GetString(reader.GetOrdinal("description")));
-                        }
-                    }
+                    return new Service(reader.GetInt32(reader.GetOrdinal("id")), reader.GetString(reader.GetOrdinal("description")));
                 }
             }
         }

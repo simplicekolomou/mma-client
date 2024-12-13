@@ -12,13 +12,15 @@ public class ReservationServiceTest
     private IReservationAdo _reservationAdo;
     private IReservationAndServiceAdo _reservationServiceAdo;
     private ReservationService _reservationService;
+    private IConnectionManager _connectionManager;
 
     [SetUp]
     public void SetUp()
     {
         _reservationAdo = Substitute.For<IReservationAdo>();
         _reservationServiceAdo = Substitute.For<IReservationAndServiceAdo>();
-        _reservationService = new ReservationService(_reservationAdo, _reservationServiceAdo);
+        _connectionManager = Substitute.For<IConnectionManager>();
+        _reservationService = new ReservationService(_reservationAdo, _reservationServiceAdo, _connectionManager);
     }
 
     /*[Test]

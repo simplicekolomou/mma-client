@@ -9,50 +9,38 @@ namespace Mma.Client.Infrastructures.DbStorage;
 /// </summary>
 public class ReservationAndServiceAdoImp : IReservationAndServiceAdo
 {
-    private readonly string _connectionString;
-    private readonly string _providerName;
+    private readonly IDbConnection _connection;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ReservationAndServiceAdoImp"/> class.
     /// </summary>
     /// <param name="connectionString">The connection string.</param>
     /// <param name="providerName">The database provider name.</param>
-    public ReservationAndServiceAdoImp(string connectionString, string providerName)
+    public ReservationAndServiceAdoImp(IDbConnection connection)
     {
-        _connectionString = connectionString;
-        _providerName = providerName;
+        _connection = connection;
     }
 
     public void AddReservationServices(IDictionary<int, IList<int>> services)
     {
-        using (IConnectionManager connectionManager = new ConnectionManager(_connectionString))
+        string query = "INSERT INTO reservations_services (id_reservation, id_service) VALUES (@idReservation, @idService)";
+        try
         {
-            using (IDbConnection? connection = connectionManager.CreateConnection(_providerName))
+            foreach (var serviceId in services.Values.SelectMany(s => s))
             {
-                string query = "INSERT INTO reservations_services (id_reservation, id_service) VALUES (@idReservation, @idService)";
-
-                connectionManager.BeginTransaction();
-                try
+                using (IDbCommand command = _connection.CreateCommand())
                 {
-                    foreach (var serviceId in services.Values.SelectMany(s => s))
-                    {
-                        using (IDbCommand command = connection.CreateCommand())
-                        {
-                            command.CommandText = query;
-                            AddParameters(command, "@idReservation", services.Keys.First().ToString());
-                            AddParameters(command, "@idService", serviceId.ToString());
-                            command.ExecuteNonQuery();
-                        }
-                    }
-
-                    connectionManager.CommitTransaction();
-                }
-                catch (MySqlException)
-                {
-                    connectionManager.RollbackTransaction();
-                    throw;
+                    //command.Transaction = ;
+                    command.CommandText = query;
+                    AddParameters(command, "@idReservation", services.Keys.First().ToString());
+                    AddParameters(command, "@idService", serviceId.ToString());
+                    command.ExecuteNonQuery();
                 }
             }
+        }
+        catch (MySqlException)
+        {
+            throw;
         }
     }
 

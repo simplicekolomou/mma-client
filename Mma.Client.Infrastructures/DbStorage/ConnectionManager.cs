@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using System.Data.Common;
+using Mma.Client.Domains.Ports;
 
 namespace Mma.Client.Infrastructures.DbStorage;
 
@@ -35,6 +36,11 @@ public sealed class ConnectionManager : IConnectionManager
         _connection.Open();
 
         return _connection;
+    }
+
+    public IDbTransaction GetTransaction()
+    {
+        return _transaction ?? throw new InvalidOperationException("Transaction is not started.");
     }
 
     public void BeginTransaction()
