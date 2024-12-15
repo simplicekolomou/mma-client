@@ -45,7 +45,7 @@ public class Options
         }
         else if (!string.IsNullOrWhiteSpace(ConnectionString))
         {
-            // Validation de la chaîne de connexion si nécessaire
+            throw new InvalidArgumentsException("Chaines de connexion incorrectes.");
         }
         else
         {
@@ -56,7 +56,7 @@ public class Options
     /// <summary>
     /// Valide l'existence de la salle avant de lancer l'application.
     /// </summary>
-    /// <param name="allRooms">Instance de IAllRooms pour vérifier les salles.</param>
+    /// <param name="rooms">Instance de IAllRooms pour vérifier les salles.</param>
     /// <param name="idRoom">Identifiant de la salle à valider.</param>
     public void RoomValidator(IUserAndRoomAdo<Room> rooms, string idRoom)
     {

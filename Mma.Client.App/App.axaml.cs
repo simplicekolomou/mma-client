@@ -15,6 +15,7 @@ using Mma.Client.Infrastructures.FileStorage;
 using Mma.Client.Presentations;
 using Mma.Client.Presentations.Exceptions;
 using Mma.Client.Views;
+using MySql.Data.MySqlClient;
 using Serilog;
 using ReservationManager = Mma.Client.Presentations.ReservationManager;
 
@@ -113,9 +114,20 @@ namespace Mma.Client.App
 
         private void InitializeFromDatabase(string connectionString, MainWindow desktopMainWindow)
         {
-            string providerName = "MySql.Data.MySqlClient";
             IConnectionManager connectionManager = new ConnectionManager(connectionString);
-            IDbConnection connection = connectionManager.CreateConnection(providerName);
+            IDbConnection connection = null;
+            string providerName = "MySql.Data.MySqlClient";
+            try
+            {
+                connection = connectionManager.CreateConnection(providerName);
+
+            }
+            catch (MySqlException ex)
+            {
+                Logger.Error(ex, "Impossible de se connecter à la base de données.");
+                Environment.Exit(1);
+            }
+
             IReservationAdo reservationAdo = new ReservationAdoImp(connection, providerName, connectionManager);
             IServiceAdo serviceAdo = new ServiceAdoImp(connection);
             IReservationAndServiceAdo reservationServiceAdo = new ReservationAndServiceAdoImp(connection, connectionManager);

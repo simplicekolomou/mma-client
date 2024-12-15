@@ -26,6 +26,12 @@ public sealed class ConnectionManager : IConnectionManager
     public IDbConnection CreateConnection(string providerName)
     {
         DbProviderFactory factory = DbProviderFactories.GetFactory(providerName);
+
+        if (_connection != null)
+        {
+            _connection.Dispose();
+        }
+
         _connection = factory.CreateConnection();
         if (_connection == null)
         {
@@ -50,6 +56,7 @@ public sealed class ConnectionManager : IConnectionManager
             throw new InvalidOperationException("The connection is not open.");
         }
 
+        _transaction?.Dispose();
         _transaction = _connection.BeginTransaction();
     }
 
