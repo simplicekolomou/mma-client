@@ -60,6 +60,10 @@
     <Content Include="Resources\DbTest\dbTest.sqlite">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <None Remove="Resources\services.csv" />
+    <Content Include="Resources\services.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

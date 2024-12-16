@@ -18,6 +18,7 @@ public class ReservationService : ICalendarRepository
     /// </summary>
     /// <param name="reservationAdo">The reservation ado.</param>
     /// <param name="reservationServiceAdo">The reservation service ado.</param>
+    /// <param name="connectionManager">The connexion manager.</param>
     public ReservationService(IReservationAdo reservationAdo, IReservationAndServiceAdo reservationServiceAdo, IConnectionManager connectionManager)
     {
         _reservationAdo = reservationAdo;
@@ -36,14 +37,13 @@ public class ReservationService : ICalendarRepository
         {
             _connectionManager.BeginTransaction();
             int reservationId = _reservationAdo.AddReservation(reservation);
-            IDictionary<int, IList<int>> services = PrepareServices(reservationId, selectedServices);
+            var services = PrepareServices(reservationId, selectedServices);
             _reservationServiceAdo.AddReservationServices(services);
             _connectionManager.CommitTransaction();
         }
-        catch (Exception e)
+        catch (Exception)
         {
             _connectionManager.RollbackTransaction();
-            throw;
         }
     }
 

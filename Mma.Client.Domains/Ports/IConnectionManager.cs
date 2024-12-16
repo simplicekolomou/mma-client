@@ -14,6 +14,10 @@ public interface IConnectionManager: IDisposable
     /// <returns>Returns the connexion to the database.</returns>
     IDbConnection CreateConnection(string providerName);
 
+    /// <summary>
+    /// This method is responsible for getting the transaction.
+    /// </summary>
+    /// <returns>Returns the connection transaction.</returns>
     IDbTransaction GetTransaction();
 
     /// <summary>

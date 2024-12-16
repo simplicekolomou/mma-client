@@ -78,17 +78,18 @@ public class UserRepositoryTest
         Assert.That(!_userRepository.Equals(null));
     }
 
-    /*[Test]
+    [Test]
     public void should_parse_line_to_user()
     {
         // Arrange
         string line = "A123456,Jean,Dupont";
         User expectedUser = new User("A123456", "Jean", "Dupont");
+        var userRepository = new UserRepository(_path);
 
-        //Act
-        User user = _userRepository.ParseLine(line);
+        // Act
+        User user = userRepository.ParseLine(line);
 
-        //Assert
+        // Assert
         Assert.That(user, Is.EqualTo(expectedUser));
-    }*/
+    }
 }

@@ -1,6 +1,7 @@
 ﻿using Mma.Client.Domains.Ports;
 using Mma.Client.Presentations.Exceptions;
 using Mma.Client.Presentations.ViewModels;
+using Serilog;
 
 namespace Mma.Client.Presentations;
 
@@ -74,6 +75,7 @@ public class MainPresenter
     public void OnAddEvent()
     {
         _mainPresenterServices.ReservationManager.ProcessReservation();
+
         ClearView();
     }
 

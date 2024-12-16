@@ -38,7 +38,7 @@ public class ServiceRepository : IServiceAdo
         return services;
     }
 
-    private Service ParseLine(string line)
+    public Service ParseLine(string line)
     {
         string[] values = line.Split(',');
         if (values.Length != 2)

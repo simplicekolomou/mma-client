@@ -14,8 +14,7 @@ public class UserAdoImp : IUserAndRoomAdo<User>
     /// <summary>
     /// Initializes a new instance of the <see cref="UserAdoImp"/> class.
     /// </summary>
-    /// <param name="connectionString">The connection string.</param>
-    /// <param name="providerName">The database provider name.</param>
+    /// <param name="connection">The connection to database.</param>
     public UserAdoImp(IDbConnection connection)
     {
         _connection = connection;

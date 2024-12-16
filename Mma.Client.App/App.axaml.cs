@@ -1,6 +1,5 @@
 using System;
 using System.Data;
-using System.Data.Common;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -26,7 +25,7 @@ namespace Mma.Client.App
     /// </summary>
     public partial class App : Application
     {
-        private string _idRoom;
+        private string? _idRoom;
         private static readonly ILogger Logger = new LoggerConfiguration()
             .WriteTo
             .Console()
@@ -119,7 +118,7 @@ namespace Mma.Client.App
             IDbConnection connection = connectionManager.CreateConnection(providerName);
             IReservationAdo reservationAdo = new ReservationAdoImp(connection, providerName, connectionManager);
             IServiceAdo serviceAdo = new ServiceAdoImp(connection);
-            IReservationAndServiceAdo reservationServiceAdo = new ReservationAndServiceAdoImp(connection);
+            IReservationAndServiceAdo reservationServiceAdo = new ReservationAndServiceAdoImp(connection, connectionManager);
             ICalendarRepository calendarRepository = new ReservationService(reservationAdo, reservationServiceAdo, connectionManager);
             InitializeMainWindow(desktopMainWindow, calendarRepository, serviceAdo);
         }
@@ -137,11 +136,11 @@ namespace Mma.Client.App
             ReservationValidator validator = new ReservationValidator(userValidator, roomValidator, capacityValidator, availabilityValidator);
             ReservationRequest request = new ReservationRequest(validator, calendarRepository);
 
-            ReservationManager reservationManager = new ReservationManager(request, desktopMainWindow, _idRoom);
-            MainPresenterServices services = new MainPresenterServices(desktopMainWindow, rooms, _idRoom, reservationManager);
+            IReservationManager reservationManager = new ReservationManager(request, desktopMainWindow, _idRoom!);
+            MainPresenterServices services = new MainPresenterServices(desktopMainWindow, rooms, _idRoom!, reservationManager);
 
             var presenter = new MainPresenter(myCalendar, services, serviceAdo);
-            TimeSlotManager timeSlotManager = new TimeSlotManager(myCalendar, desktopMainWindow, _idRoom);
+            TimeSlotManager timeSlotManager = new TimeSlotManager(myCalendar, desktopMainWindow, _idRoom!);
             EventViewModelManager eventViewModelManager = new EventViewModelManager(myCalendar, services);
 
             RefreshTimeSlotViewModel refreshTimeSlotViewModel = new RefreshTimeSlotViewModel(desktopMainWindow, timeSlotManager);

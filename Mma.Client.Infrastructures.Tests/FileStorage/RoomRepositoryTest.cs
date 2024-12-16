@@ -71,17 +71,18 @@ public class RoomRepositoryTest
         Assert.That(!_roomRepository.Equals(null));
     }
 
-    /*[Test]
-    public void should_parse_line_to_user()
+    [Test]
+    public void should_parse_line_to_room_if_correct()
     {
         // Arrange
-        string line = "LC1,Learning center 1,20";
-        Room expectedRoom = new Room("LC1", "Learning center 1", 20);
+        string line = "R01,Meetting room,5";
+        Room expectedRoom = new Room("R01", "Meetting room", 5);
+        var roomRepository = new RoomRepository(_path);
 
-        //Act
-        Room room = _roomRepository.ParseLine(line);
+        // Act
+        Room room = roomRepository.ParseLine(line);
 
-        //Assert
+        // Assert
         Assert.That(room, Is.EqualTo(expectedRoom));
-    }*/
+    }
 }

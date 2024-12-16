@@ -3,7 +3,6 @@ using System.Globalization;
 using Mma.Client.Domains;
 using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Ports;
-using MySql.Data.MySqlClient;
 
 namespace Mma.Client.Infrastructures.DbStorage;
 
@@ -19,8 +18,9 @@ public class ReservationAdoImp : IReservationAdo
     /// <summary>
     /// Initializes a new instance of the <see cref="ReservationAdoImp"/> class.
     /// </summary>
-    /// <param name="connectionString">The connection string.</param>
+    /// <param name="connection">The database connection.</param>
     /// <param name="providerName">The database provider name.</param>
+    /// <param name="connectionManager">The connexion manager.</param>
     public ReservationAdoImp(IDbConnection connection, string providerName, IConnectionManager connectionManager)
     {
         _connection = connection;
@@ -34,17 +34,9 @@ public class ReservationAdoImp : IReservationAdo
                        + " VALUES (@matricule, @idRoom, @date, @startTime, @endTime, @description, @numberOfPeople)";
 
         string formattedDate = reservation.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-        try
-        {
-            ExecuteInsertCommand(_connection, query, reservation, formattedDate);
-            int id = GetLastInsertId(_connection, _providerName);
-            return id;
-        }
-        catch (MySqlException)
-        {
-            throw;
-        }
+        ExecuteInsertCommand(_connection, query, reservation, formattedDate);
+        int id = GetLastInsertId(_connection, _providerName);
+        return id;
     }
 
     private void ExecuteInsertCommand(IDbConnection connection, string query, Reservation reservation, string formattedDate)

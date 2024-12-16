@@ -23,22 +23,13 @@ public class ReservationServiceTest
         _reservationService = new ReservationService(_reservationAdo, _reservationServiceAdo, _connectionManager);
     }
 
-    /*[Test]
-    public void Should_LoadEventsForRoom_Returns_Correct_Reservations()
+    [TearDown]
+    public void TearDown()
     {
-        var date = DateOnly.FromDateTime(DateTime.Now);
-        var reservations = new List<Reservation>
-        {
-            new Reservation { IdRoom = 1, RoomId = "R001", Date = date },
-            new Reservation { IdRoom = 2, RoomId = "R001", Date = date }
-        };
-
-        _reservationAdo.LoadReservationsForToday("R001", date).Returns(reservations);
-
-        var result = _reservationService.LoadEventsForRoom("R001", date);
-
-        Assert.That(result, Is.EqualTo(reservations));
-    }*/
+        _reservationAdo.ClearReceivedCalls();
+        _reservationServiceAdo.ClearReceivedCalls();
+        _connectionManager.Dispose();
+    }
 
     [Test]
     public void Should_addReservationAndServices_adds_reservation_and_services()

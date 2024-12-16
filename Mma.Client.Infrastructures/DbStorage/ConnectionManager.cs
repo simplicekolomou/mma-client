@@ -45,27 +45,32 @@ public sealed class ConnectionManager : IConnectionManager
 
     public void BeginTransaction()
     {
-        if (_transaction == null)
+        if (_connection.State != ConnectionState.Open)
         {
-            _transaction = _connection?.BeginTransaction();
+            throw new InvalidOperationException("The connection is not open.");
         }
+
+        _transaction = _connection.BeginTransaction();
     }
 
     public void CommitTransaction()
     {
         _transaction?.Commit();
-        _transaction?.Dispose();
     }
 
     public void RollbackTransaction()
     {
-        _transaction?.Rollback();
-        _transaction?.Dispose();
+        if (_transaction != null && _transaction.Connection != null)
+        {
+            _transaction.Rollback();
+            _transaction.Dispose();
+            _transaction = null;
+        }
     }
 
     public void Dispose()
     {
         _transaction?.Dispose();
-        _connection?.Dispose();
+        _connection.Dispose();
     }
 }

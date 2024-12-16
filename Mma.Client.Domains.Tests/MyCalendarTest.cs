@@ -24,7 +24,7 @@ public class MyCalendarTest
     [Test]
     public void Should_build_calendar_and_return_availabilityMap()
     {
-        var date = DateOnly.FromDateTime(DateTime.Now);
+        var date = new DateOnly(2024, 12, 13);
         _calendarRepository.LoadEventsForRoom("R001", date).Returns(new List<Reservation> { _reservation });
         _workingDaySlot.GenerateSlots().Returns(new List<Slot> { _slot });
 

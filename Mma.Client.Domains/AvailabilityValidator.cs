@@ -27,14 +27,16 @@ public class AvailabilityValidator
     /// <returns>Returns true if the room is available.</returns>
     public bool CheckRoomAvailabilityForReservation(IDictionary<Slot, Availability> slots, Slot reservationSlot)
     {
-        var reservationStartTime = reservationSlot.Start;
-        var reservationEndTime = reservationSlot.End;
-
         foreach (var slot in slots)
         {
-            if (IsSlotOverlapping(slot.Key, reservationStartTime, reservationEndTime))
+            if (slot.Key.End > reservationSlot.End)
             {
-                if (slot.Value != Availability.Available && !IsConsecutiveSlot(slot.Key, reservationStartTime))
+                break;
+            }
+
+            if (slot.Key.IsOverlapping(reservationSlot))
+            {
+                if (slot.Value != Availability.Available && !IsConsecutiveSlot(slot.Key, reservationSlot.Start))
                 {
                     return false;
                 }
@@ -43,8 +45,6 @@ public class AvailabilityValidator
 
         return true;
     }
-
-    private bool IsSlotOverlapping(Slot slot, TimeOnly start, TimeOnly end) => !(slot.End < start || slot.Start > end);
 
     private bool IsConsecutiveSlot(Slot slot, TimeOnly reservationStartTime) => slot.End.Equals(reservationStartTime);
 

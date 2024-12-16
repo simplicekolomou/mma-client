@@ -42,7 +42,7 @@ public class ReservationManager
                 var startTimeOnly = TimeOnly.FromDateTime(calendarEvent.Start.AsSystemLocal);
                 var endTimeOnly = TimeOnly.FromDateTime(calendarEvent.End.AsSystemLocal);
 
-                var reservation = new Reservation(calendarEvent.Location, "", dateOnly, new Slot(startTimeOnly, endTimeOnly), calendarEvent.Description, 0);
+                var reservation = new Reservation(calendarEvent.Location, string.Empty, dateOnly, new Slot(startTimeOnly, endTimeOnly), calendarEvent.Description, 0);
                 reservations.Add(reservation);
             }
         }

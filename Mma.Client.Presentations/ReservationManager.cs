@@ -8,7 +8,7 @@ namespace Mma.Client.Presentations;
 /// <summary>
 /// This class is responsible for managing the reservation process.
 /// </summary>
-public class ReservationManager
+public class ReservationManager : IReservationManager
 {
     private readonly IReservationRequest _reservationRequest;
     private readonly IMainView _view;
@@ -27,9 +27,6 @@ public class ReservationManager
         _idRoom = idRoom;
     }
 
-    /// <summary>
-    /// This method is responsible for processing the reservation.
-    /// </summary>
     public void ProcessReservation()
     {
         if (IsWeekend(_view.ReservationDate) || !IsWorkingSlot(_view.Slot))
@@ -59,17 +56,7 @@ public class ReservationManager
         }
     }
 
-    /// <summary>
-    /// This method is responsible for checking if the slot is a working slot.
-    /// </summary>
-    /// <param name="slot">The time slot.</param>
-    /// <returns>Returns true if the time slot is between 8h and 17h, false otherwise.</returns>
     public bool IsWorkingSlot(Slot slot) => slot.Start.Hour >= 8 && slot.End.Hour <= 17;
 
-    /// <summary>
-    /// This method is responsible for checking if the date is a weekend.
-    /// </summary>
-    /// <param name="date">The date of time slot.</param>
-    /// <returns>Returns true if the date is week-end, false otherwise.</returns>
     public bool IsWeekend(DateOnly date) => date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday;
 }

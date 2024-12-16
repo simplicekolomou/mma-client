@@ -10,4 +10,4 @@ namespace Mma.Client.Presentations;
 /// <param name="Rooms">The rooms.</param>
 /// <param name="IdRoom">The id of room.</param>
 /// <param name="ReservationManager">The reservation manager.</param>
-public record MainPresenterServices(IMainView View, IUserAndRoomAdo<Room> Rooms, string IdRoom, ReservationManager ReservationManager);
+public record MainPresenterServices(IMainView View, IUserAndRoomAdo<Room> Rooms, string IdRoom, IReservationManager ReservationManager);
