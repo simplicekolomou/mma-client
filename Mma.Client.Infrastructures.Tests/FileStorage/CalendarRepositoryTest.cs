@@ -37,14 +37,14 @@ public class CalendarRepositoryTest
     }
 
     [Test]
-    public void should_throw_InvalidFileException_when_file_path_is_null(){
+    public void Should_throw_invalidFileException_when_file_path_is_null(){
         Assert.Throws<InvalidFilePathException>(() => {
             new CalendarRepository(null, _users);
         }, "chemin inexistant");
     }
 
     [Test]
-    public void should_throw_InvalidFileException_when_file_path_is_empty(){
+    public void Should_throw_invalidFileException_when_file_path_is_empty(){
         Assert.Throws<InvalidFilePathException>(() =>
         {
             new CalendarRepository("", _users);
@@ -52,19 +52,19 @@ public class CalendarRepositoryTest
     }
 
     [Test]
-    public void should_throw_InvalidFileException_when_file_path_is_whitespace(){
+    public void Should_throw_invalidFileException_when_file_path_is_whitespace(){
         Assert.Throws<InvalidFilePathException>(() => {
             new CalendarRepository(" ", _users);
         }, "chemin inexistant");
     }
 
     [Test]
-    public void should_create_instance_of_CalendarRepository_when_path_is_correct(){
+    public void Should_create_instance_of_CalendarRepository_when_path_is_correct(){
         Assert.That(!_calendarRepository.Equals(null));
     }
 
     [Test]
-    public void should_return_events_for_room()
+    public void Should_return_events_for_room()
     {
         var reservation = new Reservation("LC1", "AF0001", _date, new Slot(new TimeOnly(9, 00), new TimeOnly(10, 00)), "description", 8);
         _calendarRepository.AddReservationAndServices(reservation, new HashSet<int>());
@@ -74,21 +74,21 @@ public class CalendarRepositoryTest
     }
 
     [Test]
-    public void should_return_empty_list_when_no_events_for_room()
+    public void Should_return_empty_list_when_no_events_for_room()
     {
         var events = _calendarRepository.LoadEventsForRoom("LC4", _date);
         Assert.That(events.Count() == 0);
     }
 
     [Test]
-    public void should_return_empty_list_when_room_not_found()
+    public void Should_return_empty_list_when_room_not_found()
     {
         var events = _calendarRepository.LoadEventsForRoom("LC10", _date);
         Assert.That(events.Count() == 0);
     }
 
     [Test]
-    public void should_add_event_to_calendar()
+    public void Should_add_event_to_calendar()
     {
         var reservation = new Reservation("R001", "AF0001", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(10, 00), new TimeOnly(11, 00)), "description", 8);
         _calendarRepository.AddReservationAndServices(reservation, new HashSet<int>());

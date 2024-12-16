@@ -14,8 +14,7 @@ public class ServiceAdoImp : IServiceAdo
     /// <summary>
     /// Initializes a new instance of the <see cref="ServiceAdoImp"/> class.
     /// </summary>
-    /// <param name="connectionString">The connection string.</param>
-    /// <param name="providerName">The database provider name.</param>
+    /// <param name="connection">The database connection.</param>
     public ServiceAdoImp(IDbConnection connection)
     {
         _connection = connection;

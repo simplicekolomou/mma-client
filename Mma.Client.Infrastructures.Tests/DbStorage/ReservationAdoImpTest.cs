@@ -48,7 +48,7 @@ public class ReservationAdoImpTest
     }
 
     [Test]
-    public void AddReservation_ShouldAddReservationAndReturnId()
+    public void Should_add_reservation_and_return_id()
     {
         var reservation = new Reservation("R01", "A123456", DateOnly.FromDateTime(DateTime.Now), new Slot(TimeOnly.Parse("09:00"), TimeOnly.Parse("10:00")), "Meeting", 5);
 
@@ -57,21 +57,6 @@ public class ReservationAdoImpTest
 
         Assert.That(id, Is.GreaterThan(0));
     }
-
-    /*[Test]
-    public void Should_load_reservation_for_today_whe_reservations_exists()
-    {
-        DateOnly date = new DateOnly(2024, 12, 13);
-        var reservation = new Reservation("R01", "A123456", date, new Slot(TimeOnly.Parse("09:00"), TimeOnly.Parse("10:00")), "Meeting", 5);
-        _connectionManager.BeginTransaction();
-        int id = _reservationAdoImp.AddReservation(reservation);
-        _connectionManager.CommitTransaction();
-
-        var reservations = _reservationAdoImp.LoadReservationsForToday("R01", date);
-
-        Assert.That(reservations, Has.Exactly(1).Items);
-        Assert.That(reservations, Has.Some.Matches<Reservation>(r => r.Matricule == "A123456" && r.IdRoom == "R01" && r.Description == "Meeting" && r.NbParticipants == 5));
-    }*/
 
     [Test]
     public void Should_return_empty_list_when_no_reservations_exist()

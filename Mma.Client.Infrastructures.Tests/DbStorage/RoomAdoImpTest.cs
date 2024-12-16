@@ -22,7 +22,7 @@ public class RoomAdoImpTest
 
         // Load database schema
         var dbSchema = File.ReadAllText(Path.Combine("Resources", "schema.sql"));
-        using (IDbConnection? connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
         {
             using (IDbCommand command = connection.CreateCommand())
             {
@@ -35,7 +35,7 @@ public class RoomAdoImpTest
     [TearDown]
     public void TearDown()
     {
-        using (IDbConnection? connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
         {
             using (IDbCommand command = connection.CreateCommand())
             {
@@ -47,7 +47,7 @@ public class RoomAdoImpTest
     }
 
     [Test]
-    public void GetById_ShouldReturnRoom_WhenRoomExists()
+    public void Should_get_room_by_id_when_room_exists()
     {
         // Add test data to the database
         const string insertQuery = @"
@@ -68,7 +68,7 @@ public class RoomAdoImpTest
     }
 
     [Test]
-    public void GetById_ShouldReturnNull_WhenRoomDoesNotExist()
+    public void Should_return_null_when_room_does_not_exist()
     {
         var room = _roomAdoImp.GetById("R10");
 
@@ -76,7 +76,7 @@ public class RoomAdoImpTest
     }
 
     [Test]
-    public void GetAll_ShouldReturnAllRooms()
+    public void Should_get_all_rooms()
     {
         var insertQuery = @"
             INSERT INTO rooms (id_room, name, capacity) VALUES
@@ -99,7 +99,7 @@ public class RoomAdoImpTest
     /// <param name="query">The SQL query to execute.</param>
     private void ExecuteNonQuery(string query)
     {
-        using (IDbConnection? connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
         {
             using (IDbCommand command = connection.CreateCommand())
             {

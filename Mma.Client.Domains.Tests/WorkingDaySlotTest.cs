@@ -6,7 +6,7 @@ public class WorkingDaySlotTest
 {
 
     [Test]
-    public void GenerateSlots_WithValidRange_ReturnsCorrectSlots()
+    public void Should_generate_slots_with_valid_range_returns_correct_slots()
     {
         // Arrange
         var workingDaySlot = new WorkingDaySlot();
@@ -26,7 +26,7 @@ public class WorkingDaySlotTest
     }
 
     [Test]
-    public void GenerateSlots_WithStartEqualToEnd_ReturnsEmptyList()
+    public void Should_generate_slots_with_start_equalTo_end_returns_empty_list()
     {
         // Arrange
         var workingDaySlot = new WorkingDaySlot();
@@ -41,7 +41,7 @@ public class WorkingDaySlotTest
     }
 
     [Test]
-    public void GenerateSlots_WithStartAfterEnd_ReturnsEmptyList()
+    public void Should_generate_slots_with_start_after_end_returns_empty_list()
     {
         // Arrange
         var workingDaySlot = new WorkingDaySlot();
@@ -57,7 +57,7 @@ public class WorkingDaySlotTest
 
 
     [Test]
-    public void GenerateSlots_DefaultRange_ReturnsCorrectSlots()
+    public void Should_generate_slots_default_range_returns_correct_slots()
     {
         // Arrange
         var workingDaySlot = new WorkingDaySlot();

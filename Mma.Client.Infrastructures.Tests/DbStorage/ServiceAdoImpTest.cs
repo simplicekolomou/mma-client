@@ -21,7 +21,7 @@ public class ServiceAdoImpTest
         var dbSchema = File.ReadAllText(Path.Combine("Resources", "schema.sql"));
         using (SqliteConnectionManager connectionManager = new SqliteConnectionManager(_connectionString))
         {
-            using (IDbConnection? connection = connectionManager.CreateConnection("System.Data.SQLite"))
+            using (IDbConnection connection = connectionManager.CreateConnection("System.Data.SQLite"))
             {
                 using (IDbCommand command = connection.CreateCommand())
                 {
@@ -35,7 +35,7 @@ public class ServiceAdoImpTest
     [TearDown]
     public void TearDown()
     {
-        using (IDbConnection? connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
         {
             using (IDbCommand command = connection.CreateCommand())
             {
@@ -47,7 +47,7 @@ public class ServiceAdoImpTest
     }
 
     [Test]
-    public void GetAll_ShouldReturnAllServices()
+    public void Should_get_all_services()
     {
         var insertQuery = @"
             INSERT INTO services (description) VALUES
@@ -57,7 +57,7 @@ public class ServiceAdoImpTest
 
         using (IConnectionManager connectionManager = new SqliteConnectionManager(_connectionString))
         {
-            using (IDbConnection? connection = connectionManager.CreateConnection("System.Data.SQLite"))
+            using (IDbConnection connection = connectionManager.CreateConnection("System.Data.SQLite"))
             {
                 using (IDbCommand command = connection.CreateCommand())
                 {
@@ -75,7 +75,7 @@ public class ServiceAdoImpTest
     }
 
     [Test]
-    public void GetById_ShouldReturnService_WhenServiceExists()
+    public void Should_get_service_by_id_when_service_exists()
     {
         var insertQuery = @"
             INSERT INTO services (description) VALUES
@@ -84,7 +84,7 @@ public class ServiceAdoImpTest
 
         using (IConnectionManager connectionManager = new SqliteConnectionManager(_connectionString))
         {
-            using (IDbConnection? connection = connectionManager.CreateConnection("System.Data.SQLite"))
+            using (IDbConnection connection = connectionManager.CreateConnection("System.Data.SQLite"))
             {
                 using (IDbCommand command = connection.CreateCommand())
                 {
@@ -102,7 +102,7 @@ public class ServiceAdoImpTest
     }
 
     [Test]
-    public void GetById_ShouldReturnNull_WhenServiceDoesNotExist()
+    public void Should_return_null_when_service_does_not_exist()
     {
         var service = _serviceAdoImp.GetById(999);
 

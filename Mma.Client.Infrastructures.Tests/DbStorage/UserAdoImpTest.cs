@@ -22,7 +22,7 @@ public class UserAdoImpTest
 
         // Load database schema
         var dbSchema = File.ReadAllText(Path.Combine("Resources", "schema.sql"));
-        using (IDbConnection? connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
         {
             using (IDbCommand command = connection.CreateCommand())
             {
@@ -35,7 +35,7 @@ public class UserAdoImpTest
     [TearDown]
     public void TearDown()
     {
-        using (IDbConnection? connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
         {
             using (IDbCommand command = connection.CreateCommand())
             {
@@ -47,7 +47,7 @@ public class UserAdoImpTest
     }
 
     [Test]
-    public void GetAll_ShouldReturnAllUsers()
+    public void Should_get_all_users()
     {
         const string insertQuery = @"
             INSERT INTO members (matricule, first_name, last_name, email) VALUES
@@ -67,7 +67,7 @@ public class UserAdoImpTest
     }
 
     [Test]
-    public void GetById_ShouldReturnUser_WhenUserExists()
+    public void Should_get_user_by_id_when_user_exists()
     {
         const string insertQuery = @"
             INSERT INTO members (matricule, first_name, last_name, email) VALUES
@@ -85,7 +85,7 @@ public class UserAdoImpTest
     }
 
     [Test]
-    public void GetById_ShouldReturnNull_WhenUserDoesNotExist()
+    public void Should_return_null_when_user_does_not_exist()
     {
         var user = _userAdoImp.GetById("999");
 
@@ -98,7 +98,7 @@ public class UserAdoImpTest
     /// <param name="query">The SQL query to execute.</param>
     private void ExecuteNonQuery(string query)
     {
-        using (IDbConnection? connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
         {
             using (IDbCommand command = connection.CreateCommand())
             {

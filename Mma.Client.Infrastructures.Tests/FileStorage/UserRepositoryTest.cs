@@ -33,7 +33,7 @@ public class UserRepositoryTest
 
 
     [Test]
-    public void should_load_line_to_user()
+    public void Should_load_line_to_user()
     {
         // Arrange
         User user = new User("A123456", "Jean Dupont", "j.dupont@helmo.be");
@@ -46,7 +46,7 @@ public class UserRepositoryTest
     }
 
     [Test]
-    public void should_throw_InvalidFileException_when_file_path_is_null()
+    public void Should_throw_InvalidFileException_when_file_path_is_null()
     {
         Assert.Throws<InvalidFilePathException>(() =>
         {
@@ -55,7 +55,7 @@ public class UserRepositoryTest
     }
 
     [Test]
-    public void should_throw_InvalidFileException_when_file_path_is_empty()
+    public void Should_throw_InvalidFileException_when_file_path_is_empty()
     {
         Assert.Throws<InvalidFilePathException>(() =>
         {
@@ -64,7 +64,7 @@ public class UserRepositoryTest
     }
 
     [Test]
-    public void should_throw_InvalidFileException_when_file_path_is_whitespace()
+    public void Should_throw_InvalidFileException_when_file_path_is_whitespace()
     {
         Assert.Throws<InvalidFilePathException>(() =>
         {
@@ -73,13 +73,13 @@ public class UserRepositoryTest
     }
 
     [Test]
-    public void should_create_instance_of_UserRepository_when_path_is_correct()
+    public void Should_create_instance_of_UserRepository_when_path_is_correct()
     {
         Assert.That(!_userRepository.Equals(null));
     }
 
     [Test]
-    public void should_parse_line_to_user()
+    public void Should_parse_line_to_user()
     {
         // Arrange
         string line = "A123456,Jean,Dupont";

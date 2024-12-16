@@ -31,7 +31,7 @@ public class ServiceRepositoryTest
     }
 
     [Test]
-    public void should_load_all_services()
+    public void Should_load_all_services()
     {
         // Arrange
 
@@ -44,7 +44,7 @@ public class ServiceRepositoryTest
     }
 
     [Test]
-    public void should_throw_IndexOutOfRangeException_when_line_is_invalid()
+    public void Should_throw_indexOutOfRangeException_when_line_is_invalid()
     {
         // Arrange
         string invalidLine = "1,projecteur,20";
@@ -54,7 +54,7 @@ public class ServiceRepositoryTest
         Assert.Throws<IndexOutOfRangeException>(() => serviceRepository.ParseLine(invalidLine));
     }
     [Test]
-    public void should_parse_line_to_service()
+    public void Should_parse_line_to_service()
     {
         // Arrange
         string line = "1,projecteur";

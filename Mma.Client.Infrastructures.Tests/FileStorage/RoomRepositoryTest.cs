@@ -32,7 +32,7 @@ public class RoomRepositoryTest
     }
 
     [Test]
-    public void should_parse_line_to_room()
+    public void Should_parse_line_to_room()
     {
         // Arrange
 
@@ -45,14 +45,14 @@ public class RoomRepositoryTest
     }
 
     [Test]
-    public void should_throw_InvalidFileException_when_file_path_is_null(){
+    public void Should_throw_invalidFileException_when_file_path_is_null(){
         Assert.Throws<InvalidFilePathException>(() => {
             new RoomRepository(null);
         }, "chemin inexistant");
     }
 
     [Test]
-    public void should_throw_InvalidFileException_when_file_path_is_empty(){
+    public void Should_throw_InvalidFileException_when_file_path_is_empty(){
         Assert.Throws<InvalidFilePathException>(() =>
         {
             new RoomRepository("");
@@ -60,19 +60,19 @@ public class RoomRepositoryTest
     }
 
     [Test]
-    public void should_throw_InvalidFileException_when_file_path_is_whitespace(){
+    public void Should_throw_InvalidFileException_when_file_path_is_whitespace(){
         Assert.Throws<InvalidFilePathException>(() => {
             new RoomRepository(" ");
         }, "chemin inexistant");
     }
 
     [Test]
-    public void should_create_instance_of_RoomRepository_when_path_is_correct(){
+    public void Should_create_instance_of_RoomRepository_when_path_is_correct(){
         Assert.That(!_roomRepository.Equals(null));
     }
 
     [Test]
-    public void should_parse_line_to_room_if_correct()
+    public void Should_parse_line_to_room_if_correct()
     {
         // Arrange
         string line = "R01,Meetting room,5";

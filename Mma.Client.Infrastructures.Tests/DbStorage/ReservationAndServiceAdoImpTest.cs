@@ -43,7 +43,7 @@ public class ReservationAndServiceAdoImpTest
     }
 
     [Test]
-    public void AddReservationServices_ShouldAddServices()
+    public void Should_add_reservation_services()
     {
         var services = new Dictionary<int, IList<int>>
         {
