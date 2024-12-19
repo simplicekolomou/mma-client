@@ -60,6 +60,7 @@ namespace Mma.Client.App
                         var desktopMainWindow = new MainWindow();
                         try
                         {
+                            // Validation des options
                             options.ValidateOptions();
                         }
                         catch (InvalidArgumentsException e)
@@ -68,28 +69,37 @@ namespace Mma.Client.App
                             Environment.Exit(1);
                         }
 
+                        // Validation de l'existence de la salle
+                        IUserAndRoomAdo<Room> roomRepository = new RoomRepository("Resources/rooms.csv");
+                        try
+                        {
+                            options.RoomValidator(roomRepository, options.IdRoom);
+                        }
+                        catch (RoomNotFoundException e)
+                        {
+                            Logger.Error(e.Message);
+                            Environment.Exit(1);
+                        }
+                        _idRoom = options.IdRoom;
+
                         if (!string.IsNullOrWhiteSpace(options.FilePath) && !string.IsNullOrWhiteSpace(options.IdRoom))
                         {
-                            IUserAndRoomAdo<Room> roomRepository = new RoomRepository("Resources/rooms.csv");
-                            try
-                            {
-                                options.RoomValidator(roomRepository, options.IdRoom);
-                            }
-                            catch (RoomNotFoundException e)
-                            {
-                                Logger.Error(e.Message);
-                                Environment.Exit(1);
-                            }
-                            _idRoom = options.IdRoom;
                             string filePath = options.FilePath + "/calendar.ics";
                             options.CreateCalendarFile(filePath);
                             InitializeFromFile(filePath, desktopMainWindow);
                         }
                         else if (!string.IsNullOrWhiteSpace(options.ConnectionString))
                         {
-                            _idRoom = options.IdRoom;
                             string connectionString = options.ConnectionString;
-                            InitializeFromDatabase(connectionString, desktopMainWindow);
+                            try
+                            {
+                                InitializeFromDatabase(connectionString, desktopMainWindow);
+                            }
+                            catch (DatabaseConnectionException)
+                            {
+                                Logger.Error("Impossible de se connecter à la base de données.");
+                                Environment.Exit(1);
+                            }
                         }
                         else
                         {
@@ -122,10 +132,9 @@ namespace Mma.Client.App
                 connection = connectionManager.CreateConnection(providerName);
 
             }
-            catch (MySqlException ex)
+            catch (MySqlException)
             {
-                Logger.Error(ex, "Impossible de se connecter à la base de données.");
-                Environment.Exit(1);
+                throw new DatabaseConnectionException("Impossible de se connecter à la base de données.");
             }
 
             IReservationAdo reservationAdo = new ReservationAdoImp(connection, providerName, connectionManager);

@@ -13,7 +13,7 @@ public class ReservationAdoImpTest
     private ReservationAdoImp _reservationAdoImp;
     private IConnectionManager _connectionManager;
     private IDbConnection _connection;
-    private static readonly string DbPath = Path.Combine("DbStorage", "DbTest", "dbTest.sqlite");
+    private static readonly string DbPath = Path.Combine("Resources", "DbTest", "dbTest.sqlite");
     private readonly string _connectionString = $"Data Source={DbPath};Version=3;";
 
     [SetUp]
@@ -21,7 +21,7 @@ public class ReservationAdoImpTest
     {
         _connectionManager = new SqliteConnectionManager(_connectionString);
         _connection = _connectionManager.CreateConnection("System.Data.SQLite");
-        _reservationAdoImp = new ReservationAdoImp(_connectionManager.CreateConnection("System.Data.SQLite"), "System.Data.SQLite", _connectionManager);
+        _reservationAdoImp = new ReservationAdoImp(_connection, "System.Data.SQLite", _connectionManager);
 
         // Load database schema
         var dbSchema = File.ReadAllText(Path.Combine("Resources", "schema.sql"));
@@ -35,12 +35,9 @@ public class ReservationAdoImpTest
     [TearDown]
     public void TearDown()
     {
-        // Assurez-vous que toutes les transactions sont terminées
-        _connectionManager.RollbackTransaction();
-
         using (IDbCommand command = _connection.CreateCommand())
         {
-            command.CommandText = "DELETE FROM reservations_services; DELETE FROM services; DELETE FROM rooms;";
+            command.CommandText = "DELETE FROM reservations;";
             command.ExecuteNonQuery();
         }
         _connectionManager.Dispose();

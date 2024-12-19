@@ -30,8 +30,13 @@ public class SqliteConnectionManager : IConnectionManager
     public IDbConnection CreateConnection(string providerName)
     {
         DbProviderFactory factory = DbProviderFactories.GetFactory(providerName);
-        _connection = factory.CreateConnection();
 
+        if (_connection != null)
+        {
+            _connection.Dispose();
+        }
+
+        _connection = factory.CreateConnection();
         if (_connection == null)
         {
             throw new InvalidOperationException("Failed to create a connection.");

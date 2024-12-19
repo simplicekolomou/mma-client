@@ -35,7 +35,7 @@ public class ReservationAndServiceAdoImpTest
     {
         using (IDbCommand command = _connection.CreateCommand())
         {
-            command.CommandText = "DELETE FROM reservations_services; DELETE FROM services; DELETE FROM rooms;";
+            command.CommandText = "DELETE FROM reservations_services;";
             command.ExecuteNonQuery();
         }
         _connectionManager.Dispose();

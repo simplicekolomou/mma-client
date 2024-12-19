@@ -10,58 +10,52 @@ namespace Mma.Client.Infrastructures.Tests.DbStorage;
 public class RoomAdoImpTest
 {
     private RoomAdoImp _roomAdoImp;
+    private IDbConnection _connection;
     private IConnectionManager _connectionManager;
-    private static readonly string DbPath = Path.Combine("DbStorage", "DbTest", "dbTest.sqlite");
+    private static readonly string DbPath = Path.Combine("Resources", "DbTest", "dbTest.sqlite");
     private readonly string _connectionString = $"Data Source={DbPath};Version=3;";
 
     [SetUp]
     public void SetUp()
     {
         _connectionManager = new SqliteConnectionManager(_connectionString);
-        _roomAdoImp = new RoomAdoImp(_connectionManager.CreateConnection("System.Data.SQLite"));
+        _connection = _connectionManager.CreateConnection("System.Data.SQLite");
+        _roomAdoImp = new RoomAdoImp(_connection);
 
         // Load database schema
         var dbSchema = File.ReadAllText(Path.Combine("Resources", "schema.sql"));
-        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbCommand command = connection.CreateCommand())
-            {
-                command.CommandText = dbSchema;
-                command.ExecuteNonQuery();
-            }
+            command.CommandText = dbSchema;
+            command.ExecuteNonQuery();
         }
     }
 
     [TearDown]
     public void TearDown()
     {
-        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbCommand command = connection.CreateCommand())
-            {
-                command.CommandText = "DELETE FROM reservations_services; DELETE FROM services; DELETE FROM rooms;";
-                command.ExecuteNonQuery();
-            }
+            command.CommandText = "DELETE FROM rooms;";
+            command.ExecuteNonQuery();
         }
         _connectionManager.Dispose();
+        _connection.Dispose();
     }
 
     [Test]
     public void Should_get_room_by_id_when_room_exists()
     {
-        // Add test data to the database
         const string insertQuery = @"
         INSERT INTO rooms (id_room, name, capacity) VALUES
         ('R001', 'Room 1', 10),
         ('R002', 'Room 2', 20);
     ";
 
-        ExecuteNonQuery(insertQuery);
+        ExecuteNonQuery(insertQuery, _connection);
 
-        // Retrieve the room by ID
         var room = _roomAdoImp.GetById("R001");
 
-        // Assertions to verify that the room is correctly retrieved
         Assert.That(room, Is.Not.Null);
         Assert.That(room.Name, Is.EqualTo("Room 1"));
         Assert.That(room.Capacity, Is.EqualTo(10));
@@ -84,7 +78,7 @@ public class RoomAdoImpTest
             ('R02', 'Room 2', 20);
         ";
 
-        ExecuteNonQuery(insertQuery);
+        ExecuteNonQuery(insertQuery, _connection);
 
         var rooms = _roomAdoImp.GetAll();
 
@@ -97,15 +91,12 @@ public class RoomAdoImpTest
     /// Helper method to execute a non-query SQL command.
     /// </summary>
     /// <param name="query">The SQL query to execute.</param>
-    private void ExecuteNonQuery(string query)
+    private void ExecuteNonQuery(string query, IDbConnection connection)
     {
-        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbCommand command = connection.CreateCommand())
         {
-            using (IDbCommand command = connection.CreateCommand())
-            {
-                command.CommandText = query;
-                command.ExecuteNonQuery();
-            }
+            command.CommandText = query;
+            command.ExecuteNonQuery();
         }
     }
 }

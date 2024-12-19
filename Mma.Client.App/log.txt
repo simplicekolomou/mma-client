@@ -18,3 +18,29 @@
 2024-12-05 19:53:26.484 +01:00 [INF] Chaine de connexion incorrecte.
 2024-12-05 19:54:57.119 +01:00 [INF] Chaine de connexion incorrecte.
 2024-12-05 20:19:56.695 +01:00 [ERR] Errors in command-line args detected
+2024-12-17 00:02:46.499 +01:00 [INF] Chaines de connexion incorrectes.
+2024-12-17 00:04:28.529 +01:00 [INF] Chaines de connexion incorrectes.
+2024-12-17 00:05:38.994 +01:00 [INF] Options incorrectes.
+2024-12-17 00:07:02.047 +01:00 [INF] Chemin du fichier incorrect.
+2024-12-17 00:11:12.057 +01:00 [INF] Chaines de connexion incorrectes.
+2024-12-17 00:21:26.468 +01:00 [ERR] Impossible de se connecter à la base de données.
+Mma.Client.App.Exceptions.DatabaseConnectionException: Impossible de se connecter à la base de données.
+   at Mma.Client.App.App.InitializeFromDatabase(String connectionString, MainWindow desktopMainWindow) in D:\2024-2025\AI\mma-client\Mma.Client.App\App.axaml.cs:line 135
+   at Mma.Client.App.App.<>c__DisplayClass3_0.<OnFrameworkInitializationCompleted>b__1(Options options) in D:\2024-2025\AI\mma-client\Mma.Client.App\App.axaml.cs:line 94
+2024-12-17 00:22:36.564 +01:00 [ERR] Impossible de se connecter à la base de données.
+Mma.Client.App.Exceptions.DatabaseConnectionException: Impossible de se connecter à la base de données.
+   at Mma.Client.App.App.InitializeFromDatabase(String connectionString, MainWindow desktopMainWindow) in D:\2024-2025\AI\mma-client\Mma.Client.App\App.axaml.cs:line 135
+   at Mma.Client.App.App.<>c__DisplayClass3_0.<OnFrameworkInitializationCompleted>b__1(Options options) in D:\2024-2025\AI\mma-client\Mma.Client.App\App.axaml.cs:line 94
+2024-12-17 00:25:29.256 +01:00 [ERR] Impossible de se connecter à la base de données.
+Mma.Client.App.Exceptions.DatabaseConnectionException: Impossible de se connecter à la base de données.
+   at Mma.Client.App.App.InitializeFromDatabase(String connectionString, MainWindow desktopMainWindow) in D:\2024-2025\AI\mma-client\Mma.Client.App\App.axaml.cs:line 135
+   at Mma.Client.App.App.<>c__DisplayClass3_0.<OnFrameworkInitializationCompleted>b__1(Options options) in D:\2024-2025\AI\mma-client\Mma.Client.App\App.axaml.cs:line 94
+2024-12-17 00:26:20.624 +01:00 [ERR] Impossible de se connecter à la base de données.
+Mma.Client.App.Exceptions.DatabaseConnectionException: Impossible de se connecter à la base de données.
+   at Mma.Client.App.App.InitializeFromDatabase(String connectionString, MainWindow desktopMainWindow) in D:\2024-2025\AI\mma-client\Mma.Client.App\App.axaml.cs:line 135
+   at Mma.Client.App.App.<>c__DisplayClass3_0.<OnFrameworkInitializationCompleted>b__1(Options options) in D:\2024-2025\AI\mma-client\Mma.Client.App\App.axaml.cs:line 94
+2024-12-17 00:28:17.758 +01:00 [ERR] Impossible de se connecter à la base de données.
+2024-12-17 00:36:35.768 +01:00 [ERR] La salle avec l'identifiant L1 n'existe pas.
+2024-12-17 00:38:42.816 +01:00 [ERR] Impossible de se connecter à la base de données.
+2024-12-17 00:49:15.599 +01:00 [INF] Chaines de connexion incorrectes.
+2024-12-19 10:46:35.720 +01:00 [INF] Chaines de connexion incorrectes.

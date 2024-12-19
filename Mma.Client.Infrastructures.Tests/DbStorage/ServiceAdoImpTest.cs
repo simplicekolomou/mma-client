@@ -9,41 +9,35 @@ namespace Mma.Client.Infrastructures.Tests.DbStorage;
 public class ServiceAdoImpTest
 {
     private ServiceAdoImp _serviceAdoImp;
+    private IDbConnection _connection;
     private IConnectionManager _connectionManager;
-    private static readonly string DbPath = Path.Combine("DbStorage", "DbTest", "dbTest.sqlite");
+    private static readonly string DbPath = Path.Combine("Resources", "DbTest", "dbTest.sqlite");
     private readonly string _connectionString = $"Data Source={DbPath};Version=3;";
 
     [SetUp]
     public void SetUp()
     {
         _connectionManager = new SqliteConnectionManager(_connectionString);
-        _serviceAdoImp = new ServiceAdoImp(_connectionManager.CreateConnection("System.Data.SQLite"));
+        _connection = _connectionManager.CreateConnection("System.Data.SQLite");
+        _serviceAdoImp = new ServiceAdoImp(_connection);
         var dbSchema = File.ReadAllText(Path.Combine("Resources", "schema.sql"));
-        using (SqliteConnectionManager connectionManager = new SqliteConnectionManager(_connectionString))
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbConnection connection = connectionManager.CreateConnection("System.Data.SQLite"))
-            {
-                using (IDbCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = dbSchema;
-                    command.ExecuteNonQuery();
-                }
-            }
+            command.CommandText = dbSchema;
+            command.ExecuteNonQuery();
         }
     }
 
     [TearDown]
     public void TearDown()
     {
-        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbCommand command = connection.CreateCommand())
-            {
-                command.CommandText = "DELETE FROM reservations_services; DELETE FROM services; DELETE FROM rooms;";
-                command.ExecuteNonQuery();
-            }
+            command.CommandText = "DELETE FROM services;";
+            command.ExecuteNonQuery();
         }
         _connectionManager.Dispose();
+        _connection.Dispose();
     }
 
     [Test]
@@ -54,17 +48,10 @@ public class ServiceAdoImpTest
             ('Service 1'),
             ('Service 2');
         ";
-
-        using (IConnectionManager connectionManager = new SqliteConnectionManager(_connectionString))
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbConnection connection = connectionManager.CreateConnection("System.Data.SQLite"))
-            {
-                using (IDbCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = insertQuery;
-                    command.ExecuteNonQuery();
-                }
-            }
+            command.CommandText = insertQuery;
+            command.ExecuteNonQuery();
         }
 
         var services = _serviceAdoImp.GetAll();
@@ -81,17 +68,10 @@ public class ServiceAdoImpTest
             INSERT INTO services (description) VALUES
             ('Service 1');
         ";
-
-        using (IConnectionManager connectionManager = new SqliteConnectionManager(_connectionString))
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbConnection connection = connectionManager.CreateConnection("System.Data.SQLite"))
-            {
-                using (IDbCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = insertQuery;
-                    command.ExecuteNonQuery();
-                }
-            }
+            command.CommandText = insertQuery;
+            command.ExecuteNonQuery();
         }
 
         var service = _serviceAdoImp.GetById(1);

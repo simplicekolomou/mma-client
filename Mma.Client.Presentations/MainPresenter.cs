@@ -1,7 +1,6 @@
 ﻿using Mma.Client.Domains.Ports;
 using Mma.Client.Presentations.Exceptions;
 using Mma.Client.Presentations.ViewModels;
-using Serilog;
 
 namespace Mma.Client.Presentations;
 
@@ -30,7 +29,7 @@ public class MainPresenter
         _mainPresenterServices.View.TimeSlotViewModels = new List<TimeSlotViewModel>();
         _mainPresenterServices.View.AddReservation += (sender, args) => OnAddEvent();
         _mainPresenterServices.View.Services = new List<ServiceViewModel>();
-        _servicesManager = new ServicesManager(_mainPresenterServices.View, serviceAdo);
+        _servicesManager = new ServicesManager(serviceAdo);
         _mainPresenterServices.View.DateForTimeSlotViewModelsChanged += (sender, args) => OnDateForTimeSlotViewModelsChanged();
     }
 
@@ -42,7 +41,11 @@ public class MainPresenter
         InitializeRoomViewModel();
         _eventViewModelManager.InitializeEventViewModel();
         _timeSlotManager.LoadTimeSlotViewModelsForDate(_mainPresenterServices.View.Date);
-        _servicesManager.LoadServices();
+        var services = _servicesManager.LoadServices();
+        foreach (var service in services)
+        {
+            _mainPresenterServices.View.Services.Add(new ServiceViewModel(service.Key, service.Value));
+        }
     }
 
     /// <summary>

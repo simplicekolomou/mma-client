@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using CommandLine;
 using Mma.Client.App.Exceptions;
 using Mma.Client.Domains.entities;
@@ -43,13 +44,9 @@ public class Options
                 throw new InvalidArgumentsException("Chemin du fichier incorrect.");
             }
         }
-        else if (!string.IsNullOrWhiteSpace(ConnectionString))
+        else if (string.IsNullOrWhiteSpace(ConnectionString) || !IsValidUrl(ConnectionString))
         {
             throw new InvalidArgumentsException("Chaines de connexion incorrectes.");
-        }
-        else
-        {
-            throw new InvalidArgumentsException("Options incorrectes.");
         }
     }
 
@@ -83,5 +80,16 @@ public class Options
                 Console.WriteLine(e.Message);
             }
         }
+    }
+
+    /// <summary>
+    /// This method checks if the connection string is valid.
+    /// </summary>
+    /// <param name="url"></param>
+    /// <returns>Returns true if the url is valid, false otherwise.</returns>
+    public bool IsValidUrl(string url)
+    {
+        string pattern = @"^Server=(?<server>(\d{1,3}\.){3}\d{1,3});Port=(?<port>\d{1,5});Database=(?<database>\w+);User ID=(?<user>\w+);Password=(?<password>\w+)$";
+        return Regex.IsMatch(url, pattern);
     }
 }

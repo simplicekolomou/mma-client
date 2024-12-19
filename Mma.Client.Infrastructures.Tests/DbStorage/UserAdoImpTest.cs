@@ -10,40 +10,37 @@ namespace Mma.Client.Infrastructures.Tests.DbStorage;
 public class UserAdoImpTest
 {
     private UserAdoImp _userAdoImp;
+    private IDbConnection _connection;
     private IConnectionManager _connectionManager;
-    private static readonly string DbPath = Path.Combine("DbStorage", "DbTest", "dbTest.sqlite");
+    private static readonly string DbPath = Path.Combine("Resources", "DbTest", "dbTest.sqlite");
     private readonly string _connectionString = $"Data Source={DbPath};Version=3;";
 
     [SetUp]
     public void SetUp()
     {
         _connectionManager = new SqliteConnectionManager(_connectionString);
-        _userAdoImp = new UserAdoImp(_connectionManager.CreateConnection( "System.Data.SQLite"));
+        _connection = _connectionManager.CreateConnection("System.Data.SQLite");
+        _userAdoImp = new UserAdoImp(_connection);
 
         // Load database schema
         var dbSchema = File.ReadAllText(Path.Combine("Resources", "schema.sql"));
-        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbCommand command = connection.CreateCommand())
-            {
-                command.CommandText = dbSchema;
-                command.ExecuteNonQuery();
-            }
+            command.CommandText = dbSchema;
+            command.ExecuteNonQuery();
         }
     }
 
     [TearDown]
     public void TearDown()
     {
-        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbCommand command = _connection.CreateCommand())
         {
-            using (IDbCommand command = connection.CreateCommand())
-            {
-                command.CommandText = "DELETE FROM reservations_services; DELETE FROM services; DELETE FROM rooms;";
-                command.ExecuteNonQuery();
-            }
+            command.CommandText = "DELETE FROM members;";
+            command.ExecuteNonQuery();
         }
         _connectionManager.Dispose();
+        _connection.Dispose();
     }
 
     [Test]
@@ -55,7 +52,7 @@ public class UserAdoImpTest
             ('A123457', 'Jane', 'Smith', 'jane.smith@example.com');
         ";
 
-        ExecuteNonQuery(insertQuery);
+        ExecuteNonQuery(insertQuery, _connection);
 
         var users = _userAdoImp.GetAll();
 
@@ -74,7 +71,7 @@ public class UserAdoImpTest
             ('A123456', 'John', 'Doe', 'john.doe@example.com');
         ";
 
-        ExecuteNonQuery(insertQuery);
+        ExecuteNonQuery(insertQuery, _connection);
 
         var user = _userAdoImp.GetById("A123456");
 
@@ -96,15 +93,12 @@ public class UserAdoImpTest
     /// Helper method to execute a non-query SQL command.
     /// </summary>
     /// <param name="query">The SQL query to execute.</param>
-    private void ExecuteNonQuery(string query)
+    private void ExecuteNonQuery(string query, IDbConnection connection)
     {
-        using (IDbConnection connection = _connectionManager.CreateConnection("System.Data.SQLite"))
+        using (IDbCommand command = connection.CreateCommand())
         {
-            using (IDbCommand command = connection.CreateCommand())
-            {
-                command.CommandText = query;
-                command.ExecuteNonQuery();
-            }
+            command.CommandText = query;
+            command.ExecuteNonQuery();
         }
     }
 }
