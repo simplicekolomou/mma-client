@@ -11,21 +11,24 @@ namespace Mma.Client.Presentations;
 public class EventViewModelManager
 {
     private readonly IMyCalendar _myCalendar;
-    private readonly MainPresenterServices _mainPresenterServices;
+    private readonly IReservationManager _reservationManager;
     private readonly IMainView _view;
     private readonly DateOnly _date;
+    private readonly string _idRoom;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="EventViewModelManager"/> class.
     /// </summary>
     /// <param name="myCalendar">The calendar.</param>
-    /// <param name="mainPresenterServices">The main presenter.</param>
+    /// <param name="reservationManager">The reservation manager.</param>
     /// <param name="view">The main view.</param>
-    public EventViewModelManager(IMyCalendar myCalendar, MainPresenterServices mainPresenterServices, IMainView view)
+    /// <param name="idRoom">The id of room.</param>
+    public EventViewModelManager(IMyCalendar myCalendar, IReservationManager reservationManager, IMainView view, string idRoom)
     {
+        _idRoom = idRoom;
         _view = view;
         _myCalendar = myCalendar;
-        _mainPresenterServices = mainPresenterServices;
+        _reservationManager = reservationManager;
         _date = DateOnly.FromDateTime(DateTime.Now);
     }
 
@@ -35,13 +38,13 @@ public class EventViewModelManager
     public void InitializeEventViewModel()
     {
         EventViewModel eventsViewModel;
-        if (_mainPresenterServices.ReservationManager.IsWeekend(_date))
+        if (_reservationManager.IsWeekend(_date))
         {
             eventsViewModel = new EventViewModel("Fermé tous les week-end", "Ouverture à partir du lundi à 8 : 00", "Aucun");
         }
-        else if (_mainPresenterServices.ReservationManager.IsWorkingSlot(ActualSlot()))
+        else if (_reservationManager.IsWorkingSlot(ActualSlot()))
         {
-            Reservation? reservation = _myCalendar.VerifyAvailability(_mainPresenterServices.IdRoom, _date, ActualSlot());
+            Reservation? reservation = _myCalendar.VerifyAvailability(_idRoom, _date, ActualSlot());
             string nextEventSlotFormatted = FormatNextEventSlot(reservation);
             eventsViewModel = CreateEventViewModel(reservation, nextEventSlotFormatted);
         }
@@ -78,7 +81,7 @@ public class EventViewModelManager
         }
         else
         {
-            nextEventSlot = _myCalendar.NextOccupationSlot(_mainPresenterServices.IdRoom, DateOnly.FromDateTime(DateTime.Now), ActualSlot());
+            nextEventSlot = _myCalendar.NextOccupationSlot(_idRoom, DateOnly.FromDateTime(DateTime.Now), ActualSlot());
         }
 
         if (string.IsNullOrWhiteSpace(nextEventSlot))

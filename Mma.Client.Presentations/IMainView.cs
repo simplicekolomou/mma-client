@@ -66,7 +66,7 @@ public interface IMainView
     /// <summary>
     /// Gets or sets this property is used to get or set the EventViewModel.
     /// </summary>
-    EventViewModel EventViewModel { get; set; }
+    IEventViewModel EventViewModel { get; set; }
 
     /// <summary>
     /// Gets or sets this property is used to get or set the list of TimeSlotViewModel.

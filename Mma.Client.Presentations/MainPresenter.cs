@@ -15,6 +15,7 @@ public class MainPresenter
     private readonly EventViewModelManager _eventViewModelManager;
     private readonly ServicesManager _servicesManager;
     private readonly IMainView _view;
+    private readonly string _idRoom;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainPresenter"/> class.
@@ -23,12 +24,15 @@ public class MainPresenter
     /// <param name="services">The services of the main presenter.</param>
     /// <param name="serviceAdo">The service's ado.</param>
     /// <param name="view">The main view.</param>
-    public MainPresenter(IMyCalendar myCalendar, MainPresenterServices services, IServiceAdo serviceAdo, IMainView view)
+    /// <param name="idRoom">The id of room.</param>
+    /// <param name="reservationManager">The reservation manager.</param>
+    public MainPresenter(IMyCalendar myCalendar, MainPresenterServices services, IServiceAdo serviceAdo, IMainView view, string idRoom, IReservationManager reservationManager)
     {
+        _idRoom = idRoom;
         _view = view;
         _mainPresenterServices = services;
         _myCalendar = myCalendar;
-        _eventViewModelManager = new EventViewModelManager(_myCalendar, _mainPresenterServices, _view);
+        _eventViewModelManager = new EventViewModelManager(myCalendar, reservationManager, _view, _idRoom);
         _view.TimeSlotViewModels = new List<TimeSlotViewModel>();
         _view.AddReservation += (sender, args) => OnAddEvent();
         _view.Services = new List<ServiceViewModel>();
@@ -57,10 +61,10 @@ public class MainPresenter
     /// <exception cref="RoomNotFoundException">The exception to launch when the room cannot be found.</exception>
     public void InitializeRoomViewModel()
     {
-        var room = _mainPresenterServices.Rooms.GetById(_mainPresenterServices.IdRoom);
+        var room = _mainPresenterServices.GetRoomById(_idRoom);
         if (room == null)
         {
-            throw new RoomNotFoundException($"Room with ID {_mainPresenterServices.IdRoom} does not exist.");
+            throw new RoomNotFoundException($"Room with ID {_idRoom} does not exist.");
         }
 
         _view.RoomViewModel = new RoomViewModel(room.IdRoom, room.Name);
@@ -80,7 +84,7 @@ public class MainPresenter
     /// </summary>
     public void OnAddEvent()
     {
-        _mainPresenterServices.ReservationManager.ProcessReservation();
+        _mainPresenterServices.ProcessReservation();
         ClearView();
     }
 
@@ -98,7 +102,7 @@ public class MainPresenter
     public void LoadTimeSlotViewModelsForDate(DateOnly date)
     {
         _view.MyError = string.Empty;
-        var slotsAvailabilities = _myCalendar.BuildCalendar(_mainPresenterServices.IdRoom, date);
+        var slotsAvailabilities = _myCalendar.BuildCalendar(_idRoom, date);
         _view.TimeSlotViewModels.Clear();
         foreach (var slot in slotsAvailabilities)
         {

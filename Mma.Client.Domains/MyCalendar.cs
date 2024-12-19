@@ -78,7 +78,7 @@ public class MyCalendar : IMyCalendar
             return null;
         }
 
-        var nextSlot = GetNextAvailableSlot(idRoom, date, previousSlot);
+        var nextSlot = GetNextOccupationSlot(idRoom, date, previousSlot);
         if (nextSlot != null)
         {
             return nextSlot.ToString();
@@ -92,18 +92,13 @@ public class MyCalendar : IMyCalendar
         return null;
     }
 
-    private Slot? GetNextAvailableSlot(string idRoom, DateOnly date, Slot previousSlot)
+    private Slot? GetNextOccupationSlot(string idRoom, DateOnly date, Slot previousSlot)
     {
-        var roomEvents = _calendarRepository.LoadEventsForRoom(idRoom, date);
-        foreach (var myEvent in roomEvents)
-        {
-            if (previousSlot.End <= myEvent.Slot.Start)
-            {
-                return myEvent.Slot;
-            }
-        }
-
-        return null;
+        return _calendarRepository.LoadEventsForRoom(idRoom, date)
+            .OrderBy(e => e.Slot.Start)
+            .Where(e => e.Slot.Start > previousSlot.End)
+            .Select(e => e.Slot)
+            .FirstOrDefault();
     }
 
     private bool IsEndOfDay(string idRoom, DateOnly date, Slot slot)

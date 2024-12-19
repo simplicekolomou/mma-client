@@ -35,15 +35,6 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         ActualSlotTextBlock.Text = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now)).ToString("HH:mm");
     }
 
-    public EventViewModel EventViewModel
-    {
-        get => _eventViewModel;
-        set
-        {
-            _eventViewModel = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EventViewModel)));
-        }
-    }
 
     private string _myError;
     public string MyError
@@ -63,6 +54,15 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         {
             _roomViewModel = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RoomViewModel)));
+        }
+    }
+
+    public IEventViewModel EventViewModel {
+        get => _eventViewModel;
+        set
+        {
+            _eventViewModel = (EventViewModel)value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EventViewModel)));
         }
     }
 

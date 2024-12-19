@@ -25,8 +25,8 @@ public class EventViewModelManagerTest
         _roomAdo = Substitute.For<IUserAndRoomAdo<Room>>();
         _view = Substitute.For<IMainView>();
         _reservationManager = Substitute.For<IReservationManager>();
-        _mainPresenterServices = new MainPresenterServices(_view, _roomAdo, "R001", _reservationManager);
-        _eventViewModelManager = new EventViewModelManager(_myCalendar, _mainPresenterServices);
+        _mainPresenterServices = new MainPresenterServices(_roomAdo, "R001", _reservationManager);
+        _eventViewModelManager = new EventViewModelManager(_myCalendar, _mainPresenterServices, _view);
     }
 
     [Test]

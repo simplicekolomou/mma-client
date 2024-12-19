@@ -3,7 +3,7 @@
 /// <summary>
 /// This class represents the view model of an event.
 /// </summary>
-public class EventViewModel
+public class EventViewModel : IEventViewModel
 {
     private readonly string _description;
     private readonly string _slot;

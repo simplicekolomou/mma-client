@@ -2,12 +2,29 @@
 using Mma.Client.Domains.Ports;
 
 namespace Mma.Client.Presentations;
+public class MainPresenterServices
+{
+    private readonly IUserAndRoomAdo<Room> _rooms;
+    private readonly IReservationManager _reservationManager;
 
-/// <summary>
-/// This record is used to pass the necessary services to the MainPresenter.
-/// </summary>
-/// <param name="View">The main view.</param>
-/// <param name="Rooms">The rooms.</param>
-/// <param name="IdRoom">The id of room.</param>
-/// <param name="ReservationManager">The reservation manager.</param>
-public record MainPresenterServices(IUserAndRoomAdo<Room> Rooms, string IdRoom, IReservationManager ReservationManager);
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MainPresenterServices"/> class.
+    /// </summary>
+    /// <param name="rooms">The list of rooms.</param>
+    /// <param name="reservationManager">The reservation manager.</param>
+    public MainPresenterServices(IUserAndRoomAdo<Room> rooms, IReservationManager reservationManager)
+    {
+        _rooms = rooms;
+        _reservationManager = reservationManager;
+    }
+
+    public void ProcessReservation()
+    {
+        _reservationManager.ProcessReservation();
+    }
+
+    public Room? GetRoomById(string idRoom)
+    {
+        return _rooms.GetById(idRoom);
+    }
+}
