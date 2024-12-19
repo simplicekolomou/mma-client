@@ -158,16 +158,13 @@ namespace Mma.Client.App
             ReservationRequest request = new ReservationRequest(validator, calendarRepository);
 
             IReservationManager reservationManager = new ReservationManager(request, desktopMainWindow, _idRoom!);
-            MainPresenterServices services = new MainPresenterServices(desktopMainWindow, rooms, _idRoom!, reservationManager);
+            MainPresenterServices services = new MainPresenterServices(rooms, _idRoom!, reservationManager);
 
-            var presenter = new MainPresenter(myCalendar, services, serviceAdo);
-            TimeSlotManager timeSlotManager = new TimeSlotManager(myCalendar, desktopMainWindow, _idRoom!);
-            EventViewModelManager eventViewModelManager = new EventViewModelManager(myCalendar, services);
+            var presenter = new MainPresenter(myCalendar, services, serviceAdo, desktopMainWindow);
+            EventViewModelManager eventViewModelManager = new EventViewModelManager(myCalendar, services, desktopMainWindow);
 
-            RefreshTimeSlotViewModel refreshTimeSlotViewModel = new RefreshTimeSlotViewModel(desktopMainWindow, timeSlotManager);
-            RefreshEventViewModel refreshEventViewModel = new RefreshEventViewModel(eventViewModelManager);
-            refreshEventViewModel.StartRefreshing();
-            refreshTimeSlotViewModel.StartRefreshing();
+            VeiwRefresher veiwRefresher = new VeiwRefresher(desktopMainWindow, presenter, eventViewModelManager);
+            veiwRefresher.StartRefreshing();
 
             desktopMainWindow.Opened += (sender, args) => presenter.Launch();
         }

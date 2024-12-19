@@ -25,8 +25,9 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         InitializeComponent();
 
         TimeSlotForTodayDatePicker.SelectedDate = DateTime.Now;
-        StartTimePicker.SelectedTime = DateTime.Now.TimeOfDay;
-        EndTimePicker.SelectedTime = DateTime.Now.TimeOfDay.Add(TimeSpan.FromMinutes(30));
+        TimeOnly time = AdaptSlot(TimeOnly.FromTimeSpan(DateTime.Now.TimeOfDay));
+        StartTimePicker.SelectedTime = time.ToTimeSpan();
+        EndTimePicker.SelectedTime = time.ToTimeSpan().Add(TimeSpan.FromMinutes(30));
         ReservationDatePicker.SelectedDate = DateTime.Now;
         MyError = "";
         ReservationDescriptionTextBox.Text = "";

@@ -12,6 +12,7 @@ public class EventViewModelManager
 {
     private readonly IMyCalendar _myCalendar;
     private readonly MainPresenterServices _mainPresenterServices;
+    private readonly IMainView _view;
     private readonly DateOnly _date;
 
     /// <summary>
@@ -19,8 +20,10 @@ public class EventViewModelManager
     /// </summary>
     /// <param name="myCalendar">The calendar.</param>
     /// <param name="mainPresenterServices">The main presenter.</param>
-    public EventViewModelManager(IMyCalendar myCalendar, MainPresenterServices mainPresenterServices)
+    /// <param name="view">The main view.</param>
+    public EventViewModelManager(IMyCalendar myCalendar, MainPresenterServices mainPresenterServices, IMainView view)
     {
+        _view = view;
         _myCalendar = myCalendar;
         _mainPresenterServices = mainPresenterServices;
         _date = DateOnly.FromDateTime(DateTime.Now);
@@ -52,8 +55,8 @@ public class EventViewModelManager
 
     private void UpdateViewModel(EventViewModel eventsViewModel)
     {
-        _mainPresenterServices.View.EventViewModel = eventsViewModel;
-        _mainPresenterServices.View.Description = eventsViewModel.Description;
+        _view.EventViewModel = eventsViewModel;
+        _view.Description = eventsViewModel.Description;
 
         //_mainPresenterServices.View.Slot = ActualSlot();
         //_mainPresenterServices.View.Date = DateOnly.FromDateTime(DateTime.Now);

@@ -11,9 +11,10 @@ namespace Mma.Client.Presentations;
 public class MainPresenter
 {
     private readonly MainPresenterServices _mainPresenterServices;
-    private readonly TimeSlotManager _timeSlotManager;
+    private readonly IMyCalendar _myCalendar;
     private readonly EventViewModelManager _eventViewModelManager;
     private readonly ServicesManager _servicesManager;
+    private readonly IMainView _view;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainPresenter"/> class.
@@ -21,16 +22,18 @@ public class MainPresenter
     /// <param name="myCalendar">The calendar.</param>
     /// <param name="services">The services of the main presenter.</param>
     /// <param name="serviceAdo">The service's ado.</param>
-    public MainPresenter(IMyCalendar myCalendar, MainPresenterServices services, IServiceAdo serviceAdo)
+    /// <param name="view">The main view.</param>
+    public MainPresenter(IMyCalendar myCalendar, MainPresenterServices services, IServiceAdo serviceAdo, IMainView view)
     {
+        _view = view;
         _mainPresenterServices = services;
-        _timeSlotManager = new TimeSlotManager(myCalendar, _mainPresenterServices.View, _mainPresenterServices.IdRoom);
-        _eventViewModelManager = new EventViewModelManager(myCalendar, _mainPresenterServices);
-        _mainPresenterServices.View.TimeSlotViewModels = new List<TimeSlotViewModel>();
-        _mainPresenterServices.View.AddReservation += (sender, args) => OnAddEvent();
-        _mainPresenterServices.View.Services = new List<ServiceViewModel>();
+        _myCalendar = myCalendar;
+        _eventViewModelManager = new EventViewModelManager(_myCalendar, _mainPresenterServices, _view);
+        _view.TimeSlotViewModels = new List<TimeSlotViewModel>();
+        _view.AddReservation += (sender, args) => OnAddEvent();
+        _view.Services = new List<ServiceViewModel>();
         _servicesManager = new ServicesManager(serviceAdo);
-        _mainPresenterServices.View.DateForTimeSlotViewModelsChanged += (sender, args) => OnDateForTimeSlotViewModelsChanged();
+        _view.DateForTimeSlotViewModelsChanged += (sender, args) => OnDateForTimeSlotViewModelsChanged();
     }
 
     /// <summary>
@@ -40,11 +43,11 @@ public class MainPresenter
     {
         InitializeRoomViewModel();
         _eventViewModelManager.InitializeEventViewModel();
-        _timeSlotManager.LoadTimeSlotViewModelsForDate(_mainPresenterServices.View.Date);
+        LoadTimeSlotViewModelsForDate(_view.Date);
         var services = _servicesManager.LoadServices();
         foreach (var service in services)
         {
-            _mainPresenterServices.View.Services.Add(new ServiceViewModel(service.Key, service.Value));
+            _view.Services.Add(new ServiceViewModel(service.Key, service.Value));
         }
     }
 
@@ -60,7 +63,7 @@ public class MainPresenter
             throw new RoomNotFoundException($"Room with ID {_mainPresenterServices.IdRoom} does not exist.");
         }
 
-        _mainPresenterServices.View.RoomViewModel = new RoomViewModel(room.IdRoom, room.Name);
+        _view.RoomViewModel = new RoomViewModel(room.IdRoom, room.Name);
     }
 
     /// <summary>
@@ -68,7 +71,7 @@ public class MainPresenter
     /// </summary>
     public void OnDateForTimeSlotViewModelsChanged()
     {
-        _timeSlotManager.LoadTimeSlotViewModelsForDate(_mainPresenterServices.View.Date);
+        LoadTimeSlotViewModelsForDate(_view.Date);
     }
 
     /// <summary>
@@ -78,14 +81,28 @@ public class MainPresenter
     public void OnAddEvent()
     {
         _mainPresenterServices.ReservationManager.ProcessReservation();
-
         ClearView();
     }
 
     private void ClearView()
     {
-        _mainPresenterServices.View.ReservationDescription = string.Empty;
-        _mainPresenterServices.View.NbPerson = 1;
-        _mainPresenterServices.View.Matricule = string.Empty;
+        _view.ReservationDescription = string.Empty;
+        _view.NbPerson = 1;
+        _view.Matricule = string.Empty;
+    }
+
+    /// <summary>
+    /// This method loads the time slot view models for a given date.
+    /// </summary>
+    /// <param name="date">The date of time slot.</param>
+    public void LoadTimeSlotViewModelsForDate(DateOnly date)
+    {
+        _view.MyError = string.Empty;
+        var slotsAvailabilities = _myCalendar.BuildCalendar(_mainPresenterServices.IdRoom, date);
+        _view.TimeSlotViewModels.Clear();
+        foreach (var slot in slotsAvailabilities)
+        {
+            _view.TimeSlotViewModels.Add(new TimeSlotViewModel(slot.Key.Start.ToString(), slot.Value));
+        }
     }
 }
