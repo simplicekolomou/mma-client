@@ -7,22 +7,25 @@ namespace Mma.Client.Views;
 /// <summary>
 /// This class is responsible for refreshing the datas of the time slots.
 /// </summary>
-public class RefreshTimeSlotViewModel
+public class VeiwRefresher
 {
     private IMainView _view;
+    private EventViewModelManager _eventViewModelManager;
+    private MainPresenter _mainPresenter;
+
     private Timer? _timer;
-    private TimeSlotManager? _timeSlotManager;
 
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="RefreshTimeSlotViewModel"/> class.
+    /// Initializes a new instance of the <see cref="VeiwRefresher"/> class.
     /// </summary>
     /// <param name="view">The main view.</param>
     /// <param name="timeSlotManager">The time slot manager.</param>
-    public RefreshTimeSlotViewModel(IMainView view, TimeSlotManager? timeSlotManager)
+    public VeiwRefresher(IMainView view, MainPresenter mainPresenter, EventViewModelManager eventViewModelManager)
     {
         _view = view;
-        _timeSlotManager = timeSlotManager;
+        _mainPresenter = mainPresenter;
+        _eventViewModelManager = eventViewModelManager;
     }
 
     /// <summary>
@@ -45,7 +48,8 @@ public class RefreshTimeSlotViewModel
     {
         Dispatcher.UIThread.InvokeAsync(() =>
         {
-            _timeSlotManager?.LoadTimeSlotViewModelsForDate(_view.Date);
+            _mainPresenter.LoadTimeSlotViewModelsForDate(_view.Date);
+            _eventViewModelManager.InitializeEventViewModel();
         });
     }
 }
