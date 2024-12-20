@@ -1,5 +1,4 @@
-﻿using Mma.Client.Domains;
-using Mma.Client.Presentations.ViewModels;
+﻿using Mma.Client.Presentations.ViewModels;
 
 namespace Mma.Client.Presentations;
 
@@ -39,16 +38,4 @@ public class ViewManager
     {
         _view.MyError = string.Empty;
     }
-
-    public DateOnly ReservationDate => _view.ReservationDate;
-
-    public Slot Slot => _view.Slot;
-
-    public string Matricule => _view.Matricule;
-
-    public string ReservationDescription => _view.ReservationDescription;
-
-    public int NbPerson => _view.NbPerson;
-
-    public ISet<int> GetToggleKeys() => _view.GetToggleKeys();
 }

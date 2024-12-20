@@ -12,7 +12,6 @@ public class MainPresenter
 {
     private readonly MainPresenterServices _mainPresenterServices;
     private readonly IMyCalendar _myCalendar;
-    private readonly EventViewModelManager _eventViewModelManager;
     private readonly ServicesManager _servicesManager;
     private readonly IMainView _view;
     private readonly string _idRoom;
@@ -32,7 +31,7 @@ public class MainPresenter
         _view = view;
         _mainPresenterServices = services;
         _myCalendar = myCalendar;
-        _eventViewModelManager = new EventViewModelManager(myCalendar, reservationManager, _view, _idRoom);
+        //_eventViewModelManager = new EventViewModelManager(myCalendar, reservationManager, _view, _idRoom);
         _view.TimeSlotViewModels = new List<TimeSlotViewModel>();
         _view.AddReservation += (sender, args) => OnAddEvent();
         _view.Services = new List<ServiceViewModel>();
@@ -46,7 +45,7 @@ public class MainPresenter
     public void Launch()
     {
         InitializeRoomViewModel();
-        _eventViewModelManager.InitializeEventViewModel();
+        _mainPresenterServices.InitializeEventViewModel();
         LoadTimeSlotViewModelsForDate(_view.Date);
         var services = _servicesManager.LoadServices();
         foreach (var service in services)

@@ -96,7 +96,7 @@ public class MyCalendar : IMyCalendar
     {
         return _calendarRepository.LoadEventsForRoom(idRoom, date)
             .OrderBy(e => e.Slot.Start)
-            .Where(e => e.Slot.Start > previousSlot.End)
+            .Where(e => e.Slot.Start >= previousSlot.End)
             .Select(e => e.Slot)
             .FirstOrDefault();
     }
