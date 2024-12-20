@@ -92,4 +92,18 @@ public class UserRepositoryTest
         // Assert
         Assert.That(user, Is.EqualTo(expectedUser));
     }
+
+    [Test]
+    public void Should_get_user_by_matricule()
+    {
+        // Arrange
+        string matricule = "A123456";
+        User expectedUser = new User("A123456","Jean Dupont","j.dupont@helmo.be");
+
+        // Act
+        User user = _userRepository.GetById(matricule);
+
+        // Assert
+        Assert.That(user, Is.EqualTo(expectedUser));
+    }
 }

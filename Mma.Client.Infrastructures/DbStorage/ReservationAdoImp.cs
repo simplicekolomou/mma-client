@@ -30,8 +30,7 @@ public class ReservationAdoImp : IReservationAdo
 
     public int AddReservation(Reservation reservation)
     {
-        string query = "INSERT INTO reservations (matricule, id_room, date_start, start_time, end_time, description, number_of_people)"
-                       + " VALUES (@matricule, @idRoom, @date, @startTime, @endTime, @description, @numberOfPeople)";
+        string query = "INSERT INTO reservations (matricule, id_room, date_start, start_time, end_time, description, number_of_people) VALUES (@matricule, @idRoom, @date, @startTime, @endTime, @description, @numberOfPeople)";
 
         string formattedDate = reservation.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         ExecuteInsertCommand(_connection, query, reservation, formattedDate);

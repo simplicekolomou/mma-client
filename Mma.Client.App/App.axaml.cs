@@ -159,8 +159,8 @@ namespace Mma.Client.App
 
             IReservationManager reservationManager = new ReservationManager(request, desktopMainWindow, _idRoom!);
             EventViewModelManager eventViewModelManager = new EventViewModelManager(myCalendar, reservationManager, desktopMainWindow, _idRoom!);
-            MainPresenterServices services = new MainPresenterServices(rooms, reservationManager, eventViewModelManager);
-            MainPresenter presenter = new MainPresenter(myCalendar, services, serviceAdo, desktopMainWindow, _idRoom!, reservationManager);
+            MainPresenterServices services = new MainPresenterServices(rooms, reservationManager, eventViewModelManager, serviceAdo);
+            MainPresenter presenter = new MainPresenter(myCalendar, services, desktopMainWindow, _idRoom!);
             VeiwRefresher veiwRefresher = new VeiwRefresher(desktopMainWindow, presenter, eventViewModelManager);
             veiwRefresher.StartRefreshing();
 

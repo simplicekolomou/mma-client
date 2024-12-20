@@ -12,7 +12,6 @@ public class MainPresenter
 {
     private readonly MainPresenterServices _mainPresenterServices;
     private readonly IMyCalendar _myCalendar;
-    private readonly ServicesManager _servicesManager;
     private readonly IMainView _view;
     private readonly string _idRoom;
 
@@ -21,21 +20,17 @@ public class MainPresenter
     /// </summary>
     /// <param name="myCalendar">The calendar.</param>
     /// <param name="services">The services of the main presenter.</param>
-    /// <param name="serviceAdo">The service's ado.</param>
     /// <param name="view">The main view.</param>
     /// <param name="idRoom">The id of room.</param>
-    /// <param name="reservationManager">The reservation manager.</param>
-    public MainPresenter(IMyCalendar myCalendar, MainPresenterServices services, IServiceAdo serviceAdo, IMainView view, string idRoom, IReservationManager reservationManager)
+    public MainPresenter(IMyCalendar myCalendar, MainPresenterServices services, IMainView view, string idRoom)
     {
         _idRoom = idRoom;
         _view = view;
         _mainPresenterServices = services;
         _myCalendar = myCalendar;
-        //_eventViewModelManager = new EventViewModelManager(myCalendar, reservationManager, _view, _idRoom);
         _view.TimeSlotViewModels = new List<TimeSlotViewModel>();
         _view.AddReservation += (sender, args) => OnAddEvent();
         _view.Services = new List<ServiceViewModel>();
-        _servicesManager = new ServicesManager(serviceAdo);
         _view.DateForTimeSlotViewModelsChanged += (sender, args) => OnDateForTimeSlotViewModelsChanged();
     }
 
@@ -47,7 +42,7 @@ public class MainPresenter
         InitializeRoomViewModel();
         _mainPresenterServices.InitializeEventViewModel();
         LoadTimeSlotViewModelsForDate(_view.Date);
-        var services = _servicesManager.LoadServices();
+        var services = _mainPresenterServices.LoadServices();
         foreach (var service in services)
         {
             _view.Services.Add(new ServiceViewModel(service.Key, service.Value));
@@ -72,10 +67,7 @@ public class MainPresenter
     /// <summary>
     /// This method is called when the date for the time slot view models has changed.
     /// </summary>
-    public void OnDateForTimeSlotViewModelsChanged()
-    {
-        LoadTimeSlotViewModelsForDate(_view.Date);
-    }
+    public void OnDateForTimeSlotViewModelsChanged() => LoadTimeSlotViewModelsForDate(_view.Date);
 
     /// <summary>
     /// This method is called when the user wants to add an event.

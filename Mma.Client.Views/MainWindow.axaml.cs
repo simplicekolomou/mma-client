@@ -57,11 +57,11 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
-    public IEventViewModel EventViewModel {
+    public EventViewModel EventViewModel {
         get => _eventViewModel;
         set
         {
-            _eventViewModel = (EventViewModel)value;
+            _eventViewModel = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EventViewModel)));
         }
     }

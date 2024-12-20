@@ -2,6 +2,7 @@
 using Mma.Client.Domains.Ports;
 using Mma.Client.Infrastructures.exceptions;
 using Mma.Client.Infrastructures.FileStorage;
+using NSubstitute;
 
 namespace Mma.Client.Infrastructures.Tests.FileStorage;
 
@@ -81,6 +82,20 @@ public class RoomRepositoryTest
 
         // Act
         Room room = roomRepository.ParseLine(line);
+
+        // Assert
+        Assert.That(room, Is.EqualTo(expectedRoom));
+    }
+
+    [Test]
+    public void Should_get_room_by_id()
+    {
+        // Arrange
+        string id = "LC1";
+        Room expectedRoom = new Room("LC1", "Learning Center 1", 20);
+
+        // Act
+        Room room = _roomRepository.GetById(id);
 
         // Assert
         Assert.That(room, Is.EqualTo(expectedRoom));
