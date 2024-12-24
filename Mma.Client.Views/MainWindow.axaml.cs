@@ -29,7 +29,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         StartTimePicker.SelectedTime = time.ToTimeSpan();
         EndTimePicker.SelectedTime = time.ToTimeSpan().Add(TimeSpan.FromMinutes(30));
         ReservationDatePicker.SelectedDate = DateTime.Now;
-        MyError = "";
+        _myError = "";
         ReservationDescriptionTextBox.Text = "";
         TodayTextBlock.Text = DateTime.Now.ToString("dddd dd MMMM", new System.Globalization.CultureInfo("fr-FR"))+", ";
         ActualSlotTextBlock.Text = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now)).ToString("HH:mm");
@@ -157,6 +157,10 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     private void OnReservationButton_Clicked(object? sender, RoutedEventArgs e)
     {
         AddReservation?.Invoke(this, EventArgs.Empty);
+        foreach (var service in Services)
+        {
+            service.IsCheck = false;
+        }
     }
 
     /// <summary>

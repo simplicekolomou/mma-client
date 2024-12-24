@@ -29,17 +29,41 @@ public class ReservationManager : IReservationManager
 
     public void ProcessReservation()
     {
-        if (IsWeekend(_view.ReservationDate) || !IsWorkingSlot(_view.Slot))
+        if (IsInvalidReservation())
         {
-            _view.MyError = "Impossible de réserver un week-end";
             return;
         }
 
         _view.MyError = string.Empty;
         var reservation = new Reservation(_idRoom, _view.Matricule, _view.ReservationDate, _view.Slot, _view.ReservationDescription, _view.NbPerson);
-        ISet<int> services = _view.GetToggleKeys();
+        var services = _view.GetToggleKeys();
         AddReservationIfValid(reservation, services);
     }
+
+    private bool IsInvalidReservation()
+    {
+        if (IsWeekend(_view.ReservationDate))
+        {
+            _view.MyError = "Impossible de réserver un week-end";
+            return true;
+        }
+
+        if (!IsWorkingSlot(_view.Slot))
+        {
+            _view.MyError = "Impossible de réserver après 17h ou avant 8h";
+            return true;
+        }
+
+        if (!IsValidSlot(_view.Slot))
+        {
+            _view.MyError = "Le créneau de réservation n'est pas valide";
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool IsValidSlot(Slot slot) => slot.Start < slot.End;
 
     private void AddReservationIfValid(Reservation reservation, ISet<int> services)
     {
