@@ -1,5 +1,4 @@
-﻿using Mma.Client.Domains;
-using Mma.Client.Presentations.ViewModels;
+﻿using Mma.Client.Presentations.ViewModels;
 
 namespace Mma.Client.Presentations;
 
@@ -19,9 +18,9 @@ public interface IMainView
     string Description { get; set; }
 
     /// <summary>
-    /// Gets or sets the slot of the reservation.
+    /// Gets or sets the slot view model of the reservation.
     /// </summary>
-    Slot Slot { get; set; }
+    SlotViewModel Slot { get; set; }
 
     /// <summary>
     /// Gets or sets this property is used to get or set the date of time slot.
@@ -44,9 +43,9 @@ public interface IMainView
     int NbPerson { get; set; }
 
     /// <summary>
-    /// Gets or sets this property is used to get or set the actual slot.
+    /// Gets or sets this property is used to get or set the actual slot view model.
     /// </summary>
-    Slot ActualSlot { get; set; }
+    SlotViewModel ActualSlot { get; set; }
 
     /// <summary>
     /// Gets or sets this property is used to get or set the actual time slot.

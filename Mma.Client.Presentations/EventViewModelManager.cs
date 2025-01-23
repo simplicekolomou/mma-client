@@ -44,7 +44,9 @@ public class EventViewModelManager
         }
         else if (_reservationManager.IsWorkingSlot(ActualSlot()))
         {
-            Reservation? reservation = _myCalendar.VerifyAvailability(_idRoom, _date, ActualSlot());
+            SlotViewModel slotViewModel = ActualSlot();
+            Slot slot = new Slot(slotViewModel.Start, slotViewModel.End);
+            Reservation? reservation = _myCalendar.VerifyAvailability(_idRoom, _date, slot);
             string nextEventSlotFormatted = FormatNextEventSlot(reservation);
             eventsViewModel = CreateEventViewModel(reservation, nextEventSlotFormatted);
         }
@@ -68,8 +70,10 @@ public class EventViewModelManager
     private EventViewModel CreateEventViewModel(Reservation? reservation, string nextEventSlotFormatted)
     {
         return reservation == null
-            ? new EventViewModel("Libre", "de " + ActualSlot().Start.ToString("HH:mm") + " à " + ActualSlot().End.ToString("HH:mm"), nextEventSlotFormatted)
-            : new EventViewModel(reservation.Description, "de " + reservation.Slot.Start.ToString("HH:mm") + " à " + reservation.Slot.End.ToString("HH:mm"), nextEventSlotFormatted);
+            ? new EventViewModel("Libre", "de " + ActualSlot().Start.ToString("HH:mm") + " à "
+                                          + ActualSlot().End.ToString("HH:mm"), nextEventSlotFormatted)
+            : new EventViewModel(reservation.Description, "de " + reservation.Slot.Start.ToString("HH:mm") + " à "
+                                                          + reservation.Slot.End.ToString("HH:mm"), nextEventSlotFormatted);
     }
 
     private string FormatNextEventSlot(Reservation? reservation)
@@ -81,7 +85,9 @@ public class EventViewModelManager
         }
         else
         {
-            nextEventSlot = _myCalendar.NextOccupationSlot(_idRoom, DateOnly.FromDateTime(DateTime.Now), ActualSlot());
+            SlotViewModel slotViewModel = ActualSlot();
+            Slot slot = new Slot(slotViewModel.Start, slotViewModel.End);
+            nextEventSlot = _myCalendar.NextOccupationSlot(_idRoom, DateOnly.FromDateTime(DateTime.Now), slot);
         }
 
         if (string.IsNullOrWhiteSpace(nextEventSlot))
@@ -97,11 +103,11 @@ public class EventViewModelManager
         return "de " + nextEventSlot.Split(":")[0] + ":" + nextEventSlot.Split(":")[1] + " à " + nextEventSlot.Split(":")[2] + ":" + nextEventSlot.Split(":")[3];
     }
 
-    private Slot ActualSlot()
+    private SlotViewModel ActualSlot()
     {
         var startTime = AdaptSlot(TimeOnly.FromDateTime(DateTime.Now));
         var endTime = startTime.AddMinutes(30);
-        return new Slot(startTime, endTime);
+        return new SlotViewModel(startTime, endTime);
     }
 
     private TimeOnly AdaptSlot(TimeOnly time) => time.Minute < 30 ? new TimeOnly(time.Hour, 0) : new TimeOnly(time.Hour, 30);

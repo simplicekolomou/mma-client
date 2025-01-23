@@ -153,8 +153,8 @@ namespace Mma.Client.App
             UserValidator userValidator = new UserValidator(users);
             RoomValidator roomValidator = new RoomValidator(rooms);
             CapacityValidator capacityValidator = new CapacityValidator(rooms);
-            AvailabilityValidator availabilityValidator = new AvailabilityValidator(myCalendar);
-            ReservationValidator validator = new ReservationValidator(userValidator, roomValidator, capacityValidator, availabilityValidator);
+            AvailabilityValidator availabilityValidator = new AvailabilityValidator();
+            ReservationValidator validator = new ReservationValidator(userValidator, roomValidator, capacityValidator, availabilityValidator, myCalendar);
             ReservationRequest request = new ReservationRequest(validator, calendarRepository);
 
             IReservationManager reservationManager = new ReservationManager(request, desktopMainWindow, _idRoom!);

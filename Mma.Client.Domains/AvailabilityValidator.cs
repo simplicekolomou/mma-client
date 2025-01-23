@@ -7,18 +7,6 @@ namespace Mma.Client.Domains;
 /// </summary>
 public class AvailabilityValidator
 {
-    private readonly IMyCalendar _calendar;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AvailabilityValidator"/> class.
-    /// This constructor initializes the calendar.
-    /// </summary>
-    /// <param name="calendar">The calendar.</param>
-    public AvailabilityValidator(IMyCalendar calendar)
-    {
-        _calendar = calendar;
-    }
-
     /// <summary>
     /// This method checks the availability of a room for a reservation.
     /// </summary>
@@ -47,10 +35,4 @@ public class AvailabilityValidator
     }
 
     private bool IsConsecutiveSlot(Slot slot, TimeOnly reservationStartTime) => slot.End.Equals(reservationStartTime);
-
-    /// <summary>
-    /// This method returns the calendar.
-    /// </summary>
-    /// <returns>Returns the calendar.</returns>
-    public IMyCalendar GetCalendar() => _calendar;
 }

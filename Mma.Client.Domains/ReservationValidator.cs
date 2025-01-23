@@ -1,5 +1,6 @@
 ﻿using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Exceptions;
+using Mma.Client.Domains.Ports;
 
 namespace Mma.Client.Domains;
 
@@ -12,6 +13,7 @@ public class ReservationValidator
     private readonly RoomValidator _roomValidator;
     private readonly CapacityValidator _capacityValidator;
     private readonly AvailabilityValidator _availabilityValidator;
+    private readonly IMyCalendar _myCalendar;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ReservationValidator"/> class.
@@ -21,12 +23,14 @@ public class ReservationValidator
     /// <param name="roomValidator">The room validator.</param>
     /// <param name="capacityValidator">The room capacity validator.</param>
     /// <param name="availabilityValidator">The room availability validator.</param>
-    public ReservationValidator(UserValidator userValidator, RoomValidator roomValidator, CapacityValidator capacityValidator, AvailabilityValidator availabilityValidator)
+    /// <param name="myCalendar">The calendar.</param>
+    public ReservationValidator(UserValidator userValidator, RoomValidator roomValidator, CapacityValidator capacityValidator, AvailabilityValidator availabilityValidator, IMyCalendar myCalendar)
     {
         _userValidator = userValidator;
         _roomValidator = roomValidator;
         _capacityValidator = capacityValidator;
         _availabilityValidator = availabilityValidator;
+        _myCalendar = myCalendar;
     }
 
     /// <summary>
@@ -71,7 +75,7 @@ public class ReservationValidator
 
     private void ValidateAvailability(Reservation reservation)
     {
-        var calendarMap = _availabilityValidator.GetCalendar().BuildCalendar(reservation.IdRoom, reservation.Date);
+        var calendarMap = _myCalendar.BuildCalendar(reservation.IdRoom, reservation.Date);
         if (!_availabilityValidator.CheckRoomAvailabilityForReservation(calendarMap, reservation.Slot))
         {
             throw new OccupiedException("Salle occupée");

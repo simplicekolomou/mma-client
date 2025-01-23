@@ -2,6 +2,7 @@
 using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Exceptions;
 using Mma.Client.Domains.Ports;
+using Mma.Client.Presentations.ViewModels;
 
 namespace Mma.Client.Presentations;
 
@@ -35,7 +36,9 @@ public class ReservationManager : IReservationManager
         }
 
         _view.MyError = string.Empty;
-        var reservation = new Reservation(_idRoom, _view.Matricule, _view.ReservationDate, _view.Slot, _view.ReservationDescription, _view.NbPerson);
+
+        var reservation = new Reservation(_idRoom, _view.Matricule, _view.ReservationDate, new Slot(_view.Slot.Start, _view.Slot.End), _view.ReservationDescription, _view.NbPerson);
+
         var services = _view.GetToggleKeys();
         AddReservationIfValid(reservation, services);
     }
@@ -63,7 +66,7 @@ public class ReservationManager : IReservationManager
         return false;
     }
 
-    private bool IsValidSlot(Slot slot) => slot.Start < slot.End;
+    private bool IsValidSlot(SlotViewModel slot) => slot.Start < slot.End;
 
     private void AddReservationIfValid(Reservation reservation, ISet<int> services)
     {
@@ -80,7 +83,7 @@ public class ReservationManager : IReservationManager
         }
     }
 
-    public bool IsWorkingSlot(Slot slot) => slot.Start.Hour >= 8 && slot.End.Hour <= 17;
+    public bool IsWorkingSlot(SlotViewModel slot) => slot.Start.Hour >= 8 && slot.End.Hour <= 17;
 
     public bool IsWeekend(DateOnly date) => date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday;
 }

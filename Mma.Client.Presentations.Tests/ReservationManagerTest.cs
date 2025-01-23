@@ -2,6 +2,7 @@
 using Mma.Client.Domains.Entities;
 using Mma.Client.Domains.Exceptions;
 using Mma.Client.Domains.Ports;
+using Mma.Client.Presentations.ViewModels;
 using NSubstitute;
 
 namespace Mma.Client.Presentations.Tests;
@@ -39,8 +40,8 @@ public class ReservationManagerTest
     public void Should_set_error_when_not_workingSlot()
     {
         // Arrange
-        _view.ReservationDate.Returns(new DateOnly(2023, 10, 6)); // Friday
-        _view.Slot.Returns(new Slot(new TimeOnly(18, 0), new TimeOnly(19, 0)));
+        _view.ReservationDate.Returns(new DateOnly(2023, 10, 7)); // Saturday
+        _view.Slot.Returns(new SlotViewModel(new TimeOnly(18, 0), new TimeOnly(19, 0)));
 
         // Act
         _reservationManager.ProcessReservation();
@@ -54,7 +55,7 @@ public class ReservationManagerTest
     {
         // Arrange
         _view.ReservationDate.Returns(new DateOnly(2024, 12, 20)); // Friday
-        _view.Slot.Returns(new Slot(new TimeOnly(9, 0), new TimeOnly(10, 0))); // Within working hours
+        _view.Slot.Returns(new SlotViewModel(new TimeOnly(9, 0), new TimeOnly(10, 0))); // Within working hours
         _view.Matricule.Returns("12345");
         _view.ReservationDescription.Returns("Meeting");
         _view.NbPerson.Returns(5);
@@ -74,7 +75,7 @@ public class ReservationManagerTest
     {
         // Arrange
         _view.ReservationDate.Returns(new DateOnly(2023, 10, 6)); // Friday
-        _view.Slot.Returns(new Slot(new TimeOnly(9, 0), new TimeOnly(10, 0))); // Within working hours
+        _view.Slot.Returns(new SlotViewModel(new TimeOnly(9, 0), new TimeOnly(10, 0))); // Within working hours
         _view.Matricule.Returns("12345");
         _view.ReservationDescription.Returns("Meeting");
         _view.NbPerson.Returns(5);

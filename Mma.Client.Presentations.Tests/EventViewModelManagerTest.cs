@@ -110,7 +110,7 @@ public class EventViewModelManagerTest
     {
         // Arrange
         var date = new DateOnly(2024, 12, 13); // Assume this is a weekday
-        var slot = new Slot(new TimeOnly(10, 0), new TimeOnly(10, 30));
+        var slot = new SlotViewModel(new TimeOnly(10, 0), new TimeOnly(10, 30));
         _reservationManager.IsWeekend(date).Returns(false);
         _reservationManager.IsWorkingSlot(slot).Returns(false);
 

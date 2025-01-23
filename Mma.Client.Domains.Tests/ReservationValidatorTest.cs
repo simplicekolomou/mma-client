@@ -34,9 +34,9 @@ public class ReservationValidatorTest
         _roomValidator = Substitute.For<RoomValidator>(_rooms);
         _userValidator = Substitute.For<UserValidator>(_users);
         _capacityValidator = Substitute.For<CapacityValidator>(_rooms);
-        _availabilityValidator = new AvailabilityValidator(_calendar);
+        _availabilityValidator = new AvailabilityValidator();
         _reservationRequest = new ReservationRequest(_reservationValidator, _calendarRepository);
-        _reservationValidator = new ReservationValidator(_userValidator, _roomValidator, _capacityValidator, _availabilityValidator);
+        _reservationValidator = new ReservationValidator(_userValidator, _roomValidator, _capacityValidator, _availabilityValidator, _calendar);
         _reservation = new Reservation( "LC1", "A123456", DateOnly.FromDateTime(DateTime.Now), new Slot(new TimeOnly(9, 0), new TimeOnly(10, 0)), "Description", 9);
         _user = new User("A123456", "Jhon Doe", "exemple@gmail.com");
         _room = new Room("LC1", "Room 1", 5);

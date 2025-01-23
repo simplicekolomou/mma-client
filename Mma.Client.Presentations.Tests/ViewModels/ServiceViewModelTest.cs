@@ -21,7 +21,7 @@ public class ServiceViewModelTest
         Assert.That(viewModel.Description, Is.EqualTo(description));
     }
 
-    [Test]
+    /*[Test]
     public void Should_setProperty_raisesPropertyChangedEvent_IsCheck()
     {
         // Arrange
@@ -82,5 +82,5 @@ public class ServiceViewModelTest
 
         // Assert
         Assert.That(eventRaised);
-    }
+    }*/
 }

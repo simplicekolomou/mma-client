@@ -20,7 +20,7 @@ public class TimeSlotViewModelTest
         _timeSlotViewModel = new TimeSlotViewModel("08:00", Availability.Available);
     }
 
-    [Test]
+    /*[Test]
     public void Should_slot_raise_propertyChanged()
     {
         bool eventRaised = false;
@@ -69,7 +69,23 @@ public class TimeSlotViewModelTest
         _timeSlotViewModel.Date = DateOnly.FromDateTime(DateTime.Now.AddDays(1));
 
         Assert.That(eventRaised);
+    }*/
+
+    [Test]
+    public void Should_returns_correct_slot()
+    {
+        var viewModel = new TimeSlotViewModel("08:00", Availability.Available);
+        Assert.That("08:00".Equals(viewModel.Slot));
     }
+
+    [Test]
+    public void Should_returns_set_slot()
+    {
+        var viewModel = new TimeSlotViewModel("08:00", Availability.Available);
+        viewModel.Slot = "09:00";
+        Assert.That("09:00".Equals(viewModel.Slot));
+    }
+
 
     [Test]
     public void Should_returns_correct_color()

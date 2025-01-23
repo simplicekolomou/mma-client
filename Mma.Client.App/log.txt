@@ -48,3 +48,9 @@ Mma.Client.App.Exceptions.DatabaseConnectionException: Impossible de se connecte
 2024-12-19 16:39:35.860 +01:00 [ERR] Impossible de se connecter à la base de données.
 2024-12-19 16:40:06.988 +01:00 [ERR] Impossible de se connecter à la base de données.
 2024-12-24 14:04:16.811 +01:00 [ERR] Impossible de se connecter à la base de données.
+2025-01-21 11:01:16.936 +01:00 [INF] Chaines de connexion incorrectes.
+2025-01-21 11:02:30.655 +01:00 [ERR] Impossible de se connecter à la base de données.
+2025-01-21 11:29:39.663 +01:00 [INF] Chaines de connexion incorrectes.
+2025-01-21 11:30:39.398 +01:00 [ERR] Impossible de se connecter à la base de données.
+2025-01-23 13:08:45.625 +01:00 [INF] Chaines de connexion incorrectes.
+2025-01-23 13:08:56.046 +01:00 [INF] Chaines de connexion incorrectes.

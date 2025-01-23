@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Mma.Client.Domains;
 using Mma.Client.Presentations;
 using Mma.Client.Presentations.ViewModels;
 
@@ -123,13 +122,24 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         set => ReservationDatePicker.SelectedDate = value.ToDateTime(TimeOnly.MinValue).Date;
     }
 
-    public Slot ActualSlot { get; set; }
-
     public DateOnly Today { get; set; }
 
+    /*public Slot ActualSlot { get; set; }
     public Slot Slot
     {
         get => new Slot(TimeOnly.FromTimeSpan(StartTimePicker.SelectedTime.GetValueOrDefault()), TimeOnly.FromTimeSpan(EndTimePicker.SelectedTime.GetValueOrDefault()));
+        set
+        {
+            StartTimePicker.SelectedTime = value.Start.ToTimeSpan();
+            EndTimePicker.SelectedTime = value.End.ToTimeSpan();
+        }
+    }*/
+
+    public SlotViewModel ActualSlot { get; set; }
+
+    public SlotViewModel Slot
+    {
+        get => new SlotViewModel(TimeOnly.FromTimeSpan(StartTimePicker.SelectedTime.GetValueOrDefault()), TimeOnly.FromTimeSpan(EndTimePicker.SelectedTime.GetValueOrDefault()));
         set
         {
             StartTimePicker.SelectedTime = value.Start.ToTimeSpan();
@@ -174,5 +184,8 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     }
 
     public ISet<int> GetToggleKeys() =>
-        Services.Where(service => service.IsCheck).Select(service => service.IdService).ToHashSet();
+        Services
+            .Where(service => service.IsCheck)
+            .Select(service => service.IdService)
+            .ToHashSet();
 }

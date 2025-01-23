@@ -83,7 +83,7 @@ public class MainPresenterTest
     {
         _view.ReservationDate.Returns(new DateOnly(2024, 12, 20)); // Friday
         _view.Matricule.Returns("A123456");
-        _view.Slot.Returns(new Slot(new TimeOnly(9, 0), new TimeOnly(9, 30)));
+        _view.Slot.Returns(new SlotViewModel(new TimeOnly(9, 0), new TimeOnly(9, 30)));
         _view.Description.Returns("Meeting");
         _view.NbPerson.Returns(5);
         _reservationRequest.IsValidReservation(Any<Reservation>()).Returns(true);
@@ -126,13 +126,13 @@ public class MainPresenterTest
     {
         // Act
         _view.ReservationDate = DateOnly.FromDateTime(DateTime.Now);
-        _view.Slot = new Slot(TimeOnly.FromDateTime(DateTime.Now), TimeOnly.FromDateTime(DateTime.Now));
+        _view.Slot = new SlotViewModel(TimeOnly.FromDateTime(DateTime.Now), TimeOnly.FromDateTime(DateTime.Now));
         Slot slot = new Slot(TimeOnly.MinValue, TimeOnly.MinValue);
         Room room = new Room("R01", "Room 1", 6);
         _rooms.GetAll().Returns(new List<Room>());
         _rooms.GetById("R01").Returns(room);
-        _myCalendar.NextOccupationSlot("R01", _view.ReservationDate, _view.Slot).Returns("");
-        _myCalendar.VerifyAvailability("R01", _view.ReservationDate, _view.Slot).Returns((Reservation)null);
+        _myCalendar.NextOccupationSlot("R01", _view.ReservationDate, new Slot(_view.Slot.Start, _view.Slot.End)).Returns("");
+        _myCalendar.VerifyAvailability("R01", _view.ReservationDate, new Slot(_view.Slot.Start, _view.Slot.End)).Returns((Reservation)null);
 
         _presenter.Launch();
 

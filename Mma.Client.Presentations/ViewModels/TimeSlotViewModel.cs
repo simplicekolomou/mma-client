@@ -1,12 +1,11 @@
-﻿using System.ComponentModel;
-using Mma.Client.Domains;
+﻿using Mma.Client.Domains;
 
 namespace Mma.Client.Presentations.ViewModels;
 
 /// <summary>
 /// This class represents the view model of a time slot.
 /// </summary>
-public class TimeSlotViewModel : INotifyPropertyChanged
+public class TimeSlotViewModel
 {
     private string _slotStart;
     private Availability _availability;
@@ -20,10 +19,9 @@ public class TimeSlotViewModel : INotifyPropertyChanged
         get => _slotStart;
         set
         {
-            if (_slotStart != value)
+            if (!_slotStart.Equals(value))
             {
                 _slotStart = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Slot)));
             }
         }
     }
@@ -36,26 +34,9 @@ public class TimeSlotViewModel : INotifyPropertyChanged
         get => _availability;
         set
         {
-            if (_availability != value)
+            if (!_availability.Equals(value))
             {
                 _availability = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Availability)));
-            }
-        }
-    }
-
-    /// <summary>
-    /// Gets or sets the date of the time slot.
-    /// </summary>
-    public DateOnly Date
-    {
-        get => _date;
-        set
-        {
-            if (_date != value)
-            {
-                _date = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Date)));
             }
         }
     }
@@ -81,9 +62,4 @@ public class TimeSlotViewModel : INotifyPropertyChanged
         Availability.Inactive => "#ADD8E6",
         _ => "#000000"
     };
-
-    /// <summary>
-    /// This event is raised when a property value changes.
-    /// </summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
 }

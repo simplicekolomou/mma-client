@@ -5,7 +5,7 @@ namespace Mma.Client.Presentations.ViewModels;
 /// <summary>
 /// This class represents a room view model.
 /// </summary>
-public class RoomViewModel : INotifyPropertyChanged
+public class RoomViewModel
 {
     private string _idRoom;
     private string _nameRoom;
@@ -18,10 +18,9 @@ public class RoomViewModel : INotifyPropertyChanged
         get => _idRoom;
         set
         {
-            if (_idRoom != value)
+            if (!_idRoom.Equals(value))
             {
                 _idRoom = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IdRoom)));
             }
         }
     }
@@ -32,12 +31,11 @@ public class RoomViewModel : INotifyPropertyChanged
     public string NameRoom
     {
         get => _nameRoom;
-        private set
+        set
         {
-            if (_nameRoom != value)
+            if (!_nameRoom.Equals(value))
             {
                 _nameRoom = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NameRoom)));
             }
         }
     }
@@ -52,9 +50,4 @@ public class RoomViewModel : INotifyPropertyChanged
         _idRoom = idRoom;
         _nameRoom = nameRoom;
     }
-
-    /// <summary>
-    /// This event is raised when a property value changes.
-    /// </summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
 }

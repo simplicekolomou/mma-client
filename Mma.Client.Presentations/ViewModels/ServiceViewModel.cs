@@ -1,11 +1,9 @@
-﻿using System.ComponentModel;
-
-namespace Mma.Client.Presentations.ViewModels;
+﻿namespace Mma.Client.Presentations.ViewModels;
 
 /// <summary>
 /// This class represents a service view model.
 /// </summary>
-public class ServiceViewModel : INotifyPropertyChanged
+public class ServiceViewModel
 {
     private int _idService;
     private string _description;
@@ -19,10 +17,9 @@ public class ServiceViewModel : INotifyPropertyChanged
         get => _isCheck;
         set
         {
-            if (_isCheck != value)
+            if (!_isCheck.Equals(value))
             {
                 _isCheck = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsCheck)));
             }
         }
     }
@@ -35,10 +32,9 @@ public class ServiceViewModel : INotifyPropertyChanged
         get => _description;
         set
         {
-            if (_description != value)
+            if (!_description.Equals(value))
             {
                 _description = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Description)));
             }
         }
     }
@@ -51,10 +47,9 @@ public class ServiceViewModel : INotifyPropertyChanged
         get => _idService;
         set
         {
-            if (_idService != value)
+            if (!_idService.Equals(value))
             {
                 _idService = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IdService)));
             }
         }
     }
@@ -69,9 +64,4 @@ public class ServiceViewModel : INotifyPropertyChanged
         _idService = idService;
         _description = description;
     }
-
-    /// <summary>
-    /// This event is raised when a property value changes.
-    /// </summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
 }
